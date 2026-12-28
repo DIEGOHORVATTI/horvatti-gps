@@ -256,7 +256,7 @@ const OSK = (() => {
 // '12,5' into 125 with nothing said (the web client harness's HEADING-COMMA-DROPPED).
 function filterNumericValue(s) {
   s = s.replace(/,/g, '.');                                         // comma = decimal point
-  s = s.replace(/[^0-9.\-]/g, '');                                 // digits, dot, minus only
+  s = s.replace(/[^0-9.-]/g, '');                                 // digits, dot, minus only
   s = s.replace(/(?!^)-/g, '');                                    // minus only at the start
   const d = s.indexOf('.');
   if (d !== -1) s = s.slice(0, d + 1) + s.slice(d + 1).replace(/\./g, ''); // one dot
