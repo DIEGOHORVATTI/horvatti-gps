@@ -45,6 +45,15 @@
   background: var(--text); color: var(--panel);
 }
 
+/* Day theme: the readouts drawn straight on the map are ink with a paper halo, not white with a black
+   shadow, which the sun on the screen washes out. */
+[data-theme="day"] :is(#pass-hud, #lb .lb-avg, #uti-distval) {
+  color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+}
+[data-theme="day"] #lb .lb-avg { color: #6b4e00; }
+[data-theme="day"] #rollgauge { filter: drop-shadow(0 0 2px #fff); }
+[data-theme="day"] #roll-deg { fill: var(--ink); }
+
 .ab-title svg { display: block; width: 190px; max-width: 80%; margin: 10px auto 6px; }
 
 #boot {

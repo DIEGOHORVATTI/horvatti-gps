@@ -36,10 +36,10 @@ const I18n = (() => {
 
   function t(key, params) {
     if (!params) return key;
-    const out = fill(lookup(key), params);
+    const out = fill(lookup(norm(key)), params); // en.json's keys have single spaces
     const k = norm(out);
     produced.delete(k);
-    produced.set(k, { key, params });
+    produced.set(k, { key: norm(key), params });
     if (produced.size > PRODUCED_MAX) produced.delete(produced.keys().next().value);
     return out;
   }
