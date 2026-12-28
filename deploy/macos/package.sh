@@ -46,8 +46,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>AgOpenWeb</string>
-  <key>CFBundleDisplayName</key><string>AgOpenWeb</string>
+  <key>CFBundleName</key><string>Horvatti GPS</string>
+  <key>CFBundleDisplayName</key><string>Horvatti GPS</string>
   <key>CFBundleIdentifier</key><string>com.agopenweb.desktop</string>
   <key>CFBundleExecutable</key><string>AgOpenWeb.Desktop</string>
   <key>CFBundlePackageType</key><string>APPL</string>

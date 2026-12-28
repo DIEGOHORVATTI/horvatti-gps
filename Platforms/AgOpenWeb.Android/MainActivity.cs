@@ -25,7 +25,7 @@ namespace AgOpenWeb.Android;
 /// shows a full-screen <see cref="WebView"/> pointed at the local web app once the host is bound.
 /// </summary>
 [Activity(
-    Label = "AgOpenWeb",
+    Label = "Horvatti GPS",
     Theme = "@style/MyTheme.NoActionBar",
     // The launcher icon: the logo (mipmap-*/icon.png, and over white from Android 8: icon.xml).
     Icon = "@mipmap/icon",
@@ -157,7 +157,7 @@ public class MainActivity : Activity
             if (png == null) return null;
             var bitmap = global::Android.Graphics.BitmapFactory.DecodeByteArray(png, 0, png.Length);
             if (bitmap == null) return null;
-            var logo = new ImageView(this) { ContentDescription = "AgOpenWeb" };
+            var logo = new ImageView(this) { ContentDescription = "Horvatti GPS" };
             logo.SetImageBitmap(bitmap); // ImageView fits it in its box (FIT_CENTER)
             return logo;
         }
@@ -182,7 +182,7 @@ public class MainActivity : Activity
         s.TextZoom = 100; // the system font-size setting must not scale the UI
         s.SetSupportMultipleWindows(true); // window.open → LauncherWebChromeClient.OnCreateWindow
         s.JavaScriptCanOpenWindowsAutomatically = true;
-        web.SetBackgroundColor(global::Android.Graphics.Color.ParseColor("#0b1020"));
+        web.SetBackgroundColor(global::Android.Graphics.Color.ParseColor(AgOpenWeb.RemoteServer.StartupSplash.Background));
         web.SetWebViewClient(new LauncherWebViewClient(LauncherPort, OnLoadFinished, OnRenderProcessGone));
         _chromeClient = new LauncherWebChromeClient(this);
         web.SetWebChromeClient(_chromeClient);
@@ -310,7 +310,7 @@ public class MainActivity : Activity
     }
 
     // Replace the splash text with a real message. Without this a startup failure leaves either a
-    // frozen "Starting AgOpenWeb…" or the WebView's own error page, neither of which tells the
+    // frozen start-up logo or the WebView's own error page, neither of which tells the
     // user (or a bug report) anything actionable.
     private void ShowSplashError(string? reason)
     {
@@ -331,7 +331,7 @@ public class MainActivity : Activity
     private void ConfirmExit()
     {
         new AlertDialog.Builder(this)
-            .SetTitle("Exit AgOpenWeb?")!
+            .SetTitle("Exit Horvatti GPS?")!
             .SetMessage("Guidance stops, and other devices lose the web view.")!
             .SetPositiveButton("Exit", (_, _) => Exit())!
             .SetNegativeButton("Cancel", (_, _) => EnableImmersiveMode())!

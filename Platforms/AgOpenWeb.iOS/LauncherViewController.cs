@@ -112,7 +112,7 @@ public sealed class LauncherViewController : UIViewController
         _ = StartBackendThenNavigateAsync();
     }
 
-    private static UIColor Splash => UIColor.FromRGB(0x0b, 0x10, 0x20); // StartupSplash.Background
+    private static UIColor Splash => UIColor.FromRGB(0x0d, 0x0d, 0x0f); // StartupSplash.Background
 
     /// <summary>The app's logo for the splash (StartupSplash.Logo), or null when it can't be read or
     /// decoded: the splash then shows its text alone, and the app starts as before.</summary>
@@ -128,7 +128,7 @@ public sealed class LauncherViewController : UIViewController
             {
                 ContentMode = UIViewContentMode.ScaleAspectFit,
                 TranslatesAutoresizingMaskIntoConstraints = false,
-                AccessibilityLabel = "AgOpenWeb",
+                AccessibilityLabel = "Horvatti GPS",
             };
             logo.WidthAnchor.ConstraintEqualTo(AgOpenWeb.RemoteServer.StartupSplash.LogoSize).Active = true;
             logo.HeightAnchor.ConstraintEqualTo(AgOpenWeb.RemoteServer.StartupSplash.LogoSize).Active = true;

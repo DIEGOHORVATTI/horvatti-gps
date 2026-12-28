@@ -11,13 +11,11 @@ namespace AgOpenWeb.RemoteServer;
 
 /// <summary>
 /// What every head shows while the backend starts and the page loads: the app's logo above a line of
-/// text ("Starting AgOpenWeb…", or why it could not start), on the page's dark blue. It was the line of
+/// text (the app's name, or why it could not start), on the brand's ink. It was the line of
 /// text alone, on Android, iOS and the desktop window alike, where AgOpenGPS's Android app shows its
 /// logo while it loads.
-/// The logo is the app icon's, with its pin whole (<c>wwwroot/icons/startup-logo.png</c>: the icon's
-/// square cuts the pin's point off, and <c>Tools/app-icons.py</c> draws it on as it makes the app's
-/// icons, on a transparent background), read from this assembly, so the splash shows the logo the
-/// app's icon has. The desktop window shows <see cref="Html"/>; Android and iOS draw their own views with
+/// The logo is the app icon's mark (<c>wwwroot/icons/startup-logo.png</c>, white on a transparent
+/// background, drawn by <c>Tools/app-icons.py</c> with the app's icons), read from this assembly. The desktop window shows <see cref="Html"/>; Android and iOS draw their own views with
 /// <see cref="Logo"/>, <see cref="LogoSize"/> and <see cref="LogoGap"/>.
 /// When the start fails every head shows the reason without the logo: the splash is centred with nothing
 /// holding it on the screen, and the logo, its gap and a long reason taller than the window (a small
@@ -26,11 +24,11 @@ namespace AgOpenWeb.RemoteServer;
 /// </summary>
 public static class StartupSplash
 {
-    /// <summary>The splash's background: the page's own dark blue, as before.</summary>
-    public const string Background = "#0b1020";
+    /// <summary>The splash's background: the brand's ink, as the page's own start-up screen (css/brand.css).</summary>
+    public const string Background = "#0d0d0f";
 
     /// <summary>The line under the logo while the app starts.</summary>
-    public const string StartingText = "Starting AgOpenWeb…";
+    public const string StartingText = "Horvatti GPS";
 
     /// <summary>The logo's width and height on the screen: dp on Android, points on iOS, CSS px on the desktop.</summary>
     public const int LogoSize = 240;
@@ -38,15 +36,15 @@ public static class StartupSplash
     /// <summary>The room between the logo and the text, in the same units.</summary>
     public const int LogoGap = 24;
 
-    /// <summary>The picture the splash shows, its path in <c>wwwroot</c>: the app icon's logo with its pin
-    /// whole, the pin within a square (so every head shows it at <see cref="LogoSize"/> square). It is read
+    /// <summary>The picture the splash shows, its path in <c>wwwroot</c>: the app icon's mark
+    /// within a square (so every head shows it at <see cref="LogoSize"/> square). It is read
     /// from the assembly (embedded, its resource name has dots for the slashes), never from the disk.</summary>
     public const string LogoAsset = "icons/startup-logo.png";
 
     private static readonly Lazy<byte[]?> _logo = new(ReadLogo);
     private static readonly Lazy<string> _logoTag = new(() =>
         _logo.Value is { } png
-            ? $"<img src=\"data:image/png;base64,{Convert.ToBase64String(png)}\" alt=\"AgOpenWeb\" width=\"{LogoSize}\" height=\"{LogoSize}\">"
+            ? $"<img src=\"data:image/png;base64,{Convert.ToBase64String(png)}\" alt=\"Horvatti GPS\" width=\"{LogoSize}\" height=\"{LogoSize}\">"
             : "");
 
     private const string Css =
