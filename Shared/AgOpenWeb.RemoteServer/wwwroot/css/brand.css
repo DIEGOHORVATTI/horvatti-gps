@@ -47,7 +47,7 @@
 
 /* Day theme: the readouts drawn straight on the map are ink with a paper halo, not white with a black
    shadow, which the sun on the screen washes out. */
-[data-theme="day"] :is(#pass-hud, #lb .lb-avg, #uti-distval) {
+[data-theme="day"] :is(#pass-hud, #lb .lb-avg, #uti-distval, #clock) {
   color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
 }
 [data-theme="day"] #lb .lb-avg { color: #6b4e00; }
@@ -78,3 +78,6 @@
   #boot .fix { animation: none; opacity: 1; }
   #boot .ping { animation: none; }
 }
+
+/* "Não" é um pouco mais largo que "Off" */
+.cfg-tgl { padding-inline: 4px; }
