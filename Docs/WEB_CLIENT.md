@@ -69,7 +69,8 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 
 The styles follow the same areas: `css/base.css` (safe areas, the map's area, the theme
 palette), `map-hud.css`, `panels.css`, `dialogs.css`, `map-side.css`, `cards.css`,
-`tool-panels.css`. `index.html` starts with a contents comment for the markup.
+`tool-panels.css`, and `brand.css`, last: the Horvatti palette over the others and the start-up
+screen (`js/boot.js` takes it away). `index.html` starts with a contents comment for the markup.
 
 Each file starts with a line saying what it holds. To find where something is handled, search
 for the element's `id` or the command id (`transport.send('…`) across `js/`.

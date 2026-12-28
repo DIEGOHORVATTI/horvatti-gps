@@ -1,3 +1,12 @@
+# Horvatti GPS
+
+A modified version of [AgOpenWeb](https://github.com/AgOpenGPS-Official/AgOpenWeb) with Horvatti's
+name, logo, colours and start-up screen. AgOpenWeb is © AgOpenWeb Contributors, under the
+[Apache License 2.0](LICENSE.md), as is this version. It is not made or supported by the AgOpenWeb
+project, whose README follows.
+
+---
+
 # AgOpenWeb
 
 [![CI](https://github.com/AgOpenGPS-Official/AgOpenWeb/actions/workflows/build-and-release.yml/badge.svg?branch=develop)](https://github.com/AgOpenGPS-Official/AgOpenWeb/actions/workflows/build-and-release.yml)

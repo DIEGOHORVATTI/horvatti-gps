@@ -14,12 +14,8 @@ using SkiaSharp;
 namespace AgOpenWeb.RemoteServer.Tests;
 
 /// <summary>
-/// The app's icon on Android, macOS, Linux and the web app is the logo Windows (<c>agopenweb.ico</c>)
-/// and iOS (<c>appicon-1024.png</c>) show. Android had a placeholder of two green arrows
-/// (<c>drawable/icon.xml</c>, "Simple GPS/tractor icon placeholder"), the macOS bundle no icon at all
-/// (the Dock showed the generic one), and the Linux launcher's menu entry and the web app the map's
-/// tractor (<c>TractorAoG.png</c>, from before the logo). <c>Tools/app-icons.py</c> makes them all from
-/// the iOS icon.
+/// The app's icon on every platform is Horvatti's "tt" mark, white on ink. <c>Tools/app-icons.py</c>
+/// draws them all.
 /// </summary>
 [TestFixture]
 public class AppIconTests
@@ -48,8 +44,8 @@ public class AppIconTests
             using (var legacy = Decode(Path.Combine(folder, "icon.png")))
             {
                 Assert.That((legacy.Width, legacy.Height), Is.EqualTo((48 * scale4 / 4, 48 * scale4 / 4)), $"{name} icon.png is 48 dp");
-                Assert.That(legacy.GetPixel(0, 0).Alpha, Is.EqualTo(0), $"{name} icon.png: the logo cut out of the white");
-                Assert.That(legacy.GetPixel(legacy.Width / 2, legacy.Height / 2).Alpha, Is.EqualTo(255), $"{name} icon.png: the logo itself");
+                Assert.That(legacy.GetPixel(0, 0).Alpha, Is.EqualTo(0), $"{name} icon.png: the corner is see-through");
+                Assert.That(legacy.GetPixel(legacy.Width / 2, legacy.Height / 2).Alpha, Is.EqualTo(255), $"{name} icon.png: the icon itself");
                 AssertIsTheLogo(legacy, $"{name} icon.png");
             }
             using var fg = Decode(Path.Combine(folder, "icon_foreground.png"));
@@ -63,7 +59,6 @@ public class AppIconTests
                     if (fg.GetPixel(x, y).Alpha > 8 && Math.Sqrt(Math.Pow(x + 0.5 - c, 2) + Math.Pow(y + 0.5 - c, 2)) > safe)
                         outside++;
             Assert.That(outside, Is.Zero, $"{name} icon_foreground.png: logo pixels outside the 66 dp safe circle");
-            Assert.That(fg.GetPixel(px / 2, px / 2).Alpha, Is.EqualTo(255), $"{name} icon_foreground.png: the logo in the middle");
             AssertIsTheLogo(fg, $"{name} icon_foreground.png");
         }
     }
@@ -95,8 +90,8 @@ public class AppIconTests
         Assert.That(big, Is.Not.Null, "the 1024 px entry (ic10)");
         using var image = SKBitmap.Decode(big);
         Assert.That((image.Width, image.Height), Is.EqualTo((1024, 1024)));
-        Assert.That(image.GetPixel(0, 0).Alpha, Is.EqualTo(0), "the logo cut out of the white");
-        Assert.That(image.GetPixel(512, 512).Alpha, Is.EqualTo(255), "the logo itself");
+        Assert.That(image.GetPixel(0, 0).Alpha, Is.EqualTo(0), "the corner is see-through");
+        Assert.That(image.GetPixel(512, 512).Alpha, Is.EqualTo(255), "the icon itself");
         AssertIsTheLogo(image, "agopenweb.icns");
     }
 
@@ -110,8 +105,8 @@ public class AppIconTests
         Assert.That(script, Does.Not.Contain("TractorAoG.png"), "not the map's tractor");
         using var icon = Decode(Path.Combine(root, "Platforms", "AgOpenWeb.Desktop", "Assets", "agopenweb.png"));
         Assert.That((icon.Width, icon.Height), Is.EqualTo((256, 256)));
-        Assert.That(icon.GetPixel(0, 0).Alpha, Is.EqualTo(0), "the logo cut out of the white");
-        Assert.That(icon.GetPixel(128, 128).Alpha, Is.EqualTo(255), "the logo itself");
+        Assert.That(icon.GetPixel(0, 0).Alpha, Is.EqualTo(0), "the corner is see-through");
+        Assert.That(icon.GetPixel(128, 128).Alpha, Is.EqualTo(255), "the icon itself");
         AssertIsTheLogo(icon, "agopenweb.png");
     }
 
@@ -141,7 +136,7 @@ public class AppIconTests
                     {
                         var p = icon.GetPixel(x, y);
                         if (p.Alpha < 255) seeThrough++;
-                        if (Math.Min(p.Red, Math.Min(p.Green, p.Blue)) < 250 && Math.Sqrt(Math.Pow(x + 0.5 - c, 2) + Math.Pow(y + 0.5 - c, 2)) > safe)
+                        if (p.Red > 60 && Math.Sqrt(Math.Pow(x + 0.5 - c, 2) + Math.Pow(y + 0.5 - c, 2)) > safe)
                             outside++;
                     }
                 Assert.That(seeThrough, Is.Zero, $"{src}: a maskable icon is opaque");
@@ -149,8 +144,8 @@ public class AppIconTests
             }
             else
             {
-                Assert.That(icon.GetPixel(0, 0).Alpha, Is.EqualTo(0), $"{src}: the logo cut out of the white");
-                Assert.That(icon.GetPixel(size / 2, size / 2).Alpha, Is.EqualTo(255), $"{src}: the logo itself");
+                Assert.That(icon.GetPixel(0, 0).Alpha, Is.EqualTo(0), $"{src}: the corner is see-through");
+                Assert.That(icon.GetPixel(size / 2, size / 2).Alpha, Is.EqualTo(255), $"{src}: the icon itself");
             }
         }
 
@@ -163,21 +158,21 @@ public class AppIconTests
         AssertIsTheLogo(touch, "apple-touch-icon.png");
     }
 
-    /// <summary>The logo is green (its pin and fields); the map's tractor and the placeholder's arrows on
-    /// a picture are not: most of the coloured pixels (not white, not see-through) are green.</summary>
+    /// <summary>The logo is white on ink, or white alone: a picture with white in it and no colour.</summary>
     internal static void AssertIsTheLogo(SKBitmap icon, string what)
     {
-        int coloured = 0, green = 0;
+        int white = 0, coloured = 0;
         for (int y = 0; y < icon.Height; y++)
             for (int x = 0; x < icon.Width; x++)
             {
                 var p = icon.GetPixel(x, y);
-                if (p.Alpha <= 200 || Math.Min(p.Red, Math.Min(p.Green, p.Blue)) >= 225) continue;
-                coloured++;
-                if (p.Green > p.Red + 30 && p.Green > p.Blue + 30) green++;
+                if (p.Alpha <= 200) continue;
+                int min = Math.Min(p.Red, Math.Min(p.Green, p.Blue)), max = Math.Max(p.Red, Math.Max(p.Green, p.Blue));
+                if (min >= 240) white++;
+                if (max - min > 16) coloured++;
             }
-        Assert.That(coloured, Is.GreaterThan(0), $"{what}: a picture");
-        Assert.That((double)green / coloured, Is.GreaterThan(0.6), $"{what}: the logo (green), not another picture");
+        Assert.That((double)white / (icon.Width * icon.Height), Is.InRange(0.04, 0.4), $"{what}: the mark's white strokes");
+        Assert.That(coloured, Is.Zero, $"{what}: white and ink only, not another picture");
     }
 
     private static SKBitmap Decode(string path)

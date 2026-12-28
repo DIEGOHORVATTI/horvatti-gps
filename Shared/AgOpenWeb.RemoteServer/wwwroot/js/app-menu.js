@@ -155,7 +155,7 @@ let brFile = null;
 function renderBugReport() {
   const s = appInfo ? (appInfo.bugReportStatus || '') : '';
   document.getElementById('br-status').textContent = s;
-  const m = /(bugreport_[^\/\\]+\.zip)$/.exec(s);
+  const m = /(bugreport_[^/\\]+\.zip)$/.exec(s);
   brFile = m ? m[1] : null;
   for (const id of ['br-sendbox', 'br-download'])
     document.getElementById(id).style.display = brFile ? '' : 'none';

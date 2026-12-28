@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>AgOpenWeb Remote</title>
+  <title translate="no">Horvatti GPS</title>
   <!-- PWA: "Add to home screen" launches fullscreen (no browser tabs/URL bar). -->
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#0d0d0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/css/map-side.css">
   <link rel="stylesheet" href="/css/cards.css">
   <link rel="stylesheet" href="/css/tool-panels.css">
+  <link rel="stylesheet" href="/css/brand.css">
 </head>
 <body class="fs-no-vt fs-no-webcards fs-no-agshare fs-no-oldturn"><!-- features switched off (FeatureSwitches): cleared by the Hello frame (onHello) for those the host runs -->
   <!-- Contents, top to bottom (each panel's look is in css/, its code in js/):
@@ -31,6 +32,26 @@
          section bar, bottom nav);
        - host prompt, toast, GPS lost, on-screen keyboard, the dialog host and its cards;
        - the scripts: CanvasKit, transport, i18n, then js/ in load order. -->
+  <!-- Start-up screen: css/brand.css, js/boot.js. -->
+  <div id="boot">
+    <svg viewBox="0 0 1330 260" fill="none" role="img" aria-label="Horvatti" translate="no">
+      <g stroke="currentColor" stroke-width="35" stroke-linecap="round" stroke-linejoin="round">
+        <path class="s" style="--i:0" pathLength="1" d="M58 38V210"/>
+        <path class="s" style="--i:0" pathLength="1" d="M58 128C78 104 126 96 168 108C202 118 224 148 224 210"/>
+        <circle class="s" style="--i:1" pathLength="1" cx="338" cy="151" r="58"/>
+        <path class="s" style="--i:2" pathLength="1" d="M460 210V151C460 113 491 92 534 92H560"/>
+        <path class="s" style="--i:3" pathLength="1" d="M610 95L670 210L731 95"/>
+        <path class="s" style="--i:4" pathLength="1" d="M936 210H862C806 210 771 185 771 151C771 117 806 92 862 92C918 92 954 117 954 151V210"/>
+        <path class="s" style="--i:5" pathLength="1" d="M1020 55V160C1020 192 1043 210 1084 210"/>
+        <path class="s" style="--i:5" pathLength="1" d="M988 92H1104"/>
+        <path class="s" style="--i:6" pathLength="1" d="M1128 55V160C1128 192 1151 210 1192 210"/>
+        <path class="s" style="--i:6" pathLength="1" d="M1096 92H1212"/>
+        <path class="s" style="--i:7" pathLength="1" d="M1280 95V210"/>
+      </g>
+      <circle class="ping" cx="1280" cy="42" r="18" fill="currentColor"/>
+      <circle class="fix" cx="1280" cy="42" r="18" fill="currentColor"/>
+    </svg>
+  </div>
   <canvas id="ck"></canvas>
   <!-- The letters on the track's points: on the map, under everything else (#522). -->
   <div id="ab-dot-labels"></div>
@@ -1606,10 +1627,29 @@
   <!-- About. -->
   <div id="about" class="ln-panel fm-panel">
     <div class="ln-hdr"><button class="ln-x fm-back" title="Back">←</button><span class="ln-hdr-title">About</span><button class="ln-x ln-closex" title="Close">✕</button></div>
-    <div class="ab-title">AgOpenWeb</div>
+    <div class="ab-title" translate="no">
+      <svg viewBox="0 0 1330 260" fill="none" role="img" aria-label="Horvatti" translate="no">
+        <g stroke="currentColor" stroke-width="35" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M58 38V210"/>
+          <path d="M58 128C78 104 126 96 168 108C202 118 224 148 224 210"/>
+          <circle cx="338" cy="151" r="58"/>
+          <path d="M460 210V151C460 113 491 92 534 92H560"/>
+          <path d="M610 95L670 210L731 95"/>
+          <path d="M936 210H862C806 210 771 185 771 151C771 117 806 92 862 92C918 92 954 117 954 151V210"/>
+          <path d="M1020 55V160C1020 192 1043 210 1084 210"/>
+          <path d="M988 92H1104"/>
+          <path d="M1128 55V160C1128 192 1151 210 1192 210"/>
+          <path d="M1096 92H1212"/>
+          <path d="M1280 95V210"/>
+        </g>
+        <circle cx="1280" cy="42" r="18" fill="currentColor"/>
+      </svg>
+      Horvatti GPS
+    </div>
     <div class="ab-version" id="ab-version"></div>
     <div class="ab-git" id="ab-git"></div>
     <div class="ab-desc">Cross-Platform Agricultural GPS Guidance</div>
+    <div class="ab-desc" translate="no">AgOpenWeb © AgOpenWeb Contributors</div>
     <div class="ab-desc">Based on AgOpenGPS by Brian Tee</div>
     <div class="ab-desc" translate="no">HTML/JS · .NET 10 · Apache License 2.0</div>
   </div>
@@ -1752,7 +1792,7 @@
       <button id="sim-steerreset" class="sim-btn" data-cmd="sim.steerReset" title="Reset steering to 0">&gt;0&lt;</button>
       <span class="sim-sep"></span>
       <button id="sim-speeddown" class="sim-btn" data-cmd="sim.speedDown" title="Slower (−0.5 kph)">▼</button>
-      <span id="sim-speedval" class="sim-speed" translate="no">0.0 kph</span>
+      <span id="sim-speedval" class="sim-speed" translate="no">0.0 km/h</span>
       <button id="sim-speedup" class="sim-btn" data-cmd="sim.speedUp" title="Faster (+0.5 kph)">▲</button>
       <button id="sim-stop" class="sim-btn sim-stopbtn" data-cmd="sim.stop" title="Stop">Stop</button>
       <button id="sim-10x" class="sim-toggle" data-cmd="sim.toggle10x" title="10× speed multiplier">10x</button>
@@ -1858,7 +1898,7 @@
   <div id="toast"></div>
   <!-- The link to the host is down: what the screen shows is out of date (the quiet-link
        watchdog in transport.js, or the socket closed). -->
-  <div id="linklost"><div class="gl-title">No connection to AgOpenWeb</div><div class="gl-body">This screen is out of date. Reconnecting…<br>If it had control, AutoSteer and the sections were turned off.</div></div>
+  <div id="linklost"><div class="gl-title">No connection to Horvatti GPS</div><div class="gl-body">This screen is out of date. Reconnecting…<br>If it had control, AutoSteer and the sections were turned off.</div></div>
   <div id="gpslost"><div class="gl-title">GPS data lost</div><div class="gl-body">Reconnect the GPS module, or start the simulator.<br>Autosteer and sections are off.</div></div>
   <div id="hwmsg"></div>
   <div id="osk" hidden></div>
@@ -2027,6 +2067,7 @@
   <!-- Binary-WebSocket transport — no external client lib (works offline in-cab). -->
   <script src="/transport.js"></script>
   <script src="/i18n.js"></script>
+  <script src="/js/boot.js"></script>
   <script src="/js/operator-text.js"></script>
   <script src="/js/core.js"></script>
   <script src="/js/alerts.js"></script>
