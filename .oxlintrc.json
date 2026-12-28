@@ -1,0 +1,11 @@
+{
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-unused-vars": ["error", { "vars": "local", "args": "none", "caughtErrors": "none" }],
+    "no-unused-expressions": ["error", { "allowTernary": true, "allowShortCircuit": true }],
+    "unicorn/no-new-array": "off",
+    "no-var": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }]
+  },
+  "ignorePatterns": ["**/vendor/**", "AgOpen_Snapshot/**", "Reference/**", "Plans/**"]
+}

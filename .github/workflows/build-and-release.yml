@@ -121,6 +121,10 @@ jobs:
       - name: Check translation source is up to date
         run: python3 Tools/i18n-extract.py --check
 
+      # The web client's linter (.oxlintrc.json).
+      - name: Lint the web client
+        run: npx --yes oxlint@1.100.0 Shared/AgOpenWeb.RemoteServer/wwwroot
+
       # Apache 2.0 header in every source file; no other licence named anywhere.
       - name: Check licence headers
         run: python3 Tools/license-headers.py --check
@@ -138,6 +142,7 @@ jobs:
       # carries Weblate's merges on develop, so it is not checked.
       - name: Check language files are untouched
         if: >-
+          github.repository_owner == 'AgOpenGPS-Official' &&
           github.event_name == 'pull_request' && github.event.pull_request.user.login != 'weblate' &&
           !(github.base_ref == 'main' && github.head_ref == 'develop' &&
             github.event.pull_request.head.repo.full_name == github.repository)

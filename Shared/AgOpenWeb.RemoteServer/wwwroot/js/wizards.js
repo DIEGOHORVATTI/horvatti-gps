@@ -113,7 +113,7 @@ function wzCircleTest() {
 }
 function wzLive(lbl, key) { return '<div class="wz-live"><div class="big" data-live="' + key + '">—</div><div class="lbl">' + esc(lbl) + '</div></div>'; }
 function buildWizardContent(w) {
-  const cfg = config || {}, veh = cfg.vehicle || {}, ast = cfg.autosteer || {}, roll = cfg.roll || {};
+  const cfg = config || {}, veh = cfg.vehicle || {};
   const ty = Math.max(0, Math.min(2, (veh.type | 0)));
   const head = '<div class="wz-h1">' + esc(w.title) + '</div><div class="wz-desc">' + esc(w.description) + '</div>';
   switch (w.stepKind) {
