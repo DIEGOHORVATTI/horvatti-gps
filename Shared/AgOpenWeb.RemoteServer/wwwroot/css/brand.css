@@ -81,3 +81,15 @@
 
 /* Folga menor e a largura que "Off" já tinha: "Não" cabe sem tirar espaço do rótulo ao lado */
 .cfg-tgl { padding-inline: 3px; min-width: 31px; }
+
+/* A finger, or a glove, in a moving cab: no control under 44 px tall on a touch screen. Height only,
+   so labels keep their room; the panels already scroll inside the screen. */
+@media (pointer: coarse) {
+  :is(.cfg-num, .cfg-sel, .cfg-isel, .cfg-tgl, .cfg-act, .cfg-tab, .cfg-typebtn, .cfg-color, .ln-segbtn, .ln-savebtn,
+    .wz-tgl, .wz-seg button, .hk-key, .lang-btn, .rc-tgl, .rc-zerobtn, .of-input, .rp-tab, .fb-tab, .flg-nameedit,
+    .hub-cbtn, .tc-dyngrid input, .tc-pingrid select, #sim-launch,
+    .as-nudge, .as-toggle, .nio-more, .sw-b, .fb-act, .log-filt, .hub-config, .hub-name) { min-height: 44px; }
+  :is(.as-x, .ln-x, .ln-back) { min-width: 44px; min-height: 44px; }
+  .ln-panel input[type=checkbox] { width: 26px; height: 26px; } /* 44 px would push the module rows apart */
+  .flg-colorpick button { width: 40px; height: 40px; }
+}
