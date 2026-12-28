@@ -79,5 +79,5 @@
   #boot .ping { animation: none; }
 }
 
-/* "Não" é mais largo que "Off": largura mínima em que cabem os dois */
-.cfg-tgl { min-width: 42px; }
+/* Folga menor e a largura que "Off" já tinha: "Não" cabe sem tirar espaço do rótulo ao lado */
+.cfg-tgl { padding-inline: 3px; min-width: 31px; }
