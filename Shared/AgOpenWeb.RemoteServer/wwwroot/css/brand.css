@@ -79,5 +79,5 @@
   #boot .ping { animation: none; }
 }
 
-/* "Não" é um pouco mais largo que "Off" */
-.cfg-tgl { padding-inline: 4px; }
+/* "Não" é mais largo que "Off": largura mínima em que cabem os dois */
+.cfg-tgl { min-width: 42px; }
