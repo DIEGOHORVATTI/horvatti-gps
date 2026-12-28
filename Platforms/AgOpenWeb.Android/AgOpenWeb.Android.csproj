@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14</LangVersion>
-    <ApplicationId>com.agopenweb.android</ApplicationId>
+    <ApplicationId>com.horvatti.gps</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>26.8.1</ApplicationDisplayVersion>
     <ApplicationTitle>Horvatti GPS</ApplicationTitle>
