@@ -239,7 +239,9 @@ body:has(#bottomnav.open) .ln-panel { max-height: calc(100 * var(--vh) - var(--b
 .fo-btn svg.fo-ic { flex: none; }
 #sectionbar { padding: 4px; border: 0; border-radius: 0; }
 /* The search (js/search.js). */
-#search { width: 400px; padding: 0; }
+/* At the top, in the middle; on a touch screen it ends above the keyboard, which takes the lower half. */
+#search { left: 50%; transform: translateX(-50%); width: 520px; padding: 0; max-height: calc(70 * var(--vh) - var(--bar-bottom)); }
+@media (any-pointer: coarse) { #search { max-height: calc(50 * var(--vh) - var(--bar-bottom) - 14px); } }
 .sr-box { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .sr-ic { width: 22px; height: 22px; flex: none; color: var(--text-muted); }
 #sr-q { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 17px; }
