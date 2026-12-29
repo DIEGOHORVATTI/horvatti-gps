@@ -27,7 +27,7 @@ public class WireStringTests
 {
     private static AppInfoDto AppInfo(params string[] messages) =>
         new("26.12", "abc1234", "pt", new[] { new AppLangDto("pt", "português (pt)") }, Array.Empty<AppDirDto>(),
-            Array.Empty<AppHotkeyDto>(), messages.Select(m => new AppLogDto("12:34:56", 2, m)).ToArray(), "", "");
+            Array.Empty<AppHotkeyDto>(), messages.Select(m => new AppLogDto("12:34:56", 2, m)).ToArray(), "", "", "ready|26.9.0");
 
     [Test]
     public void Text_is_its_length_in_bytes_and_its_UTF8_bytes_whatever_its_length()
@@ -57,7 +57,7 @@ public class WireStringTests
             Assert.That(r.ReadInt32(), Is.EqualTo(2));
             Assert.That(Read(), Is.EqualTo(message));
         }
-        Assert.That(new[] { Read(), Read() }, Is.EqualTo(new[] { "", "" }));
+        Assert.That(new[] { Read(), Read(), Read() }, Is.EqualTo(new[] { "", "", "ready|26.9.0" }), "bug report, update");
         Assert.That(r.BaseStream.Position, Is.EqualTo(frame.Length), "nothing after the last text");
     }
 
