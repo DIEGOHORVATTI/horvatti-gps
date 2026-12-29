@@ -31,7 +31,7 @@ public static partial class RemoteServerWiring
 
     private static void StartUpdates(AgOpenWeb.ViewModels.MainViewModel vm, IServiceProvider services)
     {
-        var updates = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>();
+        if (services.GetService<AgOpenWeb.Services.Update.UpdateService>() is not { } updates) return; // a test rig
         var state = services.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
         var ui = services.GetRequiredService<IUiDispatcher>();
         updates.Changed += () => ui.Post(() => state.UpdateStatus = updates.Status);
@@ -52,7 +52,7 @@ public static partial class RemoteServerWiring
             server.ShowToast(AgOpenWeb.Models.OperatorText.Say("The field could not be saved, so the update was not installed.").Wire);
             return;
         }
-        _ = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>().InstallAsync(msg => server.ShowToast(msg.Wire));
+        _ = services.GetService<AgOpenWeb.Services.Update.UpdateService>()?.InstallAsync(msg => server.ShowToast(msg.Wire));
     }
 
     /// <summary>The device's own location is the GPS source from now: the simulator, AutoSteer and every section off.

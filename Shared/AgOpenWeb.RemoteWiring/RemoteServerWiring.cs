@@ -110,16 +110,16 @@ public static partial class RemoteServerWiring
                             switch (cmd)
                             {
                                 case "device.location": // 1 = this device's own GPS is the source, 0 = not
-                                    var device = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
-                                    if (arg == "1") device.TurnOn(); else device.TurnOff();
+                                    var device = services.GetService<AgOpenWeb.Services.Gps.DeviceLocationService>();
+                                    if (arg == "1") device?.TurnOn(); else device?.TurnOff();
                                     return;
                                 case "update.check":
-                                    _ = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>().CheckAsync(); return;
+                                    _ = services.GetService<AgOpenWeb.Services.Update.UpdateService>()?.CheckAsync(); return;
                                 case "update.install":
                                     InstallUpdate(vm, services, server); return;
                                 case "sim.toggleEnable":
                                     if (!vm.IsSimulatorEnabled) // one source at a time
-                                        services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>().TurnOff();
+                                        services.GetService<AgOpenWeb.Services.Gps.DeviceLocationService>()?.TurnOff();
                                     vm.IsSimulatorEnabled = !vm.IsSimulatorEnabled; return;
                                 case "sim.toggle10x":
                                     vm.IsSimulatorSpeed10x = !vm.IsSimulatorSpeed10x; return;
@@ -972,9 +972,11 @@ public static partial class RemoteServerWiring
                     // to the first screen when none is connected yet (#1098).
                     services.GetRequiredService<AgOpenWeb.Services.SettingRefusalReporter>().Tell(server.ShowToastOrHold);
                     vm.NtripNoticeReported += msg => server.ShowToast(msg);
-                    var deviceLocation = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
-                    deviceLocation.TurnedOn += () => StopWorkForDeviceLocation(vm);
-                    deviceLocation.Notice += msg => server.ShowToast(msg.Wire);
+                    if (services.GetService<AgOpenWeb.Services.Gps.DeviceLocationService>() is { } deviceLocation)
+                    {
+                        deviceLocation.TurnedOn += () => StopWorkForDeviceLocation(vm);
+                        deviceLocation.Notice += msg => server.ShowToast(msg.Wire);
+                    }
                     StartUpdates(vm, services);
 
                     // AiO board messages (PGN 221), when "AiO Board Msgs" is on (#110).
