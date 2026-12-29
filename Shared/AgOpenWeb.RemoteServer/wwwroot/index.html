@@ -482,6 +482,7 @@
             <label>Min GPS step (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="gps.minGpsStep" type="number" step="0.01" inputmode="decimal">
             <label>Fix-to-fix dist (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="gps.fixToFixDistance" type="number" step="0.01" inputmode="decimal">
             <label>Reverse detection</label><button class="cfg-tgl" data-key="gps.reverseDetection">Off</button>
+            <label title="Turns the heading round when the first bend, or 100 m at over 7 km/h, shows the tractor going the other way. Only with AutoSteer off.">Correct swapped direction</label><button class="cfg-tgl" data-key="gps.directionCheck">Off</button>
           </div>
           <div class="cfg-grid" style="margin-top:6px"><label>Heading fusion <span id="vc-hfw">—</span></label><input class="cfg-slider" data-key="gps.headingFusionWeight" type="range" min="0" max="1" step="0.01" title="How fast GPS corrects the IMU heading"></div>
           <div class="cfg-label" style="margin-top:8px">RTK</div>

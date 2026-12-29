@@ -34,6 +34,11 @@ internal sealed class PoseStep
 {
     private readonly ConfigurationStore _configStore;
     private readonly IGpsHeadingFusionService _headingFusion;
+    private readonly DirectionCheck _directionCheck = new();
+
+    /// <summary>The wheels' angle for the direction check, degrees (+ right); not a number when none is fresh.</summary>
+    public double WheelsDeg { get; set; } = double.NaN;
+
     private readonly ParkedHeading? _parkedHeading; // the heading kept where the tractor was parked (#1143)
     private long _lastParkedFix;
 
@@ -204,19 +209,23 @@ internal sealed class PoseStep
             pos.Heading, data.ImuHeading, data.ImuValid,
             pos.Speed, posEasting, posNorthing, data.HasDualHeading);
         if (!fromDevice) _headingFusion.UpdateDualHeadingWarning(data.FixQuality);
-        if (parked != null)
+        string? directionNotice = null;
+        if (!fromDevice && !fromSimulator && !_configStore.Connections.IsDualGps)
         {
             var clock = Clock.Current;
             long now = clock.GetTimestamp();
-            double seconds = Math.Clamp(clock.ElapsedSeconds(_lastParkedFix, now), 0, 1);
+            double since = clock.ElapsedSeconds(_lastParkedFix, now), seconds = Math.Clamp(since, 0, 1);
             _lastParkedFix = now;
-            parked.AfterFix(_headingFusion, pos.Latitude, pos.Longitude, pos.Speed, data.FixQuality, fusedHeading,
+            if (_configStore.Connections.DirectionCheck && _configStore.Connections.ReverseDetection && data.FixQuality > 0)
+                directionNotice = _directionCheck.AfterFix(_headingFusion, posEasting, posNorthing, pos.Speed, since,
+                    ref fusedHeading, WheelsDeg, _configStore.Vehicle.Wheelbase, autoSteerEngaged);
+            parked?.AfterFix(_headingFusion, pos.Latitude, pos.Longitude, pos.Speed, data.FixQuality, fusedHeading,
                 autoSteerEngaged, seconds);
         }
         pos = pos with { Heading = fusedHeading };
         // A sideways position jump (the receiver changed its solution): the heading was kept
         // across it; say so, since AutoSteer now follows a position that moved.
-        jumpNotice = null;
+        jumpNotice = directionNotice;
         if (_headingFusion.JumpCount != _lastJumpCount)
         {
             _lastJumpCount = _headingFusion.JumpCount;

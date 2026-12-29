@@ -388,6 +388,7 @@ public static class WireCodec
         w.Write(g.FixToFixDistance);
         w.Write(g.HeadingFusionWeight);
         w.Write((byte)(g.ReverseDetection ? 1 : 0));
+        w.Write((byte)(g.DirectionCheck ? 1 : 0));
         w.Write((byte)(g.RtkLostAlarm ? 1 : 0));
         w.Write(g.RtkLostAction);      // i32
         var r = c.Roll;

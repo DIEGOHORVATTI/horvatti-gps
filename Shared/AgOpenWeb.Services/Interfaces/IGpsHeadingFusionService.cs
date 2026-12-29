@@ -105,11 +105,19 @@ public interface IGpsHeadingFusionService
     /// <see cref="StartFromParked"/>.</summary>
     bool HasFirstHeading => true;
 
-    /// <summary>How many times a first move was taken as forwards to learn the heading.</summary>
+    /// <summary>How many times the heading was learned anew: a first move taken as forwards, or <see cref="TurnRound"/>.</summary>
     int FirstHeadings => 0;
 
     /// <summary>The next fix starts from this heading, degrees: the way the vehicle faced where it was parked, the
     /// vehicle standing there (<see cref="Gps.ParkedHeading"/>). Not with Dual GPS on. On the GPS cycle's thread,
     /// before <see cref="FuseHeading"/>.</summary>
     void StartFromParked(double headingDeg) { }
+
+    /// <summary>The operator said which way it faces (Reset Direction): from the tap until the heading is learned another way.</summary>
+    bool DirectionByOperator => false;
+
+    /// <summary>The vehicle faces the other way than the heading (<see cref="Gps.DirectionCheck"/>): the heading, the
+    /// reverse state and the IMU's offset are turned round. False, nothing changed, with a dual heading, with reverse
+    /// detection off or with none yet. On the GPS cycle's thread, after <see cref="FuseHeading"/>.</summary>
+    bool TurnRound() => false;
 }

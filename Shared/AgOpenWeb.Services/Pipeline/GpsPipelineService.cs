@@ -684,6 +684,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool hasTrack = track != null && track.Points.Count >= 2;
 
         // ── Step 5: the fix's pose (PoseStep) ────────────────────────────
+        _poseStep.WheelsDeg = (DateTime.UtcNow - _autoSteerService.LastSteerDataUtc).TotalSeconds < 1
+            ? _autoSteerService.LastSteerData.ActualSteerAngle : double.NaN;
         _poseStep.Locate(data, ref pos, committedLocalPlane, hasActiveField, driftE, driftN, autoSteerEngaged,
             out LocalPlane? firstFixLocalPlane, out LocalPlane? replacementLocalPlane, out double replacementDistanceKm,
             out FarFromFieldWarning? farFromFieldWarning, out LocalPlane? headingPlane, out string? jumpNotice,

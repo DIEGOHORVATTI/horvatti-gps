@@ -204,6 +204,15 @@ public class ConnectionConfig : SettingsObject
         set => SetProperty(ref _reverseDetection, value);
     }
 
+    private bool _directionCheck;
+    /// <summary>One antenna: turn the heading round when the first bend, or 100 m at speed, shows it is the wrong way
+    /// round. Off by default: a patent on it is in force in some countries (Services.Gps.DirectionCheck).</summary>
+    public bool DirectionCheck
+    {
+        get => _directionCheck;
+        set => SetProperty(ref _directionCheck, value);
+    }
+
     // Heading Source (0=GPS, 1=Dual, 2=IMU, 3=Fusion) - may not be needed with new layout
     private int _headingSource;
     public int HeadingSource

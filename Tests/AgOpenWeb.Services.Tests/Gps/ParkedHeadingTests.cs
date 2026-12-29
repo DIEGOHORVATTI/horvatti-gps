@@ -198,6 +198,20 @@ public class ParkedHeadingTests
         Assert.That(File.Exists(_file), Is.False);
     }
 
+    // Turned round by hand and put back on the spot: the kept heading is wrong, and the tap must win over it.
+    [Test]
+    public void Reset_Direction_on_the_spot_wins_over_the_kept_heading()
+    {
+        WorkAndPark();
+        SwitchOn(20);
+        Drive(1, 0);
+        _fusion.ResetDirection();
+        Drive(2, 0);
+        Assert.That(_fusion.HasFirstHeading, Is.False, "not given back while it stands there");
+        Assert.That(Off(Drive(6, -3)), Is.GreaterThan(170), "the way it drives off is forwards");
+        Assert.That(_pose.IsReverse, Is.False);
+    }
+
     [Test]
     public void The_simulator_and_Dual_GPS_neither_keep_nor_use_it()
     {

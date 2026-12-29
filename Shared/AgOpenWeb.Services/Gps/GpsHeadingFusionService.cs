@@ -121,6 +121,27 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
     /// <inheritdoc/>
     public void StartFromParked(double headingDeg) => _parked = headingDeg;
 
+    private bool _operatorReset; // Reset Direction: the first heading learned next is the operator's
+    /// <inheritdoc/>
+    public bool DirectionByOperator { get; private set; }
+
+    /// <inheritdoc/>
+    public bool TurnRound()
+    {
+        // With reverse detection off there is no reverse to tell: the heading follows the travel.
+        if (!_hasHeading || !_isFirstHeadingSet || _lastWasDual || Connections.IsDualGps || !Connections.ReverseDetection) return false;
+        // The heading, the fix-to-fix one it is compared with and the IMU's offset all face the other way; without an
+        // IMU the filter of how far the travel is from the heading turns with it (near 0 forwards, near π reversing).
+        _imuGpsOffset = Wrap(_imuGpsOffset + Math.PI);
+        _gpsHeading = Wrap(_gpsHeading + Math.PI);
+        _fixHeading = Wrap(_fixHeading + Math.PI);
+        _filteredDelta = Math.PI - Math.Clamp(_filteredDelta, 0, Math.PI);
+        IsReverse = _isReverseWithImu = !IsReverse;
+        IsChangingDirection = DirectionByOperator = false;
+        FirstHeadings++; // what was shown of the old heading says nothing of this one
+        return true;
+    }
+
     /// <summary>Travel over which the dual heading is held against the direction moved, m.</summary>
     public const double DualCheckDistance = 2.0;
     /// <summary>Slower than this, the direction moved says too little, km/h.</summary>
@@ -261,6 +282,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
                 IsReverse = _isReverseWithImu = IsChangingDirection = false;
                 _filteredDelta = 0;
                 _imuOffsetOwed = _parkedOffsetOwed = false;
+                DirectionByOperator = _operatorReset = true;
                 Reset();
             }
         }
@@ -580,6 +602,8 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         _isFirstHeadingSet = _hasHeading = true;
         _parkedOffsetOwed = false;
         FirstHeadings++;
+        DirectionByOperator = _operatorReset;
+        _operatorReset = false;
         return true;
     }
 
@@ -614,7 +638,7 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
         Reset();
         PushStep(easting, northing);
         _isFirstHeadingSet = _hasHeading = true;
-        _imuOffsetOwed = false;
+        _imuOffsetOwed = DirectionByOperator = _operatorReset = false;
     }
 
     // No new fix-to-fix heading this time. With an IMU, heading follows it (plus the

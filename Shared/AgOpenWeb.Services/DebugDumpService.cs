@@ -504,6 +504,7 @@ public class DebugDumpService
                 store.Connections.FixToFixDistance,
                 store.Connections.HeadingFusionWeight,
                 store.Connections.ReverseDetection,
+                store.Connections.DirectionCheck,
                 store.Connections.HeadingSource,
                 store.Connections.MinFixQuality,
                 store.Connections.RtkLostAlarm,

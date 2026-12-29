@@ -600,6 +600,7 @@ public record GpsConfigDto(
     double FixToFixDistance,
     double HeadingFusionWeight,
     bool ReverseDetection,
+    bool DirectionCheck,
     bool RtkLostAlarm,
     int RtkLostAction);  // 0 Warn, 1 Pause AutoSteer
 

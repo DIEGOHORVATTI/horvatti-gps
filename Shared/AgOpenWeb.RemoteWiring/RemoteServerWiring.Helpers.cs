@@ -197,6 +197,7 @@ public static partial class RemoteServerWiring
             case "gps.fixToFixDistance": if (D(out var g5)) con.FixToFixDistance = g5; return;
             case "gps.headingFusionWeight": if (D(out var g6)) con.HeadingFusionWeight = g6; return;
             case "gps.reverseDetection": con.ReverseDetection = B(); return;
+            case "gps.directionCheck": con.DirectionCheck = B(); return;
             case "gps.rtkLostAlarm": con.RtkLostAlarm = B(); return;
             case "gps.rtkLostAction": if (I(out var ra)) con.RtkLostAction = ra; return;
             // --- Roll / AHRS (ConfigStore.Ahrs) ---

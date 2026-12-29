@@ -40,6 +40,7 @@ public class VehicleProfileGpsTests
         c.FixToFixDistance = 0.7;
         c.HeadingFusionWeight = 0.45;
         c.ReverseDetection = false;
+        c.DirectionCheck = true;
         c.RtkLostAlarm = false;
         c.RtkLostAction = 1;
 
@@ -59,6 +60,7 @@ public class VehicleProfileGpsTests
             Assert.That(d.FixToFixDistance, Is.EqualTo(0.7));
             Assert.That(d.HeadingFusionWeight, Is.EqualTo(0.45));
             Assert.That(d.ReverseDetection, Is.False);
+            Assert.That(d.DirectionCheck, Is.True);
             Assert.That(d.RtkLostAlarm, Is.False);
             Assert.That(d.RtkLostAction, Is.EqualTo(1));
         });

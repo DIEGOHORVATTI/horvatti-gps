@@ -210,4 +210,5 @@ function populateVehicleCfg(force) {
   const setEn = (key, en) => { const el = vcPanel.querySelector('[data-key="' + key + '"]'); if (el) { el.disabled = !en; el.style.opacity = en ? '1' : '0.4'; } };
   ['gps.dualHeadingOffset', 'gps.dualReverseDistance', 'gps.autoDualFix', 'gps.dualSwitchSpeed'].forEach(k => setEn(k, dual));
   setEn('gps.reverseDetection', !dual);
+  setEn('gps.directionCheck', !dual && !!cfgGet('gps.reverseDetection'));
 }

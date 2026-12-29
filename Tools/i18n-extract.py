@@ -127,7 +127,7 @@ HOST_FILES = ("AgOpenWeb.ViewModels/Wizards/**/*.cs", "AgOpenWeb.Services/DataQu
               "AgOpenWeb.Services/Ntrip/ConnectionErrors.cs", "AgOpenWeb.Services/NtripConnectionTester.cs",
               "AgOpenWeb.Services/YouTurn/YouTurnStateMachine.cs", "AgOpenWeb.Services/YouTurn/PlannedDrive.cs",
               "AgOpenWeb.Services/YouTurn/YouTurnPathingService.cs", "AgOpenWeb.Services/YouTurn/TurnSpeed.cs",
-              "AgOpenWeb.ViewModels/LineTune/*.cs")
+              "AgOpenWeb.ViewModels/LineTune/*.cs", "AgOpenWeb.Services/Gps/DirectionCheck.cs")
 # ... and in any file what is given to these, or is why AutoSteer went off.
 HOST_CALL = re.compile(r"(?:\b(?:ReportFailure|ShowToast|ShowToastOrHold|TellOperator|StopAutoSteerForPlayback|StopGuidance\w*"
                        r"|ExistsMessage|Kickout|ShowConfirmationDialog|ShowErrorDialog|new DataQuality\.\w+)|(?:FailureReported|SensorKickout|NtripNoticeReported)\?\.Invoke"

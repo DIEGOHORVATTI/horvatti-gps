@@ -148,6 +148,7 @@ public static class VehicleProfileJsonService
             FixToFixDistance = store.Connections.FixToFixDistance,
             HeadingFusionWeight = store.Connections.HeadingFusionWeight,
             ReverseDetection = store.Connections.ReverseDetection,
+            DirectionCheck = store.Connections.DirectionCheck,
             RtkLostAlarm = store.Connections.RtkLostAlarm,
             RtkLostAction = store.Connections.RtkLostAction,
         },
@@ -223,6 +224,7 @@ public static class VehicleProfileJsonService
         store.Connections.FixToFixDistance = gps?.FixToFixDistance ?? dc.FixToFixDistance;
         store.Connections.HeadingFusionWeight = gps?.HeadingFusionWeight ?? dc.HeadingFusionWeight;
         store.Connections.ReverseDetection = gps?.ReverseDetection ?? dc.ReverseDetection;
+        store.Connections.DirectionCheck = gps?.DirectionCheck ?? dc.DirectionCheck;
         store.Connections.RtkLostAlarm = gps?.RtkLostAlarm ?? dc.RtkLostAlarm;
         store.Connections.RtkLostAction = gps?.RtkLostAction ?? dc.RtkLostAction;
 
@@ -309,6 +311,7 @@ public static class VehicleProfileJsonService
         public double? FixToFixDistance { get; set; }  // m
         public double? HeadingFusionWeight { get; set; } // GPS share 0–1
         public bool? ReverseDetection { get; set; }
+        public bool? DirectionCheck { get; set; }
         public bool? RtkLostAlarm { get; set; }
         public int? RtkLostAction { get; set; }
     }

@@ -81,6 +81,11 @@ public sealed class ParkedHeading
         else if (Math.Abs(speedMs) * 3.6 < StandingKmh) _standing += since;
         else { _standing = 0; _kept = false; }
 
+        if (_spot != null && fusion.DirectionByOperator)
+        {   // tapped while standing on the spot: the heading kept there is the one the operator says is wrong
+            _spot = null;
+            Write(null);
+        }
         if (_spot is not { } s || !(again || !fusion.HasFirstHeading) || Math.Abs(speedMs) * 3.6 >= StartKmh
             || !OnSpot(s, latitude, longitude, fixQuality)) return;
         fusion.StartFromParked(s.HeadingDeg);
