@@ -18,6 +18,7 @@ concurrency:
 
 permissions:
   contents: read   # CI only — no releases here
+  actions: read    # `changes` asks which commit last passed
 
 env:
   # One number for the SDK and the workload sets the Android and iOS jobs install (iOS 27.2.10000
@@ -38,6 +39,7 @@ jobs:
     outputs:
       ui: ${{ steps.diff.outputs.ui }}
       code: ${{ steps.diff.outputs.code }}
+      engine: ${{ steps.diff.outputs.engine }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,9 +51,17 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           ui=true
           code=true
+          engine=true
+          # A push is compared with the last commit that passed here, not the one before it: a push
+          # that failed or was cancelled leaves its changes to be tested by the next. None: everything runs.
+          if [ "${{ github.event_name }}" = "push" ]; then
+            BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-and-release.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+            echo "last commit that passed: ${BASE:-none}"
+          fi
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -n "$BASE" ] \
              && [ "$BASE" != "0000000000000000000000000000000000000000" ] \
              && files=$(git diff --name-only "$BASE...$HEAD") && [ -n "$files" ]; then
@@ -65,11 +75,19 @@ jobs:
             if [ -z "$others" ]; then
               code=false
             fi
+            # The screen only: the web client, its harness, its tools and maps. The guidance, GPS and
+            # section code is the same, so its tests are skipped (the few that read the web client run in `test`).
+            others=$(printf '%s\n' "$files" | grep -vE '(\.md$|^Docs/|^Plans/|^Shared/AgOpenWeb\.RemoteServer/wwwroot/|^Tests/AgOpenWeb\.WebClientScenarios\.Tests/|^Tools/(i18n-|settings-readers/settings-readers\.txt$|icones\.mjs$)|^run\.sh$)' || true)
+            if [ -z "$others" ]; then
+              engine=false
+            fi
           fi
           echo "ui=$ui" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "engine=$engine" >> "$GITHUB_OUTPUT"
           echo "web client touched: $ui"
           echo "more than docs touched: $code"
+          echo "more than the screen touched: $engine"
 
   # CLAUDE.md is the maintainers' working context for their Claude Code sessions, loaded into
   # every one of them: only the maintainers named here change it. A contributor keeps their own
@@ -106,6 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CODE: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
+      ENGINE: ${{ needs.changes.result != 'success' || needs.changes.outputs.engine == 'true' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -170,18 +189,17 @@ jobs:
         run: node --test Tools/bugreport-worker/test/*.test.js
 
       - name: Run Model Tests
-        if: env.CODE == 'true'
+        if: env.ENGINE == 'true'
         run: dotnet test Tests/AgOpenWeb.Models.Tests/ --verbosity normal
 
-      # The hot-path budgets run in their own job (below), in Release. The U-turn planner's whole-corpus
-      # sweeps and the tests on its whole fields (Category Corpus, some 20 minutes) run nightly (corpus-nightly.yml): a planner PR runs them before
-      # it is merged.
-      - name: Run Service Tests
-        if: ${{ !cancelled() && env.CODE == 'true' }} # each suite, also after one that failed
-        run: dotnet test Tests/AgOpenWeb.Services.Tests/ --verbosity normal --filter "TestCategory!=HotPath&TestCategory!=Corpus"
+      # The service tests run in the job `services`; for a change to the screen only, just the ones that
+      # read the web client's files (a new one that does goes in this filter).
+      - name: Run the service tests that read the web client
+        if: ${{ !cancelled() && env.CODE == 'true' && env.ENGINE != 'true' }}
+        run: dotnet test Tests/AgOpenWeb.Services.Tests/ --verbosity normal --filter "FullyQualifiedName~.CodePathContinuityTests.|FullyQualifiedName~.PlannerWordsTests.|FullyQualifiedName~.WasOffsetSliderTests.|FullyQualifiedName~.SteerSliderRangesTests."
 
       - name: Run ViewModels Tests
-        if: ${{ !cancelled() && env.CODE == 'true' }} # each suite, also after one that failed
+        if: ${{ !cancelled() && env.ENGINE == 'true' }} # each suite, also after one that failed
         run: dotnet test Tests/AgOpenWeb.ViewModels.Tests/ --verbosity normal
 
       - name: Run RemoteServer Tests
@@ -189,7 +207,7 @@ jobs:
         run: dotnet test Tests/AgOpenWeb.RemoteServer.Tests/ --verbosity normal
 
       - name: Run Guidance Algorithm Tests
-        if: ${{ !cancelled() && env.CODE == 'true' }} # each suite, also after one that failed
+        if: ${{ !cancelled() && env.ENGINE == 'true' }} # each suite, also after one that failed
         run: dotnet run --project TestRunner/TestRunner.csproj
 
       # Every config.set key and the code that reads it, by the compiler (Tools/settings-readers):
@@ -255,6 +273,39 @@ jobs:
         if: env.CODE == 'true'
         run: dotnet build Tests/AgOpenWeb.DumpReplayScenarios.Tests/ --verbosity minimal
 
+  # The service tests (guidance, GPS, sections, U-turns), on three machines at once: 11 minutes on
+  # one, most of it the U-turn planner. `rest` is everything the other two don't name, so a new test
+  # always runs. The hot-path budgets run in their own job (below), in Release. The planner's
+  # whole-corpus sweeps and the tests on its whole fields (Category Corpus, some 20 minutes) run
+  # nightly (corpus-nightly.yml): a planner PR runs them before it is merged.
+  services:
+    needs: changes
+    # Skipped for a change to the docs or the screen only; runs if `changes` failed.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.engine == 'true') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # each part, also after one that failed
+      matrix:
+        include:
+          - part: turns
+            filter: FullyQualifiedName~.PlannedTurnTests.
+          - part: search
+            filter: (FullyQualifiedName~.TurnSearchTests.|FullyQualifiedName~.PlannedDriveStateTests.|FullyQualifiedName~.PassLeftOutToldTests.)
+          - part: rest
+            filter: FullyQualifiedName!~.PlannedTurnTests.&FullyQualifiedName!~.TurnSearchTests.&FullyQualifiedName!~.PlannedDriveStateTests.&FullyQualifiedName!~.PassLeftOutToldTests.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/sharpisoterm-cache
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Run Service Tests (${{ matrix.part }})
+        run: dotnet test Tests/AgOpenWeb.Services.Tests/ --verbosity normal --filter "TestCategory!=HotPath&TestCategory!=Corpus&${{ matrix.filter }}"
+
   # Work budgets for the GPS cycle and the 100 Hz control tick (Performance/HotPathBudgetTests):
   # a large field driven through the real pipeline, every cycle held to a budget of polygon
   # edges, coverage lookups, offset points and bytes allocated. Counts, not time, so the
@@ -263,8 +314,8 @@ jobs:
   # harness's HostLoopBudgetTests: the whole backend, about 16 s; also files read).
   hot-path-budgets:
     needs: changes
-    # Skipped for a docs-only change (a skipped required check counts as passed); runs if `changes` failed.
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
+    # Skipped for a change to the docs or the screen only (a skipped required check counts as passed); runs if `changes` failed.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.engine == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
