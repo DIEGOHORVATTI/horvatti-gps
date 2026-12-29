@@ -14,34 +14,24 @@ para receber a correção RTK (NTRIP).
 ### Kit padrão (proposta, ainda em teste)
 
 ```mermaid
-flowchart LR
-  subgraph BASE["Base RTK na sede"]
-    BA["Antena da base"] --> BM["Módulo GNSS u-blox"] --> BP["Raspberry Pi"]
-    MET["Estação meteorológica (futuro)"] -.-> BP
-  end
-
-  subgraph TRATOR["Trator"]
-    ANT["Antena no teto"] --> GNSS["Módulo GNSS RTK"]
-    GNSS <-->|"posição e correção (serial)"| MCU["Teensy 4.1"]
-    IMU["BNO085: inclinação"] --> MCU
-    WAS["Sensor de ângulo da roda"] --> MCU
-    MCU -->|"PWM"| DRV["Driver Cytron"] --> MOT["Motor DC no volante"]
-    MCU -.->|"CAN (opção)"| VOL["Volante elétrico"]
-    MCU -->|"MOSFETs"| SEC["Válvulas das seções"]
-    MCU <-->|"cabo de rede (UDP)"| USB["Adaptador USB-C para rede, com carga"]
-    USB <--> TAB["Tablet Android com o Horvatti GPS"]
-    PWR["12 V com fusível e proteção"] --> MCU
-    PWR --> DRV
-    PWR --> USB
-    EST["Botão de emergência"] -->|"corta a energia"| DRV
-  end
-
-  BP -.->|"correção RTK por LoRa"| MCU
-  NET["Internet: Starlink ou 4G"] -.->|"mapas, atualizações e NTRIP (Wi-Fi)"| TAB
-  CEL["Celular ou outro tablet"] <-.->|"mesma tela, pelo navegador"| TAB
+flowchart TB
+  NET["Internet: Starlink ou 4G"] -.->|"mapas, atualizações, NTRIP"| TAB
+  CEL["Celular ou outro tablet"] <-.->|"mesma tela, no navegador"| TAB
+  TAB["Tablet Android com o Horvatti GPS"] <--> USB["Adaptador USB-C para rede, com carga"]
+  USB <-->|"cabo de rede (UDP)"| MCU["Teensy 4.1"]
+  BASE["Base RTK: antena, u-blox e Raspberry Pi"] -.->|"correção por LoRa"| MCU
+  ANT["Antena no teto"] --> GNSS["Módulo GNSS RTK"]
+  GNSS <-->|"posição e correção"| MCU
+  IMU["BNO085: inclinação"] --> MCU
+  WAS["Sensor de ângulo da roda"] --> MCU
+  MCU -->|"PWM"| DRV["Driver Cytron"] --> MOT["Motor DC no volante"]
+  MCU -.->|"CAN (opção)"| VOL["Volante elétrico"]
+  MCU -->|"MOSFETs"| SEC["Válvulas das seções"]
+  EST["Botão de emergência"] -->|"corta a energia"| DRV
 ```
 
-Linha cheia é o caminho principal; tracejada é opcional ou sem fio.
+Linha cheia é o caminho principal; tracejada é opcional ou sem fio. Os 12 V do trator alimentam o Teensy, o driver e o
+adaptador do tablet, com fusível e proteção contra picos.
 
 ### O caminho dos dados
 
@@ -65,9 +55,9 @@ sequenceDiagram
 
 | Projeto | Placa | Acionamento | Resultado |
 |---|---|---|---|
-| 1 | Arduino Nano | Válvulas ligadas direto | Lento |
+| 1 | Arduino Nano | Válvulas | Lento |
 | 2 | Arduino Nano | MOSFETs | Acionamento aprovado, mantido até hoje |
-| 3 | Arduino Mega | MOSFETs | Não ficou bom |
+| 3 | Arduino Mega | A confirmar | Não ficou bom |
 | 4 (atual) | Teensy | MOSFETs, driver Cytron, volante por CAN | O melhor: resposta rápida |
 | 5 (proposta) | Teensy 4.1 | O mesmo do 4 | Troca o tablet Windows por Android, ligado por adaptador de rede |
 
