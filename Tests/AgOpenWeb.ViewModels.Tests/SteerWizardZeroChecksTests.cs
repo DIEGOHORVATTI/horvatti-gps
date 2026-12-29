@@ -50,7 +50,7 @@ public class SteerWizardZeroChecksTests
 
         /// <summary>A state update, as the host raises one per fix.</summary>
         public void Update(double roll = 0, double speedKmh = 0) =>
-            Service.StateUpdated += Raise.Event<EventHandler<VehicleStateSnapshot>>(Service, new VehicleStateSnapshot { Roll = roll, SpeedKmh = speedKmh });
+            Service.StateUpdated += Raise.Event<EventHandler<VehicleStateSnapshot>>(Service, new VehicleStateSnapshot { Roll = roll, Speed = speedKmh / 3.6 });
     }
 
     private static WasCalibrationStepViewModel WasStep(Module m)

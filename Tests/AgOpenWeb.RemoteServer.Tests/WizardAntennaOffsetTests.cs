@@ -47,7 +47,7 @@ public class WizardAntennaOffsetTests
     {
         var js = File.ReadAllText(Path.Combine(WwwRoot(), "js", "wizards.js"));
         string script = """
-            const tr = s => s, esc = s => String(s);
+            const tr = s => s, I18n = { host: s => s }, esc = s => String(s);
             const UNIT_DEFS = { m: { impStep: '0.1' } };
             const toDisplayUnit = v => v, roundDisplay = v => v, unitLabel = () => 'm', isMetric = () => true;
             """ + "\nlet config = " + config + ";\n" + """
