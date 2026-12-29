@@ -66,7 +66,7 @@ SAMPLE = ("Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod
 # Every screen to measure: [name, js that shows it, root selector or null].
 # A tab is pressed as a finger presses it, down then up: a pointer pressed again with no release
 # between is a ghost press to the page (js/map-input.js), which dropped every second tab. A tab
-# inside another tab's page (Tool's Type ... Switches, Machine's Module and Pin Config) has that
+# inside another tab's page (Tool's Type ... Pivot, Sections' Timing, Lift and pins' Pin Config) has that
 # tab pressed first, and AutoSteer's right-hand tabs show only with the panel at Full width. A tab
 # that is still not on the screen fails the run, rather than measuring the page shown before it.
 PRESS_TAB_JS = r"""

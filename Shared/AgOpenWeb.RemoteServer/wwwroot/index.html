@@ -513,15 +513,16 @@
     </div>
     <button id="vc-save" class="ln-savebtn">Save Profile</button>
   </div>
-  <!-- Tool Configuration: Tool/Implement (Type/Hitch/Timing/Offset/Pivot/Sections/Switches) + U-Turn +
+  <!-- Tool Configuration: Tool (Type/Hitch/Offset/Pivot) + Sections (Number and width/Timing/Switches) + U-Turn +
        Machine + Tram. Generic data-key controls; diagrams + dynamic lists. -->
   <div id="toolcfg" class="ln-panel ln-wide">
     <div class="ln-hdr"><button class="ln-back" data-back="toolcfg">←</button><span class="ln-hdr-title">Tool Configuration</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div id="tc-name" class="ln-sub">—</div>
     <div class="cfg-tabs">
       <button class="cfg-tab active" data-strip="tc-top" data-tab="tc-tool">Tool</button>
+      <button class="cfg-tab" data-strip="tc-top" data-tab="tc-sections">Sections</button>
       <button class="cfg-tab" data-strip="tc-top" data-tab="tc-uturn">U-Turn</button>
-      <button class="cfg-tab" data-strip="tc-top" data-tab="tc-machine">Machine</button>
+      <button class="cfg-tab" data-strip="tc-top" data-tab="tc-machine">Lift and pins</button>
       <button class="cfg-tab" data-strip="tc-top" data-tab="tc-tram">Tram</button>
     </div>
     <!-- ===== TOOL / IMPLEMENT ===== -->
@@ -529,11 +530,8 @@
       <div class="cfg-tabs cfg-subtabs">
         <button class="cfg-tab active" data-strip="tc-sub" data-tab="tcs-type">Type</button>
         <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-hitch">Hitch</button>
-        <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-timing">Timing</button>
         <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-offset">Offset</button>
         <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-pivot">Pivot</button>
-        <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-sections">Sections</button>
-        <button class="cfg-tab" data-strip="tc-sub" data-tab="tcs-switches">Switches</button>
       </div>
       <div id="tcs-type" class="cfg-body" data-strip="tc-sub">
         <div class="vc-typecards">
@@ -556,13 +554,6 @@
           </div>
         </div>
       </div>
-      <div id="tcs-timing" class="cfg-body" data-strip="tc-sub" hidden>
-        <div class="cfg-diaggrid">
-          <div class="vc-diagrow"><img src="/icons/SectionOnLookAhead.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Look ahead on (s)</label><input class="cfg-num" data-key="tool.lookAheadOn" type="number" step="0.1"></div></div>
-          <div class="vc-diagrow"><img src="/icons/SectionLookAheadOff.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Look ahead off (s)</label><input class="cfg-num" data-key="tool.lookAheadOff" type="number" step="0.1"></div></div>
-          <div class="vc-diagrow"><img src="/icons/SectionLookAheadDelay.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Turn off delay (s)</label><input class="cfg-num" data-key="tool.turnOffDelay" type="number" step="0.1"></div></div>
-        </div>
-      </div>
       <div id="tcs-offset" class="cfg-body" data-strip="tc-sub" hidden>
         <div class="vc-diagrow"><img src="/icons/ToolOffsetPositiveRight.png" class="vc-diag" alt=""><div class="vc-fieldcol">
           <label>Tool offset (<span class="u" data-unit="m"></span>)</label><input class="cfg-num" data-unit="m" data-key="tool.offset" type="number" step="0.01">
@@ -581,7 +572,15 @@
         </div></div>
         <div class="cfg-note" data-show="notrailtbt">Pivot settings apply only to Trailing and TBT tools.</div>
       </div>
-      <div id="tcs-sections" class="cfg-body" data-strip="tc-sub" hidden>
+    </div>
+    <!-- ===== SECTIONS ===== -->
+    <div id="tc-sections" class="cfg-body" data-strip="tc-top" hidden>
+      <div class="cfg-tabs cfg-subtabs">
+        <button class="cfg-tab active" data-strip="tc-sec" data-tab="tcs-sections">Number and width</button>
+        <button class="cfg-tab" data-strip="tc-sec" data-tab="tcs-timing">Timing</button>
+        <button class="cfg-tab" data-strip="tc-sec" data-tab="tcs-switches">Switches</button>
+      </div>
+      <div id="tcs-sections" class="cfg-body" data-strip="tc-sec">
         <div class="cfg-cols2">
           <div>
             <div class="cfg-label">Section mode</div>
@@ -621,7 +620,14 @@
           </div>
         </div>
       </div>
-      <div id="tcs-switches" class="cfg-body" data-strip="tc-sub" hidden>
+      <div id="tcs-timing" class="cfg-body" data-strip="tc-sec" hidden>
+        <div class="cfg-diaggrid">
+          <div class="vc-diagrow"><img src="/icons/SectionOnLookAhead.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Look ahead on (s)</label><input class="cfg-num" data-key="tool.lookAheadOn" type="number" step="0.1"></div></div>
+          <div class="vc-diagrow"><img src="/icons/SectionLookAheadOff.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Look ahead off (s)</label><input class="cfg-num" data-key="tool.lookAheadOff" type="number" step="0.1"></div></div>
+          <div class="vc-diagrow"><img src="/icons/SectionLookAheadDelay.png" class="vc-diag" alt=""><div class="vc-fieldcol"><label>Turn off delay (s)</label><input class="cfg-num" data-key="tool.turnOffDelay" type="number" step="0.1"></div></div>
+        </div>
+      </div>
+      <div id="tcs-switches" class="cfg-body" data-strip="tc-sec" hidden>
         <div class="cfg-grid">
           <label>Work switch</label><button class="cfg-tgl" data-key="tool.isWorkSwitchEnabled">Off</button>
         </div>
@@ -665,7 +671,7 @@
     <!-- ===== MACHINE ===== -->
     <div id="tc-machine" class="cfg-body" data-strip="tc-top" hidden>
       <div class="cfg-tabs cfg-subtabs">
-        <button class="cfg-tab active" data-strip="tc-mac" data-tab="tcm-module">Module</button>
+        <button class="cfg-tab active" data-strip="tc-mac" data-tab="tcm-module">Hydraulic lift</button>
         <button class="cfg-tab" data-strip="tc-mac" data-tab="tcm-pins">Pin Config</button>
       </div>
       <div id="tcm-module" class="cfg-body" data-strip="tc-mac">
@@ -1262,7 +1268,7 @@
   <!-- File / Application Menu — fly-out launcher. -->
   <div id="filemenu" class="ln-panel fm-panel">
     <div class="ln-hdr"><span class="ln-hdr-title">Menu</span><button class="ln-x ln-closex" title="Close">✕</button></div>
-    <div class="cfg-label">Machine</div>
+    <div class="cfg-label">Equipment</div>
     <div class="fo-grid fo-wide">
       <button class="fo-btn" id="ln-vehicle"><img class="fo-ic" src="/icons/Settings48.png" alt="">Vehicle &amp; Tool</button>
       <button class="fo-btn" id="ln-autosteer"><img class="fo-ic" src="/icons/AutoSteerConf.png" alt="">AutoSteer</button>

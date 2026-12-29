@@ -12,6 +12,7 @@ const tcSingleColor = document.getElementById('tc-singlecolor');
 wireCfgControls(tcPanel);
 wireTabStrip(tcPanel, 'tc-top');
 wireTabStrip(tcPanel, 'tc-sub');
+wireTabStrip(tcPanel, 'tc-sec');
 wireTabStrip(tcPanel, 'tc-mac');
 tcHitchSel.addEventListener('change', () => cfgSend('tool.hitchType', tcHitchSel.value));
 tcSingleColor.addEventListener('change', () => cfgSend('tool.singleCoverageColor', tcSingleColor.value.slice(1)));

@@ -25,7 +25,7 @@ public partial class MainViewModel
 
     /// <summary>
     /// Sections switched on with a machine module heard, but no relay of the module has some of
-    /// them (Tool › Machine › Pin Config, PGN 236): they show on and paint coverage while no
+    /// them (Tool › Lift and pins › Pin Config, PGN 236): they show on and paint coverage while no
     /// valve opens. The default pin map has sections 1 to 6 only. AgOpenGPS says nothing either;
     /// the machine module harness's SECTION-WITHOUT-RELAY. Modules that read the section bits
     /// themselves (PGN 239/229) don't use the pin map, so only with a machine module heard.
@@ -44,7 +44,7 @@ public partial class MainViewModel
         _relayWarnedFor = key;
         string list = missing.Count > 2 && missing[^1] - missing[0] == missing.Count - 1
             ? $"{missing[0]} to {missing[^1]}" : string.Join(", ", missing);
-        ReportFailure($"No relay of the machine module has section(s) {list}: they show on the map, but no valve opens. Set them in Tool › Machine › Pin Config.");
+        ReportFailure($"No relay of the machine module has section(s) {list}: they show on the map, but no valve opens. Set them in Tool › Lift and pins › Pin Config.");
     }
 
     #region Section Bar State
