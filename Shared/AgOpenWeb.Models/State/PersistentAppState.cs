@@ -103,10 +103,10 @@ public class PersistentAppState : ObservableObject
     public bool IsNorthUp { get => _isNorthUp; set => SetProperty(ref _isNorthUp, value); }
 
     // ---- Last simulator position ----
-    private double _simulatorLatitude = 40.7128;
+    private double _simulatorLatitude = -12.60;
     public double SimulatorLatitude { get => _simulatorLatitude; set => SetProperty(ref _simulatorLatitude, Math.Clamp(value, -90, 90)); }
 
-    private double _simulatorLongitude = -74.0060;
+    private double _simulatorLongitude = -55.80;
     public double SimulatorLongitude { get => _simulatorLongitude; set => SetProperty(ref _simulatorLongitude, Math.Clamp(value, -180, 180)); }
 
     private double _simulatorSpeed;

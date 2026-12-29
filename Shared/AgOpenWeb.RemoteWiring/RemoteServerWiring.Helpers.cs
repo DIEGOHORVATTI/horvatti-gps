@@ -546,8 +546,8 @@ public static partial class RemoteServerWiring
         if (cmd == "field.new") // arg = field name
         {
             if (string.IsNullOrWhiteSpace(arg)) return;
-            vm.NewFieldLatitude = vm.Latitude != 0 ? vm.Latitude : 40.7128;
-            vm.NewFieldLongitude = vm.Longitude != 0 ? vm.Longitude : -74.0060;
+            vm.NewFieldLatitude = vm.Latitude != 0 ? vm.Latitude : -12.60;
+            vm.NewFieldLongitude = vm.Longitude != 0 ? vm.Longitude : -55.80;
             vm.NewFieldName = arg;
             ExecCmd(vm.ConfirmNewFieldDialogCommand);
             return;

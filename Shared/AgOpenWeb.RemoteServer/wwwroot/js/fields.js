@@ -132,10 +132,10 @@ document.getElementById('fj-fromexisting').addEventListener('pointerdown', e => 
 document.getElementById('fj-iso').addEventListener('pointerdown', e => { e.stopPropagation(); openImport('isoimport', 'iso-file', 'isoFiles'); });
 document.getElementById('fj-kml').addEventListener('pointerdown', e => { e.stopPropagation(); openImport('kmlimport', 'kml-file', 'kmlFiles'); });
 // Show the origin the field will be created at — the live GPS, or the host's
-// no-fix fallback (40.7128, -74.0060) so the readout matches what gets written.
+// no-fix fallback (-12.60, -55.80) so the readout matches what gets written.
 function renderNewField() {
   const hasFix = statusBar && (statusBar.lat || statusBar.lon);
-  const lat = hasFix ? statusBar.lat : 40.7128, lon = hasFix ? statusBar.lon : -74.0060;
+  const lat = hasFix ? statusBar.lat : -12.60, lon = hasFix ? statusBar.lon : -55.80;
   document.getElementById('nf-pos').textContent = lat.toFixed(8) + ', ' + lon.toFixed(8);
   document.getElementById('nf-poshint').textContent = hasFix
     ? tr('The field is created at this position.')
