@@ -39,4 +39,27 @@ public class SimulatorTests
         vm.SimulatorSpeedKph = 15.0;
         Assert.That(vm.SimulatorSpeedKph, Is.EqualTo(15.0));
     }
+
+    /// <summary>
+    /// The app was closed with the simulator at -10 km/h. It opened moving by itself, that number taken as
+    /// metres a step, and backwards: the first move teaches which way the tractor faces, so forwards read as
+    /// reverse and AutoSteer steered away from the line.
+    /// </summary>
+    [TestCase(-10.0)]
+    [TestCase(8.0)]
+    public void The_simulator_starts_parked_whatever_speed_it_was_closed_at(double closedAtKph)
+    {
+        var state = AgOpenWeb.Models.State.PersistentAppState.Instance;
+        double before = state.SimulatorSpeed;
+        try
+        {
+            state.SimulatorSpeed = closedAtKph;
+            var builder = new MainViewModelBuilder();
+            var vm = builder.Build();
+
+            Assert.That(builder.SimulatorService.StepDistance, Is.Zero);
+            Assert.That(vm.SimulatorSpeedKph, Is.Zero, "the speed shown is the speed driven");
+        }
+        finally { state.SimulatorSpeed = before; }
+    }
 }

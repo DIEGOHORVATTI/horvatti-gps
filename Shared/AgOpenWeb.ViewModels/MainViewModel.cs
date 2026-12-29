@@ -585,7 +585,7 @@ public partial class MainViewModel : ObservableObject
         _simulatorService.Initialize(new AgOpenWeb.Models.Wgs84(
             PersistentState.SimulatorLatitude,
             PersistentState.SimulatorLongitude));
-        _simulatorService.StepDistance = PersistentState.SimulatorSpeed;
+        _simulatorService.StepDistance = 0; // parked: a first move backwards would teach the heading 180° out
 
         Latitude = PersistentState.SimulatorLatitude;
         Longitude = PersistentState.SimulatorLongitude;
