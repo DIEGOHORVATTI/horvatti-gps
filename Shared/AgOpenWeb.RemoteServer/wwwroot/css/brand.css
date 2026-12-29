@@ -175,6 +175,7 @@
 :is(.ln-btn, .rn-btn) + :is(.ln-btn, .rn-btn) { border-top: 1px solid var(--border-2); }
 .ln-btn:hover, .rn-btn:hover, #bottomnav .bn-btn:hover { background: rgba(var(--ov),0.07); }
 .ln-btn.active, #bottomnav .bn-menu.menuopen { background: var(--sel); box-shadow: inset 0 3px 0 var(--text); }
+.ln-btn.active { box-shadow: inset 3px 0 0 var(--text); } /* the side bar: the mark down its side */
 .ln-btn .ln-ic, .rn-btn .rn-ic, #bottomnav :is(.bn-bar, #bn-flyout-more) .bn-ic { width: 32px; height: 32px; flex: none; }
 /* Drawings with no state, in the text's colour. */
 img:is(.ln-ic, .fo-ic, .sa-ic), #bottomnav .bn-ic:not([id]) { filter: brightness(0) invert(1); }
