@@ -393,6 +393,8 @@ jobs:
           mkdir -p dist
           APK=$(find publish/android -type f -name "*-Signed.apk" | head -1)
           [ -n "$APK" ] || { echo "No signed APK found!"; exit 1; }
+          cp "$APK" dist/horvatti-gps.apk
+          # 26.8.2 looks for its update under the old name: without this copy it never finds one.
           cp "$APK" dist/agopenweb-android.apk
           # Android refuses an update whose version code is not higher: 26.8.2 is 260802.
           V=$(grep -oP 'VERSION\s+"\K[^"]+' sys/version.h); IFS=. read -r A B C <<< "$V"
@@ -404,7 +406,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: agopenweb-android
-          path: dist/agopenweb-android.apk
+          path: dist/*.apk
           retention-days: 30
 
   release:
@@ -547,7 +549,7 @@ jobs:
             ### 📱 Mobile — all-in-one (host + UI on the device)
             | Device | Download | Install |
             |---|---|---|
-            | Android | `agopenweb-android.apk` | sideload |
+            | Android | `horvatti-gps.apk` | sideload |
 
             See each download's bundled `README` for full prerequisites and details.
 

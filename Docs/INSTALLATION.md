@@ -143,7 +143,7 @@ preserved across updates (unless you `--purge`).
 
 AgOpenWeb runs entirely on the tablet — host and screen together — as an all-in-one app.
 
-1. Download `agopenweb-android.apk` from the Releases page to the tablet.
+1. Download `horvatti-gps.apk` from the Releases page to the tablet.
 2. Open it. Android will ask you to allow installing apps from this source — approve it (this is
    normal for apps installed outside the Play Store, known as *sideloading*).
 3. Launch **AgOpenWeb**. The guidance screen fills the display.

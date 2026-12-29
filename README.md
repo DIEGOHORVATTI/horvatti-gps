@@ -80,8 +80,7 @@ Cross-platform agricultural GPS guidance — a rewrite of [AgOpenGPS](https://gi
 
 ## Download & run
 
-Get the [**Beta**](../../releases/tag/beta) build. It is rebuilt from `develop` on demand and
-daily when there are changes, and it is the build to use and report issues against. Everything is a self-contained app (no .NET install needed). Pick the set that matches how you'll run it — in
+Get the [**latest version**](../../releases/latest), or download it from [horvatti.com](https://www.horvatti.com/baixar). Everything is a self-contained app (no .NET install needed). Pick the set that matches how you'll run it — in
 every mode the host also serves `http://<host>:5174` on the LAN, so cab phones/tablets connect
 in a browser.
 
@@ -112,7 +111,7 @@ on boot (for an in-cab mini-PC / SBC):
 
 | Device | Download | Install |
 |---|---|---|
-| Android | `agopenweb-android.apk` | sideload |
+| Android | `horvatti-gps.apk` | sideload |
 
 Each download's bundled `README` lists the prerequisites (e.g. the WebView2 Runtime on Windows,
 WebKitGTK on Linux).

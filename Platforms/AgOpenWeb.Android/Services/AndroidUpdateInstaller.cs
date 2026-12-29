@@ -23,7 +23,7 @@ internal sealed class AndroidUpdateInstaller : IUpdateInstaller
 {
     internal static Action<OperatorText>? Tell { get; private set; }
 
-    public string? AssetName => "agopenweb-android.apk";
+    public string? AssetName => "horvatti-gps.apk";
 
     public void Install(string path, Action<OperatorText> tell)
     {

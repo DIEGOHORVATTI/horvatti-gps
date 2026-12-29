@@ -5,7 +5,7 @@
 
 #define VERSION_MAJOR 26
 #define VERSION_MINOR 8
-#define VERSION_PATCH 2
+#define VERSION_PATCH 3
 
 #define VERSION "26.8.3"
-#define VERSION_DATE "2026-12-28"
+#define VERSION_DATE "2026-12-29"
