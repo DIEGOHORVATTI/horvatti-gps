@@ -308,19 +308,31 @@ function activeTrackHeadingDeg() {
   const a = tr.points[0], b = tr.points[1];
   return Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI;
 }
-// The work so far: always there, a tap opens the field data card.
-function workLineText() {
-  const s = statusBar; if (!s) return '';
-  if (!scene || !scene.hasField) return tr('No field');
-  // Left: the field data card's Remaining, the field less its inner boundaries (AgOpenGPS
-  // CFieldData.WorkedAreaRemainPercentage; MainViewModel.RemainingPercent), never under 0. The
-  // headland's area was taken, while the worked area counts the headland passes too, so a
-  // tester's field read "Left -14%". Without a boundary nothing is known to be left.
-  const fd = s.fieldData, total = fd ? fd.boundaryAreaSqM : 0, worked = s.workedAreaSqM || 0;
-  const area = fmtArea(worked), rate = fmtRate(workRateHa(lastTick ? lastTick.speed : 0));
-  if (!(total > 0)) return tr('Done {area}  Rate {rate}', { area, rate });
-  return tr('Done {area}  Left {pct}%  Rate {rate}', { area, pct: (Math.max(0, total - worked) * 100 / total).toFixed(0), rate });
+// The work so far, a cell each: always there, a tap opens the field data card.
+let sbWorkShown = '', sbFixShown = '';
+function renderWork(s) {
+  let cells = [[tr('No field', {}), '']];
+  if (scene && scene.hasField) {
+    // Left: the field data card's Remaining, the field less its inner boundaries (AgOpenGPS
+    // CFieldData.WorkedAreaRemainPercentage; MainViewModel.RemainingPercent), never under 0. The
+    // headland's area was taken, while the worked area counts the headland passes too, so a
+    // tester's field read "Left -14%". Without a boundary nothing is known to be left.
+    const fd = s.fieldData, total = fd ? fd.boundaryAreaSqM : 0, worked = s.workedAreaSqM || 0;
+    cells = [[scene.fieldName || '—', s.jobName || tr('Field', {})], [fmtArea(worked), tr('Area done', {})]];
+    if (total > 0) cells.push([(Math.max(0, total - worked) * 100 / total).toFixed(0) + '%', tr('To do', {})]);
+    cells.push([fmtRate(workRateHa(lastTick ? lastTick.speed : 0)), tr('Work rate', {})]);
+  }
+  const key = JSON.stringify(cells);
+  if (key === sbWorkShown) return;
+  sbWorkShown = key;
+  SB.rot.replaceChildren(...cells.map(([value, label]) => {
+    const c = document.createElement('span'), b = document.createElement('b'), l = document.createElement('small');
+    c.className = 'sb-cell'; b.textContent = value; l.textContent = label;
+    c.append(b, l); return c;
+  }));
 }
+// The host's word for the fix, in the language shown.
+const FIX_WORDS = { 1: tr('GPS only'), 2: tr('DGPS'), 4: tr('RTK Fixed'), 5: tr('RTK Float') };
 // Bar interaction must not pan the map (the camera listens on window pointerdown).
 SB.bar.addEventListener('pointerdown', e => e.stopPropagation());
 // Fullscreen toggle — hides the browser tabs/URL bar on tablets. Works on a user
@@ -473,8 +485,9 @@ function renderStatusBar() {
   // GPS data lost: the host already reports No Fix; grey the dot so it reads as "nothing",
   // not as a live red "no fix" from a receiver that is still talking.
   SB.fixDot.style.background = s.gpsLost ? '#6b7280' : fixColor(s.fixQuality);
-  SB.fix.textContent = s.fixText || '—';
-  SB.age.textContent = tr('Age {age}', { age: Number.isFinite(s.age) ? s.age.toFixed(1) : '—' }); // NaN: the sentence has no age ($KSXT)
+  const fixText = (!s.gpsLost && FIX_WORDS[s.fixQuality]) || s.fixText || '—';
+  if (sbFixShown !== fixText) SB.fix.textContent = sbFixShown = fixText;
+  SB.age.textContent = tr('Correction {age} s', { age: Number.isFinite(s.age) ? s.age.toFixed(1) : '—' }); // NaN: the sentence has no age ($KSXT)
   // The rate the fixes arrive at, as AgOpenGPS shows it; red while the host judges them
   // faulty (gaps or bursts: a link fault, #922). Nothing with the simulator or no GPS.
   const fixes = (s.dataQuality || []).find(q => q.name === 'GPS positions');
@@ -483,7 +496,7 @@ function renderStatusBar() {
   if (SB.hz.textContent !== hzText) SB.hz.textContent = hzText;
   // Red while any sensor on the receiver's data calls it faulty.
   SB.hz.classList.toggle('bad', !!hz && s.dataQuality.some(q => q.faulty && q.name.startsWith('GPS ')));
-  SB.rot.textContent = workLineText();
+  renderWork(s);
   renderFieldCard();
   // Speed from the live tick (m/s), formatted per the host's unit preference.
   const mps = lastTick ? lastTick.speed : 0;

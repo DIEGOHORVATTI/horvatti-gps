@@ -200,15 +200,33 @@ img:is(.ln-ic, .fo-ic, .sa-ic), #bottomnav .bn-ic:not([id]) { filter: brightness
 body:has(#bottomnav.open) :is(#map-credit, #map-loading, #relief-legend) { margin-bottom: var(--cell); }
 #campad { gap: 1px; }
 .cp-center:not(.free) { background: var(--text); color: var(--panel); }
-/* The top line: the numbers the operator reads at a glance in the text's colour, the rest smaller. */
-#statusbar { gap: 0; }
-#statusbar > *:not(.sb-spacer) { padding: 0 14px; }
-#statusbar > :is(.sb-mods-wrap, #sb-fs) { padding: 0; }
-:is(.sb-speed-wrap, .sb-hdg-wrap, .sb-steer-wrap) { border-left: 1px solid var(--border-2); }
+/* The top line, in cells as the other bars: the value, and under it what it is. */
+#statusbar { height: 56px; gap: 0; padding: 0; align-items: stretch; }
+#sb-diag { top: calc(var(--sat) + 56px); }
+#statusbar > *:not(.sb-spacer, .sb-left) { display: flex; align-items: center; justify-content: center; padding: 0 16px; border-right: 1px solid var(--border-2); }
+#statusbar > .sb-steer-wrap[hidden] { display: none; }
+#statusbar > .sb-mods-wrap { padding: 0; }
+.sb-mods-wrap #sb-modbtn { height: 100%; padding: 0 16px; }
+#sb-modpop { top: 100%; }
+#statusbar > :is(.sb-speed-wrap, .sb-hdg-wrap, .sb-steer-wrap) { flex-direction: column; gap: 4px; min-width: 64px; }
 #sb-speed, #sb-hdg { color: var(--text); font-size: 25px; font-variant-numeric: tabular-nums; }
-.sb-rot, #sb-fieldcard .gc-ll, #sb-gpscard .gc-ll { color: var(--text); }
-#sb-fs { border: 0; background: transparent; }
-#clock { position: static; color: var(--text-2); font: 600 15px system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: none; }
+:is(#sb-unit, #sb-hdglabel, #sb-steerlabel, .sb-cell small, #sb-age, #sb-hz) { margin: 0; color: var(--text-muted); font: 500 11.5px/1 system-ui, sans-serif; }
+.sb-left { flex: 0 1 auto; gap: 0; align-items: stretch; }
+.sb-row1 { position: relative; border-left: 1px solid var(--border-2); }
+#statusbar #sb-fixbtn { align-self: stretch; min-width: 142px; padding: 0 16px 17px; color: var(--text); font-size: 17px; font-weight: 700; }
+.sb-row1 #sb-age, .sb-row1 #sb-hz { position: absolute; bottom: 9px; left: 0; width: 100%; text-align: center; pointer-events: none; }
+.sb-row1:has(#sb-hz:not(:empty)) #sb-age { width: calc(100% - 52px); }
+.sb-row1 #sb-hz { left: auto; right: 10px; width: 48px; text-align: right; }
+#sb-rot { display: flex; line-height: 1; color: var(--text); }
+#sb-rot:hover { background: rgba(var(--ov),0.07); }
+.sb-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 62px; padding: 0 14px; border-left: 1px solid var(--border-2); }
+.sb-cell b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sb-cell small:empty { display: none; }
+.sb-cell:first-child :is(b, small) { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+#clock { position: static; min-width: 72px; color: var(--text); font: 600 17px system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: none; border-left: 1px solid var(--border-2); }
+#statusbar > #sb-fs { width: 56px; height: auto; padding: 0; border-width: 0; border-radius: 0; background: transparent; }
+#sb-fieldcard, #sb-gpscard { top: 100%; }
+:is(#sb-fieldcard, #sb-gpscard) .gc-ll { color: var(--text); }
 #rollgauge path { stroke: #fff; stroke-width: 2; }
 [data-theme="day"] #rollgauge path { stroke: var(--ink); }
 /* The panels open against the left bar, and their menus are lists with a line under each entry. */
@@ -239,7 +257,10 @@ body:has(#bottomnav.open) .ln-panel { max-height: calc(100 * var(--vh) - var(--b
   #rn-steer { height: 72px; }
   #rn-steer .rn-ic { width: 40px; height: 40px; }
 }
-@media (max-width: 900px) { #clock { display: none; } }
+/* Less room: the clock goes first, then what the field card has too. */
+@media (max-width: 1150px) { #statusbar > #clock, .sb-cell:first-child:not(:only-child) { display: none; } }
+@media (max-width: 1000px) { .sb-cell:last-child:not(:only-child) { display: none; } #statusbar > *:not(.sb-spacer, .sb-left) { padding: 0 9px; } }
+@media (max-width: 800px) { #statusbar > .sb-hdg-wrap, #sb-roletext { display: none; } }
 /* The help balloon (js/tooltip.js), over everything. */
 #tip { position: fixed; z-index: 9999; max-width: 260px; padding: 9px 12px; border-radius: var(--r); pointer-events: none;
   background: var(--flyout-bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--edge);
