@@ -620,8 +620,7 @@ function renderSimBar() {
   const eff = (s.simSpeedKph || 0) * (s.sim10x ? 10 : 1);
   SIM.speedVal.textContent = fmtUnit(eff, 'kmh', 1);
   // GPS (teleport) only while sim disabled.
-  SIM.gps.disabled = !!s.simEnabled;
-  SIM.gps.style.opacity = s.simEnabled ? '0.4' : '1';
+  SIM.gps.style.opacity = s.simEnabled && scene && scene.hasField ? '0.4' : '1'; // js/sim-bar.js says why
 }
 // Section bar. Rebuild rows when the count changes; ceil(n/16) rows, the top rows get the
 // extra when uneven.

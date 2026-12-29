@@ -43,7 +43,8 @@ SIM.steer.addEventListener('change', () => { _steerDragging = false; });
 // GPS button opens the SimCoords dialog (client-local open; OK sends sim.setCoords).
 SIM.gps.addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
-  if (statusBar && statusBar.simEnabled) return; // disable the sim first
+  // A field stays where it is: the simulator is moved elsewhere only with none open.
+  if (statusBar && statusBar.simEnabled && scene && scene.hasField) { showToast(tr('Close the field first')); return; }
   openSimCoords();
 });
 document.getElementById('sim-close').addEventListener('pointerdown', e => {

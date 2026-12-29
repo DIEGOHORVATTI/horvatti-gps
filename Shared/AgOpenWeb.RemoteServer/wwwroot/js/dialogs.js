@@ -119,12 +119,33 @@ llEl('ll-ok').addEventListener('pointerdown', e => {
   transport.send(cmd);
 });
 
+// "-12.6" or, as it is written in Brazil, "-12,6".
+const readDegrees = text => parseFloat(text.trim().replace(',', '.'));
+// A place copied from a map comes as one text, "-12.6, -55.8": it fills both boxes.
+for (const box of [dlgLat, dlgLon]) box.addEventListener('paste', e => {
+  const pair = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(e.clipboardData.getData('text'));
+  // "-12,6" alone is one number, not a pair.
+  if (!pair || (!/[.\s;]/.test(pair[0].trim()))) return;
+  e.preventDefault();
+  dlgLat.value = pair[1]; dlgLon.value = pair[2];
+});
+document.getElementById('dlg-here').addEventListener('click', () => {
+  if (!navigator.geolocation || !isSecureContext) { showToast(tr('This device does not give its location here. Type it instead.')); return; }
+  showToast(tr('Asking the device for its location…'));
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      dlgLat.value = p.coords.latitude.toFixed(6); dlgLon.value = p.coords.longitude.toFixed(6);
+      showToast(tr('Found, within {n} m. Press OK to go there.', { n: Math.round(p.coords.accuracy) }), 6000);
+    },
+    () => showToast(tr('This device does not give its location here. Type it instead.'), 6000),
+    { enableHighAccuracy: true, timeout: 15000 });
+});
 document.getElementById('dlg-ok').addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
   // Commit any in-progress field edit before reading: type=text inputs can hold uncommitted
   // text until blur, and preventDefault above keeps focus on the field.
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const lat = parseFloat(dlgLat.value), lon = parseFloat(dlgLon.value);
+  const lat = readDegrees(dlgLat.value), lon = readDegrees(dlgLon.value);
   if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
     transport.send('sim.setCoords|' + lat + ',' + lon);
   closeDialog();
