@@ -170,6 +170,7 @@ const ICONS = {
   // screen and alerts
   Con_UTurnMenu: uturn(B),
   ConD_AutoDayNight: ring(8, 8, 3.2, A, 2) + p('M8 1.5v.5M1.5 8H2M3.4 3.4l.4.4M12.6 3.4l-.4.4M3.4 12.6l.4-.4', A, 2) + at(9.5, 9.5, .6, p('M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z', B, 3.4)), // L
+  ConD_Relief: tint('m8 3 4 8 5-5 5 15H2z', G) + p('m8 3 4 8 5-5 5 15H2z', G), ConD_ReliefRecord: badge(p('m8 3 4 8 5-5 5 15H2z'), dot(12, 12, 9, R)), // L
   ConD_ExtraGuides: p('M12 3v18', G, 2.6) + p('M8 3 5 21M16 3l3 18', N, 1.8), ConD_Grid: p('M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM3 9h18M3 15h18M9 3v18M15 3v18', N, 1.9), // L
   ConD_FloorTexture: tint('M3 3h18v18H3z', A, .2) + p('M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z') + [[8, 8], [14, 7], [17, 11], [11, 12], [7, 15], [15, 16.5]].map(([x, y]) => dot(x, y, 1.3, A)).join(''),
   ConD_HeadlandDistance: p('M21 3v18', R, 2.2, dash) + solid('M9 12l-6.5 3.5L4 12 2.5 8.5z', B) + p('M11.5 12H18M15.8 9.5 18.3 12l-2.5 2.5', A, 2),

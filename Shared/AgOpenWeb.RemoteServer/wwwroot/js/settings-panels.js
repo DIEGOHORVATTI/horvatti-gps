@@ -6,7 +6,7 @@
 
 // Units (Screen & Alerts) → config bridge write.
 const saPanel = document.getElementById('screenalerts');
-// Units + device settings (keyboard/fullscreen/elevation) moved to App Settings (File menu).
+// Units + device settings (keyboard/fullscreen) moved to App Settings (File menu).
 // Screen & Alerts toggles → config.set|display.X; action rows (theme/quality) → command.
 for (const b of saPanel.querySelectorAll('.sa-tgl[data-key]'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); cfgSend(b.dataset.key, b.classList.contains('active') ? '0' : '1'); });
@@ -48,6 +48,12 @@ saRegion.addEventListener('pointerdown', e => {
   setRegionOn(!regionOn);
   saRegion.classList.toggle('active', regionOn);
 });
+const saRelief = document.getElementById('sa-relief');
+saRelief.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  setReliefOn(!reliefOn);
+  saRelief.classList.toggle('active', reliefOn);
+});
 async function saveMap() {
   if (saRegionSave.disabled) return;
   if (!originLat && !originLon) { showToast(tr('No position yet: wait for the GPS or start the simulator')); return; }
@@ -77,6 +83,7 @@ function populateScreenAlerts() {
   for (const b of saPanel.querySelectorAll('.sa-tgl[data-key]')) b.classList.toggle('active', !!d[b.dataset.key.split('.')[1]]);
   saImagery.classList.toggle('active', !!d.imageryVisible && !fieldLacksImagery());
   saRegion.classList.toggle('active', regionOn);
+  saRelief.classList.toggle('active', reliefOn);
   if (document.activeElement !== saExtra) saExtra.value = d.extraGuidelinesCount;
   document.getElementById('sa-quality').textContent = d.resolutionLabel || '—';
   for (const b of saPanel.querySelectorAll('.sa-scale:not(.sa-cardlay)')) b.classList.toggle('active', +b.dataset.scale === (d.uiScale || 100));

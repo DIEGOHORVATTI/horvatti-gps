@@ -538,6 +538,17 @@ public sealed class RemoteServerHost
                 : SimpleWebServer.Response.Bytes(bytes, "application/octet-stream", new[] { ("Cache-Control", "no-store") });
         });
 
+        // The open field's elevation log from a byte on, for the relief map (js/relief.js).
+        server.MapGetPrefix("/elevation/", from =>
+        {
+            var dir = state.Field.ActiveField?.DirectoryPath;
+            if (string.IsNullOrEmpty(dir) || !long.TryParse(from, System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out var start)) return SimpleWebServer.Response.NotFound;
+            return AgOpenWeb.Services.ElevationLogService.ReadFrom(dir, start) is { } rows
+                ? SimpleWebServer.Response.Bytes(rows, "text/csv", noStore)
+                : new SimpleWebServer.Response(416, "text/plain", "another log"u8.ToArray());
+        });
+
         // Bug report zips, as a download: the report is made on the host, and this is how it
         // reaches the device in the user's hand, where the browser saves it to Downloads.
         // Filename-only (no path traversal), and only the reports the app wrote.

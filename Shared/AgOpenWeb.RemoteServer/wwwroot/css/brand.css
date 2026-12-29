@@ -150,3 +150,12 @@
   animation: map-loading 0.9s linear infinite; }
 @keyframes map-loading { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #map-loading i { animation: none; } }
+
+/* The relief map's scale, from the field's lowest place up (js/relief.js). */
+#relief-legend { display: none; position: fixed; left: calc(var(--sal, 0px) + 72px); max-width: 220px; bottom: calc(var(--sab, 0px) + 74px); z-index: 3;
+  align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff;
+  font: 600 13px system-ui, sans-serif; pointer-events: none; }
+#relief-legend.show { display: flex; }
+#relief-legend i { width: 90px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #440154,#3b528b,#21918c,#5ec962,#fde725); }
+#relief-legend.none :is(span, i) { display: none; }
+#relief-legend b { font-weight: 600; }

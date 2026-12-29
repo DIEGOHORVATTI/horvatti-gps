@@ -21,6 +21,10 @@ public interface IElevationLogService
     /// <summary>Flush buffered rows to elevation.csv (starting it with its header row).</summary>
     void Flush(string fieldDirectory);
 
+    /// <summary>Flush once enough rows wait: the relief map shows them during the work, and a power
+    /// cut loses little. A write that fails is tried again later.</summary>
+    void FlushWhenDue(string? fieldDirectory);
+
     /// <summary>Clear buffer (on field close).</summary>
     void Clear();
 }

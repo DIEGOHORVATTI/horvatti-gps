@@ -15,6 +15,8 @@ namespace AgOpenWeb.Services;
 /// <summary>
 /// Logs GPS elevation data to elevation.csv in the field directory: one header row, then a row
 /// per sample once the vehicle has moved more than 2.9 m (AgOpenGPS's sampling).
+/// The host loop's thread owns the buffer (LogPoint, FlushWhenDue, Flush, Clear); the web server's
+/// threads only read the file (ReadFrom), which grows by whole appends.
 /// </summary>
 public class ElevationLogService : IElevationLogService
 {
@@ -27,6 +29,10 @@ public class ElevationLogService : IElevationLogService
     private readonly StringBuilder _buffer = new();
     private double _lastEasting = double.NaN;
     private double _lastNorthing = double.NaN;
+    private int _rowsSinceWrite;
+
+    /// <summary>Rows between two writes during the work: some 30 m of driving.</summary>
+    public const int RowsPerWrite = 10;
 
     public bool IsEnabled { get; set; }
 
@@ -54,6 +60,30 @@ public class ElevationLogService : IElevationLogService
             "{0:F7},{1:F7},{2:F3},{3},{4:F3},{5:F3},{6:F3},{7:F3}",
             latitude, longitude, elevation, fixQuality,
             easting, northing, heading, roll));
+        _rowsSinceWrite++;
+    }
+
+    public void FlushWhenDue(string? fieldDirectory)
+    {
+        if (fieldDirectory is null || _rowsSinceWrite < RowsPerWrite) return;
+        _rowsSinceWrite = 0;
+        // A full or busy disk must not stop the GPS handling: the rows stay for the next write.
+        try { Flush(fieldDirectory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>The whole rows of the field's log from a byte on (none without a log), or null when
+    /// the log is shorter than that: it is another one.</summary>
+    public static byte[]? ReadFrom(string fieldDirectory, long from)
+    {
+        var path = Path.Combine(fieldDirectory, FileName);
+        if (!File.Exists(path)) return from == 0 ? [] : null;
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (from < 0 || from > file.Length) return null;
+        file.Seek(from, SeekOrigin.Begin);
+        var bytes = new byte[file.Length - from];
+        int read = file.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+        return bytes[..(Array.LastIndexOf(bytes, (byte)'\n', read - 1, read) + 1)];
     }
 
     public void Flush(string fieldDirectory)
@@ -66,6 +96,7 @@ public class ElevationLogService : IElevationLogService
     public void Clear()
     {
         _buffer.Clear();
+        _rowsSinceWrite = 0;
         _lastEasting = double.NaN;
         _lastNorthing = double.NaN;
     }

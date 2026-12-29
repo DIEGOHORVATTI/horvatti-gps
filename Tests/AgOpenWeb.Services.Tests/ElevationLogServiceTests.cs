@@ -58,6 +58,42 @@ public class ElevationLogServiceTests
     }
 
     [Test]
+    public void DuringTheWork_RowsReachTheFile_AndAReaderGetsOnlyTheNewOnes()
+    {
+        var svc = new ElevationLogService { IsEnabled = true };
+        void Drive(int from, int rows)
+        {
+            for (int i = from; i < from + rows; i++) svc.LogPoint(32.5, -87.1, 100, 3, 4, i * 10, 0, 0, 0);
+            svc.FlushWhenDue(_dir);
+        }
+        Drive(0, ElevationLogService.RowsPerWrite - 1);
+        Assert.That(File.Exists(Csv), Is.False, "too few to write yet");
+        Assert.That(ElevationLogService.ReadFrom(_dir, 0), Is.Empty);
+
+        Drive(ElevationLogService.RowsPerWrite, 1);
+        var first = ElevationLogService.ReadFrom(_dir, 0)!;
+        Assert.That(first.Count(b => b == '\n'), Is.EqualTo(1 + ElevationLogService.RowsPerWrite));
+        Assert.That(ElevationLogService.ReadFrom(_dir, first.Length), Is.Empty);
+
+        Drive(100, ElevationLogService.RowsPerWrite);
+        File.AppendAllText(Csv, "32.5,-87"); // half a row, as a power cut leaves it
+        var next = ElevationLogService.ReadFrom(_dir, first.Length)!;
+        Assert.That(next.Count(b => b == '\n'), Is.EqualTo(ElevationLogService.RowsPerWrite));
+        Assert.That(next[^1], Is.EqualTo((byte)'\n'));
+        Assert.That(ElevationLogService.ReadFrom(_dir, 1_000_000), Is.Null, "another log");
+    }
+
+    [Test]
+    public void AWriteThatFails_KeepsTheRowsForTheNext()
+    {
+        var svc = new ElevationLogService { IsEnabled = true };
+        for (int i = 0; i < ElevationLogService.RowsPerWrite; i++) svc.LogPoint(32.5, -87.1, 100, 3, 4, i * 10, 0, 0, 0);
+        Assert.DoesNotThrow(() => svc.FlushWhenDue(Path.Combine(_dir, "gone")));
+        svc.Flush(_dir);
+        Assert.That(File.ReadAllLines(Csv), Has.Length.EqualTo(1 + ElevationLogService.RowsPerWrite));
+    }
+
+    [Test]
     public void AgOpenGPS_ElevationTxt_IsImportedThenDeleted()
     {
         File.WriteAllLines(Path.Combine(_dir, "Elevation.txt"), new[]
