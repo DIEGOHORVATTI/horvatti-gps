@@ -775,7 +775,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         // An obstacle across this pass and no turn before it: off while there is room to stop or steer round it.
         if (autoSteerEngaged && hasTrack && !contourOn && recordedPath == null && !isYouTurnTriggered && !isInYouTurn
             && AutoSteerRules.ObstacleAhead(boundary, displayTrack?.Points, driftedEasting, driftedNorthing,
-                _poseStep.IsReverse ? headingRad + Math.PI : headingRad, pos.Speed,
+                _poseStep.IsReverse ? headingRad + Math.PI : headingRad, pos.Speed, youTurnEnabled,
                 youTurnPath is { Count: > 0 } planned ? planned[0] : null))
         {
             autoSteerEngaged = false;

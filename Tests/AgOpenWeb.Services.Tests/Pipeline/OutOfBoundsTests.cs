@@ -241,11 +241,13 @@ public class OutOfBoundsTests
         for (int e = 1; e <= 6; e++) round.Add(new(e, -6, 0));
         for (int n = -5; n <= 40; n++) round.Add(new(6, n, 0));
 
-        bool Ahead(List<Vec3> pass, double n, double travel = 0, Vec3? turn = null) =>
-            AutoSteerRules.ObstacleAhead(field, pass, 0, n, travel, 2, turn);
+        bool Ahead(List<Vec3> pass, double n, double travel = 0, Vec3? turn = null, bool uTurns = false) =>
+            AutoSteerRules.ObstacleAhead(field, pass, 0, n, travel, 2, uTurns, turn);
         Assert.Multiple(() =>
         {
             Assert.That(Ahead(straight, -12), Is.True);
+            Assert.That(Ahead(straight, -12, uTurns: true), Is.False, "the planner may still find a turn");
+            Assert.That(Ahead(straight, -7, uTurns: true), Is.True, "4 m before it: the last stop");
             Assert.That(Ahead(straight, -12, System.Math.PI), Is.False, "driving away from it");
             Assert.That(Ahead(straight, 12, System.Math.PI), Is.True, "against the line's way");
             Assert.That(Ahead(straight, -12, turn: new Vec3(0, -9, 0)), Is.False, "the turn starts before it");

@@ -53,7 +53,8 @@ internal sealed class AutoSteerRules
         _isOutOfBounds = OutOfBounds(boundary, turnLine, youTurnArea, turnUnderWay, easting, northing);
 
     /// <summary>AutoSteer goes off this far before an obstacle with no turn before it: the room to stop or steer round
-    /// it by hand (the tractor's nose is about 4 m ahead of the pivot), metres and seconds of travel.</summary>
+    /// it by hand (the tractor's nose is about 4 m ahead of the pivot), metres and seconds of travel. With U-turns on the
+    /// metres only: the planner may still be working out the turn, and tells the operator itself when there is none.</summary>
     public const double ObstacleStopM = 5, ObstacleStopSeconds = 3;
 
     /// <summary>
@@ -64,10 +65,10 @@ internal sealed class AutoSteerRules
     /// ponytail: the pass's centre line only, as the planner looks; a wheel that clips the edge is not seen.
     /// </summary>
     public static bool ObstacleAhead(Boundary? boundary, IReadOnlyList<Vec3>? pass, double easting, double northing,
-        double travelRad, double speedMs, Vec3? turnStart)
+        double travelRad, double speedMs, bool uTurnsOn, Vec3? turnStart)
     {
         if (boundary == null || pass == null || pass.Count < 2) return false;
-        double reach = ObstacleStopM + ObstacleStopSeconds * Math.Abs(speedMs);
+        double reach = ObstacleStopM + (uTurnsOn ? 0 : ObstacleStopSeconds * Math.Abs(speedMs));
         foreach (var inner in boundary.InnerBoundaries)
         {
             if (inner.IsDriveThrough || !inner.IsNear(easting, northing, reach) || inner.IsPointInside(easting, northing)) continue;
