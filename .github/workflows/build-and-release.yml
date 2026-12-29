@@ -77,7 +77,7 @@ jobs:
             fi
             # The screen only: the web client, its harness, its tools and maps. The guidance, GPS and
             # section code is the same, so its tests are skipped (the few that read the web client run in `test`).
-            others=$(printf '%s\n' "$files" | grep -vE '(\.md$|^Docs/|^Plans/|^Shared/AgOpenWeb\.RemoteServer/wwwroot/|^Tests/AgOpenWeb\.WebClientScenarios\.Tests/|^Tools/(i18n-|settings-readers/settings-readers\.txt$|icones\.mjs$)|^run\.sh$)' || true)
+            others=$(printf '%s\n' "$files" | grep -vE '(\.md$|^Docs/|^Plans/|^Shared/AgOpenWeb\.RemoteServer/wwwroot/|^Tests/AgOpenWeb\.(WebClientScenarios|RemoteServer)\.Tests/|^Tools/(i18n-|settings-readers/settings-readers\.txt$|icones\.mjs$)|^run\.sh$)' || true)
             if [ -z "$others" ]; then
               engine=false
             fi

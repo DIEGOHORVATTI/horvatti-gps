@@ -11,7 +11,7 @@ GitHub Actions workflows, split by purpose:
   A docs-only change (every file a `.md`, or under `Docs/` or `Plans/`) runs only the quick checks (licence
   headers, `en.json`, the harness round tool, `claude-md`); the builds, tests and hot-path budgets are skipped,
   and a skipped required check counts as passed. If the job that decides this fails, everything runs.
-  A change to the screen only (`wwwroot/`, the web client harness, the translation tools, `run.sh`) also skips
+  A change to the screen only (`wwwroot/`, its tests and harness, the translation tools, `run.sh`) also skips
   the guidance, GPS and section tests and the hot-path budgets; the four service test classes that read the
   web client's files still run. A push is compared with the last commit that passed, so a failed or cancelled
   run's changes are never skipped. The service tests run on three machines at once (job `services`).
