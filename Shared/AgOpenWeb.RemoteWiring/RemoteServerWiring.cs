@@ -978,6 +978,7 @@ public static partial class RemoteServerWiring
                         deviceLocation.Notice += msg => server.ShowToast(msg.Wire);
                     }
                     StartUpdates(vm, services);
+                    services.GetRequiredService<AgOpenWeb.Services.IFieldService>().BoundaryProblemFound += msg => server.ShowToast(msg);
 
                     // AiO board messages (PGN 221), when "AiO Board Msgs" is on (#110).
                     if (services.GetService<IAutoSteerService>() is { } hwSteer)
