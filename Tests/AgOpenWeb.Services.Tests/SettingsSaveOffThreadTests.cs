@@ -27,16 +27,18 @@ public class SettingsSaveOffThreadTests
     [TearDown]
     public void TearDown() { try { Directory.Delete(_dir, true); } catch { } }
 
-    [Test]
-    public async Task Save_returns_while_the_file_is_still_being_written()
+    [TestCase("appsettings.json")]
+    [TestCase("appstate.json")] // the page's tilt and zoom: written on the loop, a slow disk took AutoSteer off
+    public async Task Save_returns_while_the_file_is_still_being_written(string file)
     {
         if (OperatingSystem.IsWindows()) Assert.Ignore("named pipes in the file system (mkfifo) are Unix only");
-        string scratch = Path.Combine(_dir, "appsettings.json.tmp");
+        string scratch = Path.Combine(_dir, file + ".tmp");
         using (var made = Process.Start(new ProcessStartInfo("mkfifo") { ArgumentList = { scratch } })!) made.WaitForExit();
 
         var settings = new SettingsService(_dir);
         settings.Settings.FieldsDirectory = "/fields/written-off-the-loop";
-        var save = Task.Run(settings.Save);
+        var state = new PersistentStateService(new AgOpenWeb.Models.State.PersistentAppState(), _dir);
+        var save = Task.Run(() => file == "appstate.json" ? state.Save() : settings.Save());
         bool returned = save.Wait(TimeSpan.FromSeconds(2));
 
         // The write ends here, whatever the result above. Read by cat: a FileStream of this process takes the
@@ -53,7 +55,7 @@ public class SettingsSaveOffThreadTests
         Assert.Multiple(() =>
         {
             Assert.That(returned, Is.True, "Save waited for the settings file to be written");
-            Assert.That(((AgOpenWeb.Services.Interfaces.ISettingsService)settings).FlushWrites(TimeSpan.FromSeconds(5)), Is.True,
+            Assert.That(file == "appstate.json" ? state.FlushWrites(TimeSpan.FromSeconds(5)) : settings.FlushWrites(TimeSpan.FromSeconds(5)), Is.True,
                 "and the write it handed off ends");
         });
     }

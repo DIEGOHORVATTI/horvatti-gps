@@ -27,6 +27,14 @@ public class PersistentStateService : IPersistentStateService
 
     public PersistentAppState State { get; }
 
+    // Written off the caller's thread, as the settings file (SettingsService): the page saves its tilt and zoom
+    // on the host loop, and a disk that took over a second for it turned AutoSteer off in the middle of a pass.
+    // Serialized on the caller's thread, so the writer never reads State; a newer save replaces one still waiting.
+    private readonly Fields.FieldFileWriter _writer = new();
+
+    /// <inheritdoc/>
+    public bool FlushWrites(TimeSpan timeout) => _writer.Flush(timeout);
+
     public LoadOutcome LastLoadStatus { get; private set; } = LoadOutcome.Missing;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -59,6 +67,7 @@ public class PersistentStateService : IPersistentStateService
 
     public bool Load()
     {
+        _writer.Flush(TimeSpan.FromSeconds(10)); // the file as last saved
         var result = AtomicJsonFile.Read<PersistentAppState>(_stateFilePath, JsonOptions);
         LastLoadStatus = result.Outcome;
 
@@ -95,7 +104,12 @@ public class PersistentStateService : IPersistentStateService
                 Directory.CreateDirectory(_settingsDirectory);
 
             State.LastRunDate = DateTime.Now;
-            AtomicJsonFile.WriteJson(_stateFilePath, State, JsonOptions);
+            var json = AtomicJsonFile.SerializeChecked(_stateFilePath, State, JsonOptions);
+            _writer.Write(_stateFilePath, () =>
+            {
+                try { AtomicJsonFile.WriteAtomic(_stateFilePath, json); }
+                catch (Exception ex) { Console.WriteLine($"[PersistentState] Save failed: {ex.Message}"); }
+            });
             return true;
         }
         catch (Exception ex)

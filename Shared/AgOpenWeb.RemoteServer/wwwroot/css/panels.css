@@ -192,9 +192,10 @@ input.as-valbox { width: 80px; box-sizing: content-box; }
 .as-angbox .big { color: var(--text); font: 700 18px ui-monospace, monospace; }
 .as-angbox .lbl { color: var(--text-dim); font: 500 10px system-ui, sans-serif; }
 /* Right-pane action buttons (icon on top). */
-.as-actions { display: flex; gap: 10px; margin-top: 12px; justify-content: space-between; }
-.as-actbtn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+.as-actions { display: flex; gap: 4px; margin-top: 12px; justify-content: space-between; }
+.as-actbtn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 1px;
   border: 0; border-radius: var(--r); cursor: pointer; color: #fff; font: 600 11px system-ui, sans-serif; }
+#as-apply { flex: .5; } /* OK is short: the room goes to the labels beside it */
 .as-actbtn img { width: 28px; height: 28px; object-fit: contain; }
 .as-actbtn.blue { background: #2f6fb0; } .as-actbtn.red { background: #b54430; }
 .as-actbtn.green { background: #2e9e4f; }

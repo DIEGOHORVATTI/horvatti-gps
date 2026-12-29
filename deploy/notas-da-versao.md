@@ -26,6 +26,7 @@ No Windows, o aviso "O Windows protegeu o computador" aparece porque o instalado
 - **Seções** agora fica junto do implemento, e a barra das seções não fica mais embaixo do simulador.
 - **Avisos em português**: piloto, manobra, limites e correções.
 - **Cor do trator** e **desenho do implemento** no mapa, à sua escolha.
+- **Mapa inclinado de perto**: a área feita e a foto do talhão não somem mais.
 - **Passada dupla mais escura**: a área onde você passou duas vezes aparece no mapa.
 
 ## Piloto automático
@@ -34,6 +35,7 @@ No Windows, o aviso "O Windows protegeu o computador" aparece porque o instalado
 - **Ajustar a resposta das rodas**: passo novo do assistente do piloto, que mede a direção e acha os valores do módulo.
 - **Mínimo para mover de cada lado**: para direção que responde diferente à esquerda e à direita.
 - **Obstáculo à frente**: o piloto desliga antes de um obstáculo marcado no mapa. Ele só conhece o que você marcou: continue olhando o caminho.
+- **Mexer no mapa com o piloto ligado**: guardar o zoom e a inclinação não segura mais o programa quando o disco está lento.
 - **Rumo guardado**: o aplicativo lembra para que lado o trator estava virado quando foi desligado.
 
 Os dois ajustes automáticos são novos. Faça o primeiro teste em área aberta, em baixa velocidade.

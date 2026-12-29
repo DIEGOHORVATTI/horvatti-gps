@@ -31,8 +31,13 @@ public interface IPersistentStateService
     /// </summary>
     bool Load();
 
-    /// <summary>Save <see cref="State"/> to <c>appstate.json</c>.</summary>
+    /// <summary>Save <see cref="State"/> to <c>appstate.json</c>: serialized now, written on a thread of its own.
+    /// False when it could not be serialized.</summary>
     bool Save();
+
+    /// <summary>Wait until every save so far is on the disk (the app stopping). False when
+    /// <paramref name="timeout"/> ran out first.</summary>
+    bool FlushWrites(TimeSpan timeout) => true;
 
     /// <summary>Absolute path of the state file (for diagnostics).</summary>
     string GetStateFilePath();

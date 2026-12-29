@@ -880,8 +880,8 @@ function drawImagerySk(canvas) {
 }
 // Draw a north-up image over a world rect under the perspective matrix. The image
 // (top row = high northing) is placed via a px→world affine, then perspM warps it
-// — Skia does perspective-correct sampling AND near-plane clipping on the GPU, so
-// it stays correct even when part of the rect falls behind the tilted camera.
+// — Skia does the perspective-correct sampling. What reaches behind the tilted camera is
+// cut off first (groundInFront): Skia loses the whole image there, or smears one pixel over it.
 function drawImageWorldSk(canvas, img, minE, minN, maxE, maxN, filter, mipMode) {
   const w = img.width(), h = img.height();
   // Map image px → CAMERA-RELATIVE world (minE-camE …): the world−camera offset is done
@@ -898,8 +898,36 @@ function drawImageWorldSk(canvas, img, minE, minN, maxE, maxN, filter, mipMode) 
   canvas.save();
   canvas.concat(perspM);
   canvas.concat(imgToWorld);
-  canvas.drawImageOptions(img, 0, 0, filter, mip, null);
+  const front = groundInFront(w, h, imgToWorld);
+  if (!front) canvas.drawImageOptions(img, 0, 0, filter, mip, null);
+  else if (front.length) {
+    const paint = new CK.Paint(), sh = img.makeShaderOptions(CK.TileMode.Clamp, CK.TileMode.Clamp, filter, mip);
+    paint.setShader(sh);
+    drawGroundPolygonSk(canvas, front, paint);
+    paint.delete(); sh.delete();
+  }
   canvas.restore();
+}
+// The part of a w x h image on the ground that is in front of the tilted camera, as x, y pairs of a convex
+// polygon in its pixels; null when all of it is. m: its pixels to metres from the camera's place.
+function groundInFront(w, h, m) {
+  if (!perspM || pitch === 0) return null;
+  const least = vh / pxPerM * 0.1; // well below the screen's lower edge, at any tilt
+  const pts = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => ({ x, y,
+    d: perspM[12] * (m[0] * x + m[1] * y + m[2]) + perspM[13] * (m[3] * x + m[4] * y + m[5]) + perspM[15] - least }));
+  if (pts.every(p => p.d >= 0)) return null;
+  const out = [];
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % 4];
+    if (p.d >= 0) out.push(p.x, p.y);
+    if ((p.d >= 0) !== (q.d >= 0)) { const t = p.d / (p.d - q.d); out.push(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t); }
+  });
+  return out;
+}
+function drawGroundPolygonSk(canvas, pts, paint) {
+  const v = CK.MakeVertices(CK.VertexMode.TriangleFan, pts, pts, null);
+  canvas.drawVertices(v, CK.BlendMode.Src, paint); // the place in the image is the point itself
+  v.delete();
 }
 
 // ---- The implement's picture on the map (Tool > Type > Picture on the map) ----

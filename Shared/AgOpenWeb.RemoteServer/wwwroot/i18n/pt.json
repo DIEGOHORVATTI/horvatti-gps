@@ -594,7 +594,7 @@
   "selected": "Selecionado",
   "Selected: {name}": "Selecionado:{name}",
   "Send Subnet to Modules": "Enviar subnet para os módulos",
-  "Send+Save": "Enviar +salvar",
+  "Send+Save": "Enviar+salvar",
   "Server URL": "Servidor URL",
   "Set ALL connected modules to subnet {subnet}.x and restart them?": "Definir TODOS os módulos conectados para a sub-rede {subnet}.x e reiniciá-los?",
   "Set Angle": "Salvar ângulo",

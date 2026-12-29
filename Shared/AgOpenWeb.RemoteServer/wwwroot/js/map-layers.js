@@ -617,8 +617,11 @@ function drawCoverageSharpSk(canvas, minE, minN, maxE, maxN) {
     canvas.save();
     canvas.concat(perspM);
     // Image px to camera-relative world, as drawImageWorldSk.
-    canvas.concat([(maxE - minE) / w, 0, minE - camE, 0, -(maxN - minN) / h, maxN - camN, 0, 0, 1]);
-    canvas.drawRect(CK.LTRBRect(0, 0, w, h), covSharpPaint);
+    const m = [(maxE - minE) / w, 0, minE - camE, 0, -(maxN - minN) / h, maxN - camN, 0, 0, 1];
+    canvas.concat(m);
+    const front = groundInFront(w, h, m);
+    if (!front) canvas.drawRect(CK.LTRBRect(0, 0, w, h), covSharpPaint);
+    else if (front.length) drawGroundPolygonSk(canvas, front, covSharpPaint);
     return true;
   } catch (e) {
     if (!covSharpFailed) {

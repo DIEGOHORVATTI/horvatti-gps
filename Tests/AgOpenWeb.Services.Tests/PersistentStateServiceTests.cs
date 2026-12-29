@@ -57,7 +57,9 @@ public class PersistentStateServiceTests
             LastOpenedField = "North40",
             BoundaryDrawRightSide = false, BoundaryDrawAtPivot = true, BoundaryOffset = 250,
         };
-        NewService(save).Save();
+        var saver = NewService(save);
+        saver.Save();
+        saver.FlushWrites(TimeSpan.FromSeconds(5)); // written on a thread of its own
 
         var loaded = new PersistentAppState();
         var ok = NewService(loaded).Load();
@@ -148,7 +150,9 @@ public class PersistentStateServiceTests
             SimulatorLatitude = 12.5, SimulatorLongitude = 13.5, SimulatorSpeed = 9, SimulatorSteerAngle = 8,
             LastOpenedField = "X", BoundaryDrawRightSide = false, BoundaryDrawAtPivot = false, BoundaryOffset = 42,
         };
-        NewService(save).Save();
+        var saver = NewService(save);
+        saver.Save();
+        saver.FlushWrites(TimeSpan.FromSeconds(5)); // written on a thread of its own
 
         var loaded = new PersistentAppState();
         NewService(loaded).Load();

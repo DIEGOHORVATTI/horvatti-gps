@@ -103,6 +103,20 @@ public class PaintedAreaEdgeTests
             "sharp=true coverage=decal,decal,linear,none uniforms=0.1250 children=cov rect=0,0,300,200 bilinear=0 saves=1 alive=0 paint=none"));
     }
 
+    /// <summary>
+    /// Tilted, the painted area can reach behind the camera, and Skia then lost all of it but the band along its
+    /// edges. Here the camera is over 0, 0 and what lies south of 10 m behind it (4 m of depth kept clear) is cut off:
+    /// the image runs from 0 to 40 m north, its row 200 the southern one, so the cut is at 14 m, row 130.
+    /// </summary>
+    [Test]
+    public void What_reaches_behind_the_tilted_camera_is_cut_off()
+    {
+        const string tilted = "pitch = 1; perspM = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,1,0,-10]; ";
+        Assert.That(Run(tilted + "draw(); report();"), Does.StartWith("sharp=true ")
+            .And.Contain(" rect=0,0,300,0,300,130,0,130 bilinear=0 saves=1 alive=0 paint=none"));
+        Assert.That(Run(tilted + "camN = 60; perspM[15] = 0; draw(); report();"), Does.Contain(" rect= bilinear=0 "), "all behind: nothing is drawn");
+    }
+
     [TestCase(2, "0.3333", TestName = "The_cut_is_no_softer_than_a_whole_cell_allows_zoomed_out")]
     [TestCase(1000, "0.0050", TestName = "The_cut_is_never_harder_than_its_floor_zoomed_in")]
     public void The_cut_follows_the_zoom(double pxPerM, string softness)
@@ -193,7 +207,7 @@ public class PaintedAreaEdgeTests
             let pxPerM = 20, dpr = 1, camE = 0, camN = 0, cpu = false, noShader = false, failDraw = false;
             let nullShader = false, failShader = false, warned = 0;
             console.warn = () => { warned++; };
-            const perspM = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+            let perspM = [1, 0, 0, 0, 1, 0, 0, 0, 1], pitch = 0, vh = 800;
             const log = { coverage: '', uniforms: '', children: '', rect: '', bilinear: 0, sharp: '' };
             let alive = 0;
             const shader = name => { alive++; return { name, delete() { alive--; } }; };
@@ -212,6 +226,8 @@ public class PaintedAreaEdgeTests
                 } }; } },
               Paint: class { constructor() { lastPaint = this; this.shader = null; } setAntiAlias() {} setShader(s) { this.shader = s; } },
               LTRBRect: (l, t, r, b) => [l, t, r, b],
+              VertexMode: { TriangleFan: 'fan' }, BlendMode: { Src: 'src' },
+              MakeVertices: (mode, pts) => ({ pts, delete() {} }),
             };
             const cov = {
               cellSize: 0.2, originE: 0, originN: 0, width: 300, height: 200,
@@ -223,6 +239,7 @@ public class PaintedAreaEdgeTests
               saves: 1,
               getSaveCount() { return this.saves; }, save() { return this.saves++; }, restoreToCount(n) { this.saves = n; },
               concat() {},
+              drawVertices(v, b, p) { log.rect = v.pts.map(x => x.toFixed(0)).join(','); log.sharp = p.shader && p.shader.name === 'sharp' ? 'true' : 'false'; },
               drawRect(r, p) {
                 log.rect = r.join(',');
                 if (failDraw) throw new Error('draw');
@@ -234,6 +251,9 @@ public class PaintedAreaEdgeTests
             const report = () => out(`sharp=${log.sharp || 'false'} coverage=${log.coverage} uniforms=${log.uniforms} children=${log.children} rect=${log.rect} bilinear=${log.bilinear} saves=${canvas.saves} alive=${alive} paint=${lastPaint && lastPaint.shader ? 'shader' : 'none'}`);
 
             """);
+        var front = Regex.Match(ReadJs("map-draw.js"), @"\nfunction groundInFront\(.*?\nfunction drawGroundPolygonSk\(.*?\n\}\n", RegexOptions.Singleline);
+        Assert.That(front.Success, "groundInFront and drawGroundPolygonSk in js/map-draw.js");
+        script.AppendLine(front.Value);
         script.AppendLine(sharp.Value);
         script.AppendLine(drawCoverage.Value);
         script.AppendLine(body);

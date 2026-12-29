@@ -119,6 +119,7 @@ internal sealed class BackendHost
             Step("save config", configService.SaveAppSettings);
             Step("save state", () => persistentState.Save());
             Step("settings written", () => settingsService.FlushWrites(TimeSpan.FromSeconds(5))); // saved off the host loop (#1245)
+            Step("state written", () => persistentState.FlushWrites(TimeSpan.FromSeconds(5)));
             Step("web server stop", () => remoteServer.StopAsync().GetAwaiter().GetResult());
             Console.WriteLine("[backend] stopped.");
         });
