@@ -538,6 +538,8 @@ public static class WireCodec
         WriteStr(bw, w.RecordHint);
         B(w.CanRecord);
         B(w.Closed);
+        bw.Write(w.TestStage);          // i32
+        bw.Write((float)w.TestChoice);
         return ms.ToArray();
     }
 

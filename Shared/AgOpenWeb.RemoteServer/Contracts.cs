@@ -559,6 +559,9 @@ public record WizardDto(
     bool RtkFixed, string FixLabel, double Diameter,
     // Circle-test feedback (#154): why Record can't start / a fix warning, and whether it can.
     string RecordHint, bool CanRecord,
+    // A step with more than Start: where it is (the wheel tuning's TuneStage picks the page's
+    // buttons) and the choice it runs with (the wanted wheel speed).
+    int TestStage = 0, double TestChoice = 0,
     // The host closed the wizard (the screen in control went): no live state, only this.
     bool Closed = false)
 {
