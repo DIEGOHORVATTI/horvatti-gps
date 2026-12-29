@@ -181,7 +181,7 @@ function renderNtripSession(s) {
   svcText.hidden = !(on && (ns.hasFallback || who));
   if (!svcText.hidden) svcText.textContent = (ns.hasFallback ? (ns.usingFallback ? tr('Using the fallback service') : tr('Using the main service')) + (who ? ': ' : '') : '') + who;
   const note = document.getElementById('nio-ntrip-notice');
-  const text = ns && ns.mainIsBack && !ns.notice ? tr('The main service answers again.') : (ns ? ns.notice : '');
+  const text = ns && ns.mainIsBack && !ns.notice ? tr('The main service answers again.') : (ns ? I18n.host(ns.notice) : '');
   note.hidden = !text;
   note.textContent = text;
 
@@ -582,7 +582,7 @@ function renderNtripMounts() {
     : tr('{n} mount points', { n: items.length });
   document.getElementById('ntm-status').textContent = loading ? tr('Loading...')
     : partial ? count + ' ' + tr('Only part of the list arrived.')
-    : ntripMounts.status.startsWith('error:') ? ntripMounts.status.slice(6)   // the caster's own reason, as the host worded it
+    : ntripMounts.status.startsWith('error:') ? I18n.host(ntripMounts.status.slice(6))   // the caster's own reason, as the host worded it
     : count;
   const list = document.getElementById('ntm-list');
   list.innerHTML = '';

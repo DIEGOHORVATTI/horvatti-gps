@@ -124,6 +124,11 @@ carries `Wire`; the page (`js/operator-text.js`) translates each sentence and fi
 values, a length (`Metres`) in the operator's units. `ToString()` is the English, for the log.
 A sentence with no values is the plain template, translated whole as any text.
 
+What the host says in plain English (`ReportFailure("AutoSteer off: " + reason)`, the steer
+wizard's texts) is found too, each value as `{0}`, `{1}`…: `HOST_FILES` and `HOST_CALL` in
+`Tools/i18n-extract.py` say where it looks. The page translates it with `I18n.host(message)`,
+the words put in it as well. Every text needs its Portuguese (`OperatorTextPageTests`).
+
 ## Not translated yet
 
 - Messages composed by the host (C#) without `OperatorText`: status and error text, wizard

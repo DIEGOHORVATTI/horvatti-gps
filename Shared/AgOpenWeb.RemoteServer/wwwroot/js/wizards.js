@@ -115,7 +115,7 @@ function wzLive(lbl, key) { return '<div class="wz-live"><div class="big" data-l
 function buildWizardContent(w) {
   const cfg = config || {}, veh = cfg.vehicle || {};
   const ty = Math.max(0, Math.min(2, (veh.type | 0)));
-  const head = '<div class="wz-h1">' + esc(w.title) + '</div><div class="wz-desc">' + esc(w.description) + '</div>';
+  const head = '<div class="wz-h1">' + esc(I18n.host(w.title)) + '</div><div class="wz-desc">' + esc(I18n.host(w.description)) + '</div>';
   switch (w.stepKind) {
     case 'welcome': return head + '<div class="wz-center"><div class="wz-okcard"><div class="t">AutoSteer</div><div class="s">Configuration Wizard</div></div></div>';
     case 'vehicleType': {
@@ -212,7 +212,7 @@ function renderWizard() {
   document.getElementById('wz-back').classList.toggle('disabled', !w.canBack);
   document.getElementById('wz-skip').style.display = w.canSkip ? '' : 'none';
   // Why Next / Finish did nothing (the host's check of the step), until it passes.
-  asSetText('wz-validation', w.validation || '');
+  asSetText('wz-validation', I18n.host(w.validation) || '');
   // Rebuild content only on step change. The step's markup is fixed; every text in it (the host's
   // title and description, the labels) goes through esc() in buildWizardContent and its helpers.
   const key = w.stepKind + '|' + w.stepIndex;
@@ -228,13 +228,13 @@ function renderWizard() {
   for (const el of wzContent.querySelectorAll('[data-act]')) el.classList.toggle('disabled', !iHoldControl);
   const live = (k, v) => { for (const el of wzContent.querySelectorAll('[data-live="' + k + '"]')) el.textContent = v; };
   live('angle', (w.liveAngle || 0).toFixed(1) + '°'); live('roll', (w.liveRoll || 0).toFixed(2) + '°');
-  live('error', (w.liveError || 0).toFixed(1)); live('phase', w.testPhase || ''); live('result', w.testResult || '');
+  live('error', (w.liveError || 0).toFixed(1)); live('phase', I18n.host(w.testPhase) || ''); live('result', I18n.host(w.testResult) || '');
   live('fix', w.fixLabel || (w.statusGps || '—')); live('speed', fmtUnit(w.statusSpeed || 0, 'kmh', 1));
   live('rollzero', wzVal('roll.rollZero').toFixed(2)); live('wasoffset', wzVal('autosteer.wasOffset') | 0);
   // Roll gauge (roll-calibration step): rotate the bar by the live roll, like the map.
   const rb = document.getElementById('wz-roll-bar');
   if (rb) { const rv = w.liveRoll || w.statusRoll || 0; rb.setAttribute('transform', 'rotate(' + rv.toFixed(2) + ' 100 40)'); const rd = document.getElementById('wz-roll-deg'); if (rd) rd.textContent = rv.toFixed(1); }
-  live('hint', w.recordHint || '');
+  live('hint', I18n.host(w.recordHint) || '');
   const rec = document.getElementById('wz-recbtn');
   if (rec) {
     rec.textContent = w.testActive ? tr('Stop') : tr('Record'); rec.dataset.act = w.testActive ? 'StopRecording' : 'StartRecording';
@@ -280,7 +280,7 @@ function renderSettings() {
   if (useKey !== _ntripUseKey) { _ntripUseKey = useKey; if (document.getElementById('ntripprofiles').classList.contains('open')) renderNtripList(); }
   // NTRIP test result rides the Status frame while a test is in flight.
   if (_nteTestActive && document.getElementById('ntripeditor').classList.contains('open') && statusBar)
-    document.getElementById(_nteTestWhich === 'fb' ? 'nte-fb-teststatus' : 'nte-teststatus').textContent = statusBar.ntripTestStatus || '';
+    document.getElementById(_nteTestWhich === 'fb' ? 'nte-fb-teststatus' : 'nte-teststatus').textContent = I18n.host(statusBar.ntripTestStatus) || '';
   // Re-read the NTRIP list/editor fields when a fresh profiles frame arrives.
   if (ntripDirty) {
     ntripDirty = false;

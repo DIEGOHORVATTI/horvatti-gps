@@ -15,6 +15,7 @@
 //                                  (it is translated when it reaches the page)
 //   tr('Pass {n}', { n: 3 })       strings with values: translated and filled in here
 //   tr('all', {})                  a string joined into a longer one: translated here too
+//   I18n.host(message)             a message the host made in plain English, its values in it
 //   translate="no"                 on an element: leave its contents alone (names, logs)
 const I18n = (() => {
   const ATTRS = ['title', 'placeholder', 'aria-label'];
@@ -41,6 +42,58 @@ const I18n = (() => {
     produced.delete(k);
     produced.set(k, { key: norm(key), params });
     if (produced.size > PRODUCED_MAX) produced.delete(produced.keys().next().value);
+    return out;
+  }
+
+  // ---- What the host says in plain English ("AutoSteer off: vehicle settings changed") ----
+  // en.json has it as a template with numbered values ("AutoSteer off: {0}"). The message is matched
+  // whole, else cut in two where a sentence ends, and the words put in it are translated the same way.
+  // What nobody translated (a name, a system error) stays as the host wrote it.
+  let templates = null;            // [{ re, key }], the one with the most text of its own first, one that begins with a value last
+  const hostSaid = new Map();
+  const HOST_MAX = 500;
+  const letters = s => s.replace(/\{\w+\}/g, '').replace(/[^\p{L}]/gu, '').length;
+  function hostTemplates() {
+    return Object.keys(dict).filter(k => dict[k] && /\{\d+\}/.test(k) && letters(k) >= 3)
+      .sort((a, b) => a.startsWith('{') - b.startsWith('{') || letters(b) - letters(a))
+      .map(k => ({ key: k, re: new RegExp('^' + k.split(/\{\d+\}/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$', 'u') }));
+  }
+  // The translation of one line of it, or null when nothing in it is known.
+  function hostLine(s, depth) {
+    if (!HAS_WORD.test(s)) return null;
+    if (dict[s]) return dict[s];
+    const end = s.match(/[.:;,]$/);
+    if (end && dict[s.slice(0, -1)]) return dict[s.slice(0, -1)] + end[0];
+    if (depth > 4) return null;
+    for (const tail of end ? ['', end[0]] : ['']) for (const { re, key } of templates) {
+      const m = re.exec(s.slice(0, s.length - tail.length));
+      if (!m) continue;
+      // A value in quotes is a name the operator gave.
+      return dict[key].replace(/\{(\d+)\}/g, (all, i) => {
+        const v = m[+i + 1];
+        return v === undefined ? all : /['"]$/.test(key.split('{' + i + '}')[0]) ? v : v.replace(/\S.*\S/, w => hostLine(w, depth + 1) || w);
+      }) + tail;
+    }
+    let half = null;
+    const cuts = [...s.matchAll(/[.:;,!?)]\s+| - |\s+(?=and )/g)].reverse();
+    for (const c of cuts) {
+      const at = c.index + c[0].length;
+      const left = s.slice(0, at).trimEnd(), right = s.slice(at), gap = s.slice(left.length, at);
+      const bare = c[0] === ' - ' ? s.slice(0, c.index) : left;
+      const l = hostLine(bare, depth + 1), r = hostLine(right, depth + 1);
+      const made = (l || bare) + s.slice(bare.length, left.length) + gap + (r || right);
+      if (l && r) return made;
+      if ((l || r) && !half) half = made;
+    }
+    return half;
+  }
+  function host(msg) {
+    if (!dict || !msg) return msg;
+    if (hostSaid.has(msg)) return hostSaid.get(msg);
+    templates = templates || hostTemplates();
+    const out = msg.split('\n').map(line => hostLine(norm(line), 0) || line).join('\n');
+    if (hostSaid.size >= HOST_MAX) hostSaid.clear();
+    hostSaid.set(msg, out);
     return out;
   }
 
@@ -137,6 +190,7 @@ const I18n = (() => {
     const d = code === 'en' ? null : await fetchDict(code);
     if (seq !== loadSeq) return; // a newer choice won
     dict = d;
+    templates = null; hostSaid.clear();
     try { localStorage.setItem('agopenweb.lang', code); } catch { /* private mode */ }
     document.documentElement.lang = code;
     observe(false);
@@ -149,6 +203,6 @@ const I18n = (() => {
   try { const saved = localStorage.getItem('agopenweb.lang'); if (saved) setLanguage(saved); } catch { /* private mode */ }
 
   // text(key): the translation right now, for text drawn on a canvas.
-  return { t, text: lookup, setLanguage, get language() { return lang; } };
+  return { t, text: lookup, host, setLanguage, get language() { return lang; } };
 })();
 const tr = I18n.t;

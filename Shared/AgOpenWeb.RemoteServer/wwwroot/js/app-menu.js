@@ -199,7 +199,7 @@ for (const b of document.querySelectorAll('#upready button')) b.addEventListener
 let brFile = null;
 function renderBugReport() {
   const s = appInfo ? (appInfo.bugReportStatus || '') : '';
-  document.getElementById('br-status').textContent = s;
+  document.getElementById('br-status').textContent = I18n.host(s);
   const m = /(bugreport_[^/\\]+\.zip)$/.exec(s);
   brFile = m ? m[1] : null;
   for (const id of ['br-sendbox', 'br-download'])
@@ -213,7 +213,7 @@ function renderBugReport() {
     : kind === 'queued' ? tr('No connection: the report sends by itself when the device is back online.')
     : kind === 'sent' ? tr('Sent as issue #{n}. Thank you!', { n: rest.split('|')[0] })
     : kind === 'accepted' ? tr('Sent. Thank you! The GitHub issue opens shortly.')
-    : kind === 'rejected' ? tr('Not sent: {reason}', { reason: rest })
+    : kind === 'rejected' ? tr('Not sent: {reason}', { reason: I18n.host(rest) })
     : '';
   brIssueUrl = issueUrl || null;
   document.getElementById('br-openissue').style.display = brIssueUrl ? '' : 'none';

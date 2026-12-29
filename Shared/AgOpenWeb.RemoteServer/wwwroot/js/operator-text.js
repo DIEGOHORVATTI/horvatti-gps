@@ -5,10 +5,10 @@
 // A message from the host made of sentences with values (OperatorText on the host): the sentences are
 // joined by \u001E, each template followed by its values after \u001F, as name=text (words) or
 // name:unit=number (a quantity, metric). Each sentence is translated on its own (its template is a key
-// of en.json) and filled in, a quantity in the operator's units. A plain message is returned as it is:
-// the page translates it whole. No work at load: only the function, called when a toast comes.
+// of en.json) and filled in, a quantity in the operator's units. A plain message is
+// translated by I18n.host (i18n.js). No work at load: only the function, called when a toast comes.
 function operatorText(msg) {
-  if (msg.indexOf('\u001E') < 0 && msg.indexOf('\u001F') < 0) return msg;
+  if (msg.indexOf('\u001E') < 0 && msg.indexOf('\u001F') < 0) return I18n.host(msg);
   return msg.split('\u001E').map(sentence => {
     const parts = sentence.split('\u001F');
     const params = {};
