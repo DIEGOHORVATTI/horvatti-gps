@@ -60,20 +60,17 @@ public class SteerAnglesStatusLineTests
     {
         using var icon = SKBitmap.Decode(Path.Combine(WwwRoot(), "icons", "AutoSteerConf.png"));
         Assert.That(icon, Is.Not.Null, "icons/AutoSteerConf.png reads as a picture");
-        // The left bar's other pictures are drawn four times larger for a screen at 150 % or 200 %
-        // (Tools/hires-icons.py); every place sizes it, so its size on the page is unchanged.
         Assert.That((icon.Width, icon.Height), Is.EqualTo((256, 256)), "as large as the left bar's other pictures");
-        int orange = 0, blue = 0;
+        int light = 0, blue = 0;
         for (var y = 0; y < icon.Height; y++)
             for (var x = 0; x < icon.Width; x++)
             {
                 var c = icon.GetPixel(x, y);
                 if (c.Alpha <= 200) continue;
-                if (c.Red > 200 && c.Green > 90 && c.Green < 190 && c.Blue < 80) orange++;      // the wheel's grips
+                if (c.Red > 200 && c.Green > 200 && c.Blue > 200) light++;                      // the wheel
                 if (c.Blue > 150 && c.Red < 110 && c.Blue - c.Red > 70) blue++;                // the gear
             }
-        // The blank tile has neither colour; the wheel and the gear have some 8500 and 3100 such pixels.
-        Assert.That(orange, Is.GreaterThan(2400), "the wheel's orange grips");
+        Assert.That(light, Is.GreaterThan(2400), "the wheel");
         Assert.That(blue, Is.GreaterThan(1600), "the blue gear");
     }
 
