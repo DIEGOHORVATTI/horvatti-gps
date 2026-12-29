@@ -65,6 +65,7 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/web-cards.js` | Web cards |
 | `js/map-draw.js` | Skia map layers: lines and tracks, previews, flags, grid, hitch, vehicle, ground, imagery |
 | `js/map-layers.js` | Satellite tiles, coverage, tool footprint, light bar and steer bar |
+| `js/inpe.js` | INPE's 2 m photo of the place, over the region's map: picking a clear one, its blocks, its colours |
 | `js/frame.js` | `renderSkia`, the frame loop and its DOM updates; the start |
 
 The styles follow the same areas: `css/base.css` (safe areas, the map's area, the theme

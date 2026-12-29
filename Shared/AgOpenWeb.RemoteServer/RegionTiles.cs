@@ -46,14 +46,20 @@ internal static class RegionTiles
         catch { return null; } // no internet
         // A Wi-Fi login page also answers 200: only a JPEG is kept.
         if (bytes.Length < 3 || bytes[0] != 0xFF || bytes[1] != 0xD8 || bytes[2] != 0xFF) return null;
+        await KeepAsync(file, bytes).ConfigureAwait(false);
+        return bytes;
+    }
+
+    /// <summary>Write a fetched file whole, then move it into place: a reader never sees half of one.</summary>
+    internal static async Task KeepAsync(string file, byte[] bytes)
+    {
         try
         {
-            Directory.CreateDirectory(dir);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             var temp = file + "." + Guid.NewGuid().ToString("N");
             await File.WriteAllBytesAsync(temp, bytes).ConfigureAwait(false);
             File.Move(temp, file, overwrite: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* disk full: shown, not kept */ }
-        return bytes;
     }
 }

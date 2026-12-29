@@ -48,7 +48,7 @@ saRegion.addEventListener('pointerdown', e => {
   setRegionOn(!regionOn);
   saRegion.classList.toggle('active', regionOn);
 });
-saRegionSave.addEventListener('click', async () => {
+async function saveMap() {
   if (saRegionSave.disabled) return;
   if (!originLat && !originLon) { showToast(tr('No position yet: wait for the GPS or start the simulator')); return; }
   const label = saRegionSave.textContent;
@@ -57,7 +57,17 @@ saRegionSave.addEventListener('click', async () => {
   saRegionSave.disabled = false;
   saRegionSave.textContent = label;
   showToast(failed ? tr('{n} pieces of the map did not come. Check the internet and try again.', { n: failed })
+    : inpe ? tr('Map saved: {n} km each way, and the sharp photo {m} km. Ready without internet', { n: REGION_SAVE_KM, m: INPE_SAVE_KM })
     : tr('Map saved: {n} km each way, ready without internet', { n: REGION_SAVE_KM }), 8000);
+}
+saRegionSave.addEventListener('click', () => {
+  if (saRegionSave.disabled) return;
+  // The region's map is about 5 MB; the photo's blocks say their size in their address.
+  const mb = 5 + inpeSaveUrls().reduce((sum, url) => sum + Number(url.split('/').pop()), 0) / 1e6;
+  showConfirm(tr('Save Map Offline'), tr('It takes about {n} MB of internet. Save it now?', { n: Math.round(mb) }), saveMap);
+});
+document.getElementById('sa-otherphoto').addEventListener('click', () => {
+  showToast(nextInpe() ? tr('Looking for another photo of this place…') : tr('No sharp photo of this place yet'));
 });
 const saExtra = document.getElementById('sa-extracount');
 saExtra.addEventListener('change', () => { const v = parseInt(saExtra.value); if (Number.isFinite(v)) cfgSend('display.extraGuidelinesCount', v); });

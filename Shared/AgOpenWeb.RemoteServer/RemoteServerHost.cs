@@ -129,6 +129,19 @@ public sealed class RemoteServerHost
         new() { Timeout = TimeSpan.FromSeconds(10) };
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> _tileCache = new();
 
+    // INPE's server is slow: half a megabyte can take several seconds.
+    private static readonly System.Net.Http.HttpClient _inpeHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
+
+    private static async System.Threading.Tasks.Task<byte[]?> FetchInpeAsync(InpeImagery.Request r)
+    {
+        using var ask = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, r.Url);
+        if (r.Length > 0) ask.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(r.Offset, r.Offset + r.Length - 1);
+        using var reply = await _inpeHttp.SendAsync(ask, System.Net.Http.HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+        // 200 to a range is the whole 5 GB: not read.
+        if (reply.StatusCode != (r.Length > 0 ? System.Net.HttpStatusCode.PartialContent : System.Net.HttpStatusCode.OK)) return null;
+        return await reply.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+    }
+
     /// <summary>What Bing said about one tile.</summary>
     internal enum TileReply { Tile, NoTile, Failed }
 
@@ -512,6 +525,17 @@ public sealed class RemoteServerHost
             return bytes is null
                 ? new SimpleWebServer.Response(502, "text/plain", "tile fetch failed"u8.ToArray())
                 : SimpleWebServer.Response.Bytes(bytes, "image/jpeg", new[] { ("Cache-Control", "public, max-age=604800") });
+        });
+
+        // INPE's sharp photos of the place (InpeImagery): the list, and a photo's blocks.
+        server.MapGetPrefix("/inpe/", async path =>
+        {
+            if (!InpeImagery.TryParse(path, out var wanted)) return SimpleWebServer.Response.NotFound;
+            var bytes = await InpeImagery.GetAsync(
+                Path.Combine(AgOpenWeb.Services.AppDataRoot.Documents, "MapTiles", "inpe"), wanted, FetchInpeAsync).ConfigureAwait(false);
+            return bytes is null
+                ? new SimpleWebServer.Response(502, "text/plain", "photo fetch failed"u8.ToArray())
+                : SimpleWebServer.Response.Bytes(bytes, "application/octet-stream", new[] { ("Cache-Control", "no-store") });
         });
 
         // Bug report zips, as a download: the report is made on the host, and this is how it

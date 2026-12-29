@@ -64,6 +64,7 @@ async function saveRegion(onProgress) {
     for (let x = lonToTileX(enToLon(camE - half), z); x <= lonToTileX(enToLon(camE + half), z); x++)
       for (let y = latToTileY(enToLat(camN + half), z); y <= latToTileY(enToLat(camN - half), z); y++)
         todo.push(REGION.url(x, y, z));
+  todo.push(...inpeSaveUrls());
   const total = todo.length;
   let done = 0, failed = 0;
   await Promise.all([1, 2, 3, 4].map(async () => {
@@ -138,8 +139,9 @@ function underlay() {
 // Close up, 10 m a pixel is a flat wash of colour: the ground texture (its light one, a neutral
 // grey) goes over it as grain. The colour is the place's own, the grain is only drawn.
 let grain = null, skGrain = null;
-function drawGrain(canvas) {
-  const alpha = Math.min(1, (pxPerM - 1) / 4);
+// from: the zoom (px per metre) at which the photo under it starts to run out of detail.
+function drawGrain(canvas, from) {
+  const alpha = Math.min(1, (pxPerM - from) / (4 * from));
   if (alpha <= 0 || !groundReadyDay || !config || !config.display || !config.display.fieldTextureVisible) return;
   if (cpuMap && !under) return; // tilted without WebGL: too slow
   if (!grain) {
@@ -193,6 +195,7 @@ function originFromVehicle() {
   originLat = b.lat - v.n / MPD_LAT;
   originLon = b.lon - v.e / mpdLon();
 }
+let creditShown = '';
 function drawSatelliteSk(canvas) {
   if (!(scene && scene.hasField)) originFromVehicle();
   const shown = !!(originLat || originLon);
@@ -201,7 +204,14 @@ function drawSatelliteSk(canvas) {
   under = cpuMap && (regionOn || satEnabled) && pitch === 0 ? underlay() : null;
   if (underCanvas) underCanvas.style.display = under ? '' : 'none';
   if (under) canvas.clear(CK.TRANSPARENT);
-  if (regionOn) { drawTilesSk(canvas, REGION); drawGrain(canvas); }
+  let photo = false;
+  if (regionOn) {
+    drawTilesSk(canvas, REGION);
+    photo = drawInpe(canvas);
+    drawGrain(canvas, photo ? 8 : 1);
+  }
+  const credit = 'Sentinel-2 cloudless by EOX (Copernicus 2016)' + (photo ? '\nCBERS-4A, INPE ' + inpe.path.split('_')[4].slice(0, 4) : '');
+  if (credit !== creditShown) document.getElementById('map-credit').textContent = creditShown = credit;
   if (satEnabled) drawTilesSk(canvas, BING);
 }
 function drawTilesSk(canvas, src) {
