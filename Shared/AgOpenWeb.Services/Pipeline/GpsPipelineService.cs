@@ -148,7 +148,8 @@ public sealed class GpsPipelineService : IGpsPipelineService
         ILogger<GpsPipelineService> logger,
         ConfigurationStore configStore,
         IPositionEstimator? positionEstimator = null,
-        TurnPlannerService? turnPlanner = null)
+        TurnPlannerService? turnPlanner = null,
+        Gps.ParkedHeading? parkedHeading = null)
     {
         _gpsService = gpsService;
         _toolPositionService = toolPositionService;
@@ -165,7 +166,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         _autoSteerRules = new AutoSteerRules(configStore, audioService);
         _headlandStep = new HeadlandStep(configStore, sectionControlService);
         _intents = intents;
-        _poseStep = new PoseStep(configStore, headingFusion);
+        _poseStep = new PoseStep(configStore, headingFusion, parkedHeading);
         _logger = logger;
         _configStore = configStore;
         _positionEstimator = positionEstimator;
@@ -680,7 +681,7 @@ public sealed class GpsPipelineService : IGpsPipelineService
         bool hasTrack = track != null && track.Points.Count >= 2;
 
         // ── Step 5: the fix's pose (PoseStep) ────────────────────────────
-        _poseStep.Locate(data, ref pos, committedLocalPlane, hasActiveField, driftE, driftN,
+        _poseStep.Locate(data, ref pos, committedLocalPlane, hasActiveField, driftE, driftN, autoSteerEngaged,
             out LocalPlane? firstFixLocalPlane, out LocalPlane? replacementLocalPlane, out double replacementDistanceKm,
             out FarFromFieldWarning? farFromFieldWarning, out LocalPlane? headingPlane, out string? jumpNotice,
             out double antennaE, out double antennaN,

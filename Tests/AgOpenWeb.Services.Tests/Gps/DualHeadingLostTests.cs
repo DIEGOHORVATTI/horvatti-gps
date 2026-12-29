@@ -382,7 +382,7 @@ public class DualHeadingLostTests
                 ImuHeading = dual ? 0 : ImuZero,
             };
             var pos = new Position { Easting = e, Northing = 100, Heading = dual ? Faces : ImuZero, Speed = speed };
-            pose.Locate(data, ref pos, null, false, 0, 0, out _, out _, out _, out _, out _, out _,
+            pose.Locate(data, ref pos, null, false, 0, 0, false, out _, out _, out _, out _, out _, out _,
                 out _, out _, out _, out _, out _);
             return pos.Heading;
         }
@@ -405,7 +405,7 @@ public class DualHeadingLostTests
         {
             var data = new GpsData { FixQuality = 1, SentenceType = GpsSentenceType.DeviceLocation };
             var pos = new Position { Easting = 100 + jump, Northing = 100 - jump, Heading = 30, Speed = Walk };
-            pose.Locate(data, ref pos, null, false, 0, 0, out _, out _, out _, out _, out _, out var notice,
+            pose.Locate(data, ref pos, null, false, 0, 0, false, out _, out _, out _, out _, out _, out var notice,
                 out _, out _, out _, out _, out _);
             Assert.That(pos.Heading, Is.EqualTo(30));
             Assert.That(pose.IsReverse, Is.False);

@@ -111,6 +111,16 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
     /// <inheritdoc/>
     public void AnotherSource() => _anotherSource = true;
 
+    private double _parked = double.NaN; // degrees, the next fix starts from it
+    private bool _parkedOffsetOwed;      // ... taken at a fix with no IMU heading to set on it
+
+    /// <inheritdoc/>
+    public bool HasFirstHeading => _isFirstHeadingSet;
+    /// <inheritdoc/>
+    public int FirstHeadings { get; private set; }
+    /// <inheritdoc/>
+    public void StartFromParked(double headingDeg) => _parked = headingDeg;
+
     /// <summary>Travel over which the dual heading is held against the direction moved, m.</summary>
     public const double DualCheckDistance = 2.0;
     /// <summary>Slower than this, the direction moved says too little, km/h.</summary>
@@ -250,21 +260,32 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
                 _isFirstHeadingSet = false;
                 IsReverse = _isReverseWithImu = IsChangingDirection = false;
                 _filteredDelta = 0;
-                _imuOffsetOwed = false;
+                _imuOffsetOwed = _parkedOffsetOwed = false;
                 Reset();
             }
         }
 
         // The dual heading was kept at a fix with no IMU heading, and here is the first one: its
         // offset is set on the heading held since, as it would have been at that fix.
-        if (_imuOffsetOwed && imu is double owed)
+        if ((_imuOffsetOwed || _parkedOffsetOwed) && imu is double owed)
         {
             _imuGpsOffset = Wrap(AngleDelta(owed, _fixHeading));
             _isReverseWithImu = IsReverse;
-            _imuOffsetOwed = false;
+            _imuOffsetOwed = _parkedOffsetOwed = false;
         }
 
         ImuCorrectedDeg = imu is double ir ? Wrap(ir + _imuGpsOffset) * 180.0 / Math.PI : double.NaN;
+
+        double parked = _parked;
+        _parked = double.NaN;
+        if (double.IsFinite(parked) && !con.IsDualGps)
+        {
+            // Standing where it was parked: the first move is compared with this heading, as any other.
+            _lastWasDual = _hasPrevFix = false;
+            StartFrom(ToRad(parked), easting, northing, imu);
+            _parkedOffsetOwed = imu is null;
+            return Output(_fixHeading);
+        }
 
         bool useFix = true;
         bool standsIn = false;            // the dual heading stands in for the IMU this fix
@@ -557,6 +578,8 @@ public class GpsHeadingFusionService : IGpsHeadingFusionService
             _fixHeading = Wrap(imuRad + _imuGpsOffset);
         }
         _isFirstHeadingSet = _hasHeading = true;
+        _parkedOffsetOwed = false;
+        FirstHeadings++;
         return true;
     }
 

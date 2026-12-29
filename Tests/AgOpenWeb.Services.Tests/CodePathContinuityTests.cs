@@ -325,6 +325,7 @@ public class CodePathContinuityTests
         "gps_data_log.csv", "logs.txt", "system_info.txt", "ntrip_rtcm.txt",
         "ntrip_session.txt", // what the NTRIP connection did and why it failed (Plans/Completed/NTRIP_MAIN_FALLBACK_PLAN.md, Phase 2)
         "contact.txt", // the reporter's email, maintainers only (#407 follow-up)
+        "ParkedHeading.json", // the way the tractor faced where it was parked, for the next start on that spot (#1143)
         "device_info.txt", // the device, its networks and USB devices (#922: the dump could not say how the modules were connected)
         "field_background_left_out.txt", // the background image was left out of the report (Bug Report panel box off)
         "appsettings_error.txt", "configuration_error.txt", "field_error.txt", "job_error.txt",

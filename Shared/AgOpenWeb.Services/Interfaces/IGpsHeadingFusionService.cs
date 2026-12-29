@@ -100,4 +100,16 @@ public interface IGpsHeadingFusionService
     /// On the GPS cycle's thread, before <see cref="FuseHeading"/>.
     /// </summary>
     void AnotherSource() { }
+
+    /// <summary>A first heading is known: learned from a first move, given by a dual antenna or by
+    /// <see cref="StartFromParked"/>.</summary>
+    bool HasFirstHeading => true;
+
+    /// <summary>How many times a first move was taken as forwards to learn the heading.</summary>
+    int FirstHeadings => 0;
+
+    /// <summary>The next fix starts from this heading, degrees: the way the vehicle faced where it was parked, the
+    /// vehicle standing there (<see cref="Gps.ParkedHeading"/>). Not with Dual GPS on. On the GPS cycle's thread,
+    /// before <see cref="FuseHeading"/>.</summary>
+    void StartFromParked(double headingDeg) { }
 }

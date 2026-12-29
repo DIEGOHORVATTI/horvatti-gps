@@ -8,6 +8,7 @@ using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.Pipeline;
 using AgOpenWeb.Models.State;
+using AgOpenWeb.Models.Timing;
 using AgOpenWeb.Services.Gps;
 using AgOpenWeb.Services.Interfaces;
 
@@ -33,9 +34,12 @@ internal sealed class PoseStep
 {
     private readonly ConfigurationStore _configStore;
     private readonly IGpsHeadingFusionService _headingFusion;
+    private readonly ParkedHeading? _parkedHeading; // the heading kept where the tractor was parked (#1143)
+    private long _lastParkedFix;
 
-    public PoseStep(ConfigurationStore configStore, IGpsHeadingFusionService headingFusion)
+    public PoseStep(ConfigurationStore configStore, IGpsHeadingFusionService headingFusion, ParkedHeading? parkedHeading = null)
     {
+        _parkedHeading = parkedHeading;
         _configStore = configStore;
         _headingFusion = headingFusion;
     }
@@ -93,7 +97,7 @@ internal sealed class PoseStep
     /// are what the rest of the cycle and its snapshot use.
     /// </summary>
     public void Locate(GpsData data, ref Position pos, LocalPlane? committedLocalPlane, bool hasActiveField,
-        double driftE, double driftN,
+        double driftE, double driftN, bool autoSteerEngaged,
         out LocalPlane? firstFixLocalPlane, out LocalPlane? replacementLocalPlane, out double replacementDistanceKm,
         out FarFromFieldWarning? farFromFieldWarning, out LocalPlane? headingPlane, out string? jumpNotice,
         out double antennaE, out double antennaN,
@@ -193,11 +197,22 @@ internal sealed class PoseStep
         // with the dual-antenna-aware / fix-to-fix / IMU-blended value.
         // Receives real local easting/northing — see TMP-009 in the parking lot.
         _sentenceHeading = pos.Heading;
+        var parked = fromDevice || fromSimulator || _configStore.Connections.IsDualGps ? null : _parkedHeading;
+        parked?.BeforeFix(_headingFusion, pos.Latitude, pos.Longitude, pos.Speed, data.FixQuality);
         // A phone's positions jump by metres, so the direction between two of them says nothing: its own heading is used.
         double fusedHeading = fromDevice ? pos.Heading : _headingFusion.FuseHeading(
             pos.Heading, data.ImuHeading, data.ImuValid,
             pos.Speed, posEasting, posNorthing, data.HasDualHeading);
         if (!fromDevice) _headingFusion.UpdateDualHeadingWarning(data.FixQuality);
+        if (parked != null)
+        {
+            var clock = Clock.Current;
+            long now = clock.GetTimestamp();
+            double seconds = Math.Clamp(clock.ElapsedSeconds(_lastParkedFix, now), 0, 1);
+            _lastParkedFix = now;
+            parked.AfterFix(_headingFusion, pos.Latitude, pos.Longitude, pos.Speed, data.FixQuality, fusedHeading,
+                autoSteerEngaged, seconds);
+        }
         pos = pos with { Heading = fusedHeading };
         // A sideways position jump (the receiver changed its solution): the heading was kept
         // across it; say so, since AutoSteer now follows a position that moved.
