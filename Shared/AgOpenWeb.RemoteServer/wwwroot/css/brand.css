@@ -89,7 +89,20 @@
     .wz-tgl, .wz-seg button, .hk-key, .lang-btn, .rc-tgl, .rc-zerobtn, .of-input, .rp-tab, .fb-tab, .flg-nameedit,
     .hub-cbtn, .tc-dyngrid input, .tc-pingrid select, #sim-launch,
     .as-nudge, .as-toggle, .nio-more, .sw-b, .fb-act, .log-filt, .hub-config, .hub-name) { min-height: 44px; }
+  :is(.sim-btn, .sim-toggle, #draw-toolbar button, #sectionbar .sec-btn, .bn-row) { min-height: 44px; }
+  label.nio-mod { display: flex; align-items: center; min-height: 44px; }
   :is(.as-x, .ln-x, .ln-back) { min-width: 44px; min-height: 44px; }
   .ln-panel input[type=checkbox] { width: 26px; height: 26px; } /* 44 px would push the module rows apart */
   .flg-colorpick button { width: 40px; height: 40px; }
 }
+
+/* The sun on the screen. White on green reads at 4.5:1 or more on the buttons and switches (the status
+   greens of the side bars stay); in the day theme a button has an edge the eye finds (3:1 on the panel)
+   and the light reds and yellows made for the dark theme turn dark. */
+.sw-b.sw-green, :is(.sim-toggle, .wz-tgl).on, .cfg-tgl.active { background: #1a7f37; }
+[data-theme="day"] :is(.cfg-act, .cfg-num, .cfg-sel, .cfg-isel, .cfg-tgl, .ln-x, .ln-back, .hub-cbtn, .nio-more, .log-filt,
+  .fb-act, .rc-tgl, .of-input, .hk-key, .lang-btn, .wz-tgl, .as-nudge, .sim-btn, .sim-toggle, .bn-row, #campad button) {
+  box-shadow: inset 0 0 0 1px #87877f;
+}
+[data-theme="day"] :is(.fb-del, .nio-tbtn-x) { color: #a3161a; }
+[data-theme="day"] .nio-tbtn-star { color: #7a5600; }
