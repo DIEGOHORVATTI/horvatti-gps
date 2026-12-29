@@ -502,6 +502,18 @@ public sealed class RemoteServerHost
                 new[] { ("Cache-Control", "public, max-age=604800") }); // a week
         });
 
+        // The region's satellite map (RegionTiles): "z/x/y", from disk when there is no internet.
+        server.MapGetPrefix("/regiontile/", async path =>
+        {
+            if (!RegionTiles.TryParse(path, out var z, out var x, out var y)) return SimpleWebServer.Response.NotFound;
+            var bytes = await RegionTiles.GetAsync(
+                Path.Combine(AgOpenWeb.Services.AppDataRoot.Documents, "MapTiles"), z, x, y,
+                _tileHttp.GetByteArrayAsync).ConfigureAwait(false);
+            return bytes is null
+                ? new SimpleWebServer.Response(502, "text/plain", "tile fetch failed"u8.ToArray())
+                : SimpleWebServer.Response.Bytes(bytes, "image/jpeg", new[] { ("Cache-Control", "public, max-age=604800") });
+        });
+
         // Bug report zips, as a download: the report is made on the host, and this is how it
         // reaches the device in the user's hand, where the browser saves it to Downloads.
         // Filename-only (no path traversal), and only the reports the app wrote.

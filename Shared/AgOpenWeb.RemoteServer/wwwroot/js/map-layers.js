@@ -37,19 +37,48 @@ function tileQuadkey(x, y, z) {
   return qk;
 }
 // Pick the Bing zoom whose ground resolution ≈ the screen resolution (1 tile px ≈ 1 css px).
-function satZoom() {
+function satZoom(max) {
   const z = Math.log2(156543.03392 * Math.cos(originLat * Math.PI / 180) * pxPerM);
-  return Math.max(2, Math.min(20, Math.round(z)));
+  return Math.max(2, Math.min(max, Math.round(z)));
 }
 // Bing has no tiles past its coverage (rural areas often stop at z19 or below); the host
 // answers 404 for those and the tile is drawn from its nearest ancestor instead. A failed
 // fetch (502, no network) is asked again after SAT_RETRY_MS.
 const SAT_FILL_LEVELS = 6, SAT_RETRY_MS = 15000;
-const satTiles = new Map(); // "z/x/y" → { img, url, skImg, none, retryAt }
-function loadSatTile(t, x, y, z) {
+// A tile source; tiles: "z/x/y" → { img, url, skImg, none, retryAt }, half: the least drawn each way, m.
+const BING = { url: (x, y, z) => '/sattile/' + tileQuadkey(x, y, z), maxZ: 20, half: 50, tiles: new Map() };
+// The region's map, always under the field: 10 m a pixel, kept on the host's disk (RegionTiles.cs).
+const REGION = { url: (x, y, z) => '/regiontile/' + z + '/' + x + '/' + y, maxZ: 14, half: 2000, tiles: new Map() };
+let regionOn = true; // this screen's choice (Screen & Alerts > Satellite)
+try { regionOn = localStorage.getItem('regionMap') !== '0'; } catch { /* storage off */ }
+function setRegionOn(on) {
+  regionOn = on;
+  try { localStorage.setItem('regionMap', on ? '1' : '0'); } catch { /* storage off */ }
+}
+// Have the host keep the map around the middle of the screen, every zoom, for days without
+// internet. onProgress(done, total); returns how many tiles did not come.
+const REGION_SAVE_KM = 20;
+async function saveRegion(onProgress) {
+  const half = REGION_SAVE_KM * 1000, todo = [];
+  for (let z = 8; z <= REGION.maxZ; z++)
+    for (let x = lonToTileX(enToLon(camE - half), z); x <= lonToTileX(enToLon(camE + half), z); x++)
+      for (let y = latToTileY(enToLat(camN + half), z); y <= latToTileY(enToLat(camN - half), z); y++)
+        todo.push(REGION.url(x, y, z));
+  const total = todo.length;
+  let done = 0, failed = 0;
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    for (let url; (url = todo.pop());) {
+      // no-store: a tile in this browser's cache says nothing about the host's disk.
+      try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) failed++; } catch { failed++; }
+      onProgress(++done, total);
+    }
+  }));
+  return failed;
+}
+function loadSatTile(src, t, x, y, z) {
   const retry = () => { t.retryAt = performance.now() + SAT_RETRY_MS; };
   t.retryAt = 0;
-  fetch('/sattile/' + tileQuadkey(x, y, z))
+  fetch(src.url(x, y, z))
     .then(r => {
       if (r.status === 404) { t.none = true; return null; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -64,36 +93,85 @@ function loadSatTile(t, x, y, z) {
     })
     .catch(retry);
 }
-function getSatTile(x, y, z) {
+function getSatTile(src, x, y, z) {
+  const satTiles = src.tiles;
   const key = z + '/' + x + '/' + y;
   let t = satTiles.get(key);
   if (!t) {
     t = { img: null, url: null, skImg: null, none: false, retryAt: 0 };
     satTiles.set(key, t);
-    loadSatTile(t, x, y, z);
+    loadSatTile(src, t, x, y, z);
     if (satTiles.size > 500) {
       const k = satTiles.keys().next().value, ev = satTiles.get(k);
       if (ev.skImg) ev.skImg.delete();
       if (ev.url) URL.revokeObjectURL(ev.url);
       satTiles.delete(k);
     }
-  } else if (t.retryAt && performance.now() >= t.retryAt) loadSatTile(t, x, y, z);
+  } else if (t.retryAt && performance.now() >= t.retryAt) loadSatTile(src, t, x, y, z);
   if (t.img && !t.skImg) {
     t.skImg = CK.MakeImageFromCanvasImageSource(t.img);
+    if (cpuMap) t.bmp = t.img;
     URL.revokeObjectURL(t.url); t.url = null; t.img = null;
   }
   return t;
+}
+// Without WebGL a screen of tiles took CanvasKit 0.3 s a frame. The browser's own 2D canvas does it
+// in a few ms, so there the tiles go on one under the map's, which is left clear; a tilted map, which
+// a 2D canvas can't draw, keeps to CanvasKit.
+let under = null, underCanvas = null; // this frame's 2D context, or null
+function underlay() {
+  if (!underCanvas) {
+    underCanvas = document.createElement('canvas');
+    underCanvas.id = 'ck-under';
+    ckcv.before(underCanvas);
+  }
+  if (underCanvas.width !== ckcv.width || underCanvas.height !== ckcv.height || underCanvas.style.left !== ckcv.style.left) {
+    underCanvas.width = ckcv.width; underCanvas.height = ckcv.height;
+    underCanvas.style.cssText = ckcv.style.cssText;
+  }
+  const g = underCanvas.getContext('2d', { alpha: false });
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = mapIsDay ? MAP_CLEAR.day : MAP_CLEAR.night;
+  g.fillRect(0, 0, underCanvas.width, underCanvas.height);
+  return g;
+}
+function drawSatTile(canvas, t, tx, ty, z) {
+  if (!under || !t.bmp) { drawSatTileSk(canvas, t.skImg, tx, ty, z); return; }
+  const eW = lonToE(tileXToLon(tx, z)), eE = lonToE(tileXToLon(tx + 1, z));
+  const nN = latToN(tileYToLat(ty, z)), nS = latToN(tileYToLat(ty + 1, z));
+  const a = w2s(eW, nN), b = w2s(eE, nN), c = w2s(eW, nS), k = dpr / t.bmp.width;
+  under.setTransform((b[0] - a[0]) * k, (b[1] - a[1]) * k, (c[0] - a[0]) * k, (c[1] - a[1]) * k, a[0] * dpr, a[1] * dpr);
+  under.drawImage(t.bmp, 0, 0);
 }
 function drawSatTileSk(canvas, img, tx, ty, z) {
   const eW = lonToE(tileXToLon(tx, z)), eE = lonToE(tileXToLon(tx + 1, z));
   const nN = latToN(tileYToLat(ty, z)), nS = latToN(tileYToLat(ty + 1, z));
   drawImageWorldSk(canvas, img, eW, nS, eE, nN, CK.FilterMode.Linear);
 }
+// With no field open the scene has no origin: take it from where the vehicle is, in degrees and on
+// the map. The two come in different frames, so it is kept until it is well off (a new place).
+function originFromVehicle() {
+  const v = tick && tick.pose, b = statusBar;
+  if (!v || !b || (!b.lat && !b.lon)) return;
+  if ((originLat || originLon) && Math.hypot(lonToE(b.lon) - v.e, latToN(b.lat) - v.n) < 100) return;
+  originLat = b.lat - v.n / MPD_LAT;
+  originLon = b.lon - v.e / mpdLon();
+}
 function drawSatelliteSk(canvas) {
-  if (!satEnabled || (!originLat && !originLon)) return;
-  const z = satZoom();
+  if (!(scene && scene.hasField)) originFromVehicle();
+  const shown = !!(originLat || originLon);
+  document.getElementById('map-credit').classList.toggle('show', shown && regionOn);
+  if (!shown) return;
+  under = cpuMap && (regionOn || satEnabled) && pitch === 0 ? underlay() : null;
+  if (underCanvas) underCanvas.style.display = under ? '' : 'none';
+  if (under) canvas.clear(CK.TRANSPARENT);
+  if (regionOn) drawTilesSk(canvas, REGION);
+  if (satEnabled) drawTilesSk(canvas, BING);
+}
+function drawTilesSk(canvas, src) {
+  const z = satZoom(src.maxZ);
   let halfW = (vw / 2) / pxPerM, halfH = (vh / 2) / pxPerM;
-  halfW = Math.max(halfW, 50); halfH = Math.max(halfH, 50);
+  halfW = Math.max(halfW, src.half); halfH = Math.max(halfH, src.half);
   if (mapRotation !== 0) { const d = Math.hypot(halfW, halfH); halfW = d; halfH = d; }
   // Visible E/N → lat/lon corners → tile range.
   const lonW = enToLon(camE - halfW), lonE = enToLon(camE + halfW);
@@ -106,18 +184,18 @@ function drawSatelliteSk(canvas) {
   // tile loads, whatever is already cached stands in.
   const fill = new Map(), ready = [];
   for (let tx = xMin; tx <= xMax; tx++) for (let ty = yMin; ty <= yMax; ty++) {
-    const t = getSatTile(tx, ty, z);
-    if (t.skImg) { ready.push([t.skImg, tx, ty]); continue; }
+    const t = getSatTile(src, tx, ty, z);
+    if (t.skImg) { ready.push([t, tx, ty]); continue; }
     for (let up = 1; up <= SAT_FILL_LEVELS && z - up >= 1; up++) {
       const px = tx >> up, py = ty >> up, pz = z - up, key = pz + '/' + px + '/' + py;
-      const p = t.none ? getSatTile(px, py, pz) : satTiles.get(key);
-      if (p && p.skImg) { fill.set(key, [p.skImg, px, py, pz]); break; }
+      const p = t.none ? getSatTile(src, px, py, pz) : src.tiles.get(key);
+      if (p && p.skImg) { fill.set(key, [p, px, py, pz]); break; }
       if (t.none && !p.none) break; // still loading
     }
   }
   [...fill.values()].sort((a, b) => a[3] - b[3])
-    .forEach(([img, px, py, pz]) => drawSatTileSk(canvas, img, px, py, pz));
-  for (const [img, tx, ty] of ready) drawSatTileSk(canvas, img, tx, ty, z);
+    .forEach(([p, px, py, pz]) => drawSatTile(canvas, p, px, py, pz));
+  for (const [t, tx, ty] of ready) drawSatTile(canvas, t, tx, ty, z);
 }
 // Coverage offscreen → SkImage, re-snapshotted only when the cell grid changed
 // (cov.dirty). The world blit uses Linear (bilinear) sampling, cut where half painted

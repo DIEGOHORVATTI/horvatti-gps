@@ -62,6 +62,8 @@
     </div></div>
   </div>
   <canvas id="ck"></canvas>
+  <!-- The satellite map's credit: its licence (CC BY 4.0) asks for it wherever the map shows. -->
+  <a id="map-credit" href="https://cloudless.eox.at" target="_blank" rel="noopener" translate="no">Sentinel-2 cloudless by EOX (Copernicus 2016)</a>
   <!-- The letters on the track's points: on the map, under everything else (#522). -->
   <div id="ab-dot-labels"></div>
   <div id="statusbar">
@@ -332,6 +334,8 @@
       <input id="sa-extracount" class="cfg-num" type="number" step="1" min="1" max="50" title="Extra guide count">
       <button class="sa-act sa-newrow" data-cmd="display.cycleResolution">Quality: <span id="sa-quality">—</span></button>
       <button class="sa-tgl" id="sa-imagery"><img class="sa-ic" src="/icons/BoundaryByMap.png" alt="">Aerial Imagery</button>
+      <button class="sa-tgl" id="sa-region"><img class="sa-ic" src="/icons/BoundaryByMap.png" alt="">Satellite</button>
+      <button class="sa-act" id="sa-regionsave">Save Map Offline</button>
     </div>
     <!-- Guidance bar, as AgOpenGPS: light bar or steer bar, one or the other, and On/Off apart
          from the style. Kept with the vehicle's AutoSteer settings, saved at once (#479). -->

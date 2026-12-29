@@ -34,7 +34,7 @@
    own insets are none: counted as well, the bars' room was taken twice (js/overlays.js, androidBarsIcon). */
 html.android-bars { --sat: 0px; --sab: 0px; --win-sal: 0px; --win-sar: 0px; }
 /* The map canvas and the letters pinned to map points stay unscaled. */
-body > :not(#ck, #maptap-ab, #ab-dot-labels, script) { zoom: var(--ui-zoom); }
+body > :not(#ck, #ck-under, #maptap-ab, #ab-dot-labels, script) { zoom: var(--ui-zoom); }
 /* ===== Theme palette =====
    Day/Night theme. The dark (night) values below are the ORIGINAL literals the
    stylesheet used, so night is unchanged; [data-theme="day"] swaps the whole
@@ -88,7 +88,7 @@ button, input, select, textarea { font-family: inherit; }
 /* iOS Home Screen web app (js/core.js): taller than the window by the status bar, so iOS 26 lays
    the page out on the whole screen (#943). Nothing scrolls: the overflow is hidden. */
 html.home-app { min-height: calc(100% + env(safe-area-inset-top, 0px)); }
-#ck { position: fixed; top: 0; bottom: 0; left: 0; display: block; touch-action: none; } /* CanvasKit (Skia) — the only renderer */
+#ck, #ck-under { position: fixed; top: 0; bottom: 0; left: 0; display: block; touch-action: none; } /* CanvasKit (Skia) — the only renderer */
 
 /* Features switched off (FeatureSwitches on the host): the body starts with every fs-no-*
    class, and the Hello frame clears those the host runs (onHello in js/core.js). */

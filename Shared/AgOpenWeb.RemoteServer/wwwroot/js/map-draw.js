@@ -792,7 +792,7 @@ function drawImageWorldSk(canvas, img, minE, minN, maxE, maxN, filter, mipMode) 
   // may override the mip mode: coverage uses Linear sampling but mip-free, so its edges
   // smooth (bilinear) without paying the per-update mip-regen on a multi-MP texture.
   const mip = (mipMode !== undefined) ? mipMode
-    : ((filter === CK.FilterMode.Linear) ? CK.MipmapMode.Linear : CK.MipmapMode.None);
+    : ((filter === CK.FilterMode.Linear && !cpuMap) ? CK.MipmapMode.Linear : CK.MipmapMode.None);
   canvas.save();
   canvas.concat(perspM);
   canvas.concat(imgToWorld);

@@ -114,3 +114,8 @@
 }
 [data-theme="day"] :is(.fb-del, .nio-tbtn-x) { color: #a3161a; }
 [data-theme="day"] .nio-tbtn-star { color: #7a5600; }
+
+/* The satellite map's credit, under every panel. */
+#map-credit { display: none; position: fixed; left: calc(var(--sal, 0px) + 6px); bottom: calc(var(--sab, 0px) + 3px);
+  font-size: 10px; color: #fff; text-decoration: none; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+#map-credit.show { display: block; }

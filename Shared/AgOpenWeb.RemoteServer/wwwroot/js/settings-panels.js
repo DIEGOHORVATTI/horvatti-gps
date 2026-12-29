@@ -10,7 +10,7 @@ const saPanel = document.getElementById('screenalerts');
 // Screen & Alerts toggles → config.set|display.X; action rows (theme/quality) → command.
 for (const b of saPanel.querySelectorAll('.sa-tgl[data-key]'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); cfgSend(b.dataset.key, b.classList.contains('active') ? '0' : '1'); });
-for (const b of saPanel.querySelectorAll('.sa-act'))
+for (const b of saPanel.querySelectorAll('.sa-act[data-cmd]'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); transport.send(b.dataset.cmd); });
 // On click, not pointerdown: the panel resizes under the finger once the new size applies.
 // VT & Web Cards: this browser's layout, not the host's (CardPane).
@@ -41,6 +41,24 @@ saImagery.addEventListener('pointerdown', e => {
     transport.send('boundary.captureImagery');
   });
 });
+// The region's satellite map (js/map-layers.js): this screen's choice, and a copy for days offline.
+const saRegion = document.getElementById('sa-region'), saRegionSave = document.getElementById('sa-regionsave');
+saRegion.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  setRegionOn(!regionOn);
+  saRegion.classList.toggle('active', regionOn);
+});
+saRegionSave.addEventListener('click', async () => {
+  if (saRegionSave.disabled) return;
+  if (!originLat && !originLon) { showToast(tr('No position yet: wait for the GPS or start the simulator')); return; }
+  const label = saRegionSave.textContent;
+  saRegionSave.disabled = true;
+  const failed = await saveRegion((done, total) => { saRegionSave.textContent = Math.floor(100 * done / total) + ' %'; });
+  saRegionSave.disabled = false;
+  saRegionSave.textContent = label;
+  showToast(failed ? tr('{n} pieces of the map did not come. Check the internet and try again.', { n: failed })
+    : tr('Map saved: {n} km each way, ready without internet', { n: REGION_SAVE_KM }), 8000);
+});
 const saExtra = document.getElementById('sa-extracount');
 saExtra.addEventListener('change', () => { const v = parseInt(saExtra.value); if (Number.isFinite(v)) cfgSend('display.extraGuidelinesCount', v); });
 function populateScreenAlerts() {
@@ -48,6 +66,7 @@ function populateScreenAlerts() {
   const d = config.display;
   for (const b of saPanel.querySelectorAll('.sa-tgl[data-key]')) b.classList.toggle('active', !!d[b.dataset.key.split('.')[1]]);
   saImagery.classList.toggle('active', !!d.imageryVisible && !fieldLacksImagery());
+  saRegion.classList.toggle('active', regionOn);
   if (document.activeElement !== saExtra) saExtra.value = d.extraGuidelinesCount;
   document.getElementById('sa-quality').textContent = d.resolutionLabel || '—';
   for (const b of saPanel.querySelectorAll('.sa-scale:not(.sa-cardlay)')) b.classList.toggle('active', +b.dataset.scale === (d.uiScale || 100));
