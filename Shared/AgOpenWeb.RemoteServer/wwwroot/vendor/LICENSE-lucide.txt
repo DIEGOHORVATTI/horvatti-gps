@@ -1,4 +1,4 @@
-Some of the icons in this folder are based on Lucide (https://lucide.dev).
+Some of the icons in wwwroot/icons are based on Lucide (https://lucide.dev).
 
 ISC License
 

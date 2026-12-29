@@ -3,7 +3,73 @@
 A modified version of [AgOpenWeb](https://github.com/AgOpenGPS-Official/AgOpenWeb) with Horvatti's
 name, logo, colours and start-up screen. AgOpenWeb is © AgOpenWeb Contributors, under the
 [Apache License 2.0](LICENSE.md), as is this version. It is not made or supported by the AgOpenWeb
-project, whose README follows.
+project, whose README follows the topology.
+
+## Topologia
+
+O programa roda inteiro no tablet do trator. Ele recebe a posição e envia os comandos pela rede local (UDP),
+sem precisar de internet. A internet serve para baixar mapas e atualizações e, quando não há base própria,
+para receber a correção RTK (NTRIP).
+
+### Kit padrão (proposta, ainda em teste)
+
+```mermaid
+flowchart LR
+  subgraph BASE["Base RTK na sede"]
+    BA["Antena da base"] --> BM["Módulo GNSS u-blox"] --> BP["Raspberry Pi"]
+    MET["Estação meteorológica (futuro)"] -.-> BP
+  end
+
+  subgraph TRATOR["Trator"]
+    ANT["Antena no teto"] --> GNSS["Módulo GNSS RTK"]
+    GNSS <-->|"posição e correção (serial)"| MCU["Teensy 4.1"]
+    IMU["BNO085: inclinação"] --> MCU
+    WAS["Sensor de ângulo da roda"] --> MCU
+    MCU -->|"PWM"| DRV["Driver Cytron"] --> MOT["Motor DC no volante"]
+    MCU -.->|"CAN (opção)"| VOL["Volante elétrico"]
+    MCU -->|"MOSFETs"| SEC["Válvulas das seções"]
+    MCU <-->|"cabo de rede (UDP)"| USB["Adaptador USB-C para rede, com carga"]
+    USB <--> TAB["Tablet Android com o Horvatti GPS"]
+    PWR["12 V com fusível e proteção"] --> MCU
+    PWR --> DRV
+    PWR --> USB
+    EST["Botão de emergência"] -->|"corta a energia"| DRV
+  end
+
+  BP -.->|"correção RTK por LoRa"| MCU
+  NET["Internet: Starlink ou 4G"] -.->|"mapas, atualizações e NTRIP (Wi-Fi)"| TAB
+  CEL["Celular ou outro tablet"] <-.->|"mesma tela, pelo navegador"| TAB
+```
+
+Linha cheia é o caminho principal; tracejada é opcional ou sem fio.
+
+### O caminho dos dados
+
+```mermaid
+sequenceDiagram
+  participant G as Módulo GNSS
+  participant T as Teensy
+  participant A as Tablet (Horvatti GPS)
+  participant M as Motor do volante
+  A->>T: Correção RTK (porta 2233)
+  T->>G: Correção RTK
+  G->>T: Posição, 10 vezes por segundo
+  T->>A: Posição e inclinação (porta 9999)
+  A->>A: Calcula o desvio da linha
+  A->>T: Ângulo desejado e seções (porta 8888)
+  T->>M: Gira até o sensor da roda marcar o ângulo
+  T->>A: Ângulo real da roda
+```
+
+### Evolução do hardware
+
+| Projeto | Placa | Acionamento | Resultado |
+|---|---|---|---|
+| 1 | Arduino Nano | Válvulas ligadas direto | Lento |
+| 2 | Arduino Nano | MOSFETs | Acionamento aprovado, mantido até hoje |
+| 3 | Arduino Mega | MOSFETs | Não ficou bom |
+| 4 (atual) | Teensy | MOSFETs, driver Cytron, volante por CAN | O melhor: resposta rápida |
+| 5 (proposta) | Teensy 4.1 | O mesmo do 4 | Troca o tablet Windows por Android, ligado por adaptador de rede |
 
 ---
 
