@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using AgOpenWeb.Models;
+using AgOpenWeb.Models.Pipeline;
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Configuration;
 using AgOpenWeb.Models.GPS;
@@ -151,6 +152,9 @@ public class HoldsTheLineLikeAgOpenGpsTests
             Easting = easting;
             Northing = northing;
         }
+
+        /// <summary>A tuning run's gains (null: the settings').</summary>
+        public void Gains(GuidanceGainsOverride? gains) => _pipeline.SetGuidanceGainsOverride(gains);
 
         /// <summary>One simulator timer tick: move with the last cycle's steer, then run the cycle on the new fix.</summary>
         public void Tick()
@@ -379,6 +383,30 @@ public class HoldsTheLineLikeAgOpenGpsTests
             Assert.That(ours.HoldMax, Is.LessThan(0.15), ours.ToString());
             Assert.That(ours.Wobble, Is.LessThan(0.15), ours.ToString());
         });
+    }
+
+    /// <summary>"Ajustar na linha" (#805) steers with gains of its own for a while: they act on the line, leave the
+    /// operator's settings as they are, and once taken away the drive is the settings' again.</summary>
+    [Test]
+    public void ATuningRunsGains_ActOnTheLine_AndAreGoneWhenTakenAway([Values(false, true)] bool stanley)
+    {
+        double FirstSteer(params GuidanceGainsOverride?[] gains)
+        {
+            using var drive = new PipelineDrive(AbLine, stanley);
+            var set = ConfigurationStore.Instance.Guidance;
+            var before = (set.GoalPointLookAheadHold, set.StanleyDistanceErrorGain, set.StanleyHeadingErrorGain);
+            foreach (var g in gains) drive.Gains(g);
+            drive.Start(PassEasting + 0.3, -150, 0, FieldSpeedKmh);
+            drive.Tick();
+            Assert.That((set.GoalPointLookAheadHold, set.StanleyDistanceErrorGain, set.StanleyHeadingErrorGain), Is.EqualTo(before));
+            return Math.Abs(drive.Steer);
+        }
+        var own = AgOpenGpsSimDriveOracle.GoalPointLookAheadHold;
+        var softer = new GuidanceGainsOverride(own * 2, AgOpenGpsSimDriveOracle.StanleyDistanceErrorGain / 2, AgOpenGpsSimDriveOracle.StanleyHeadingErrorGain / 2);
+        double settings = FirstSteer();
+        Assert.That(settings, Is.GreaterThan(0.1));
+        Assert.That(FirstSteer(softer), Is.LessThan(settings * 0.8));
+        Assert.That(FirstSteer(softer, null), Is.EqualTo(settings).Within(1e-9));
     }
 
     /// <summary>One drive from 1 m, cycle by cycle: the pose, the steer and what the cycle reported.</summary>

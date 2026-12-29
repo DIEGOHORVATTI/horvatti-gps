@@ -504,20 +504,39 @@ function drawCurveMarksSk(canvas) {
 let satBnd = false;      // drawing a boundary on the satellite underlay
 let satObstacle = false; // ... and it is an obstacle, not the field's outer boundary
 let satPts = [];         // [{e,n}] polygon vertices (preview only)
-function startSatBoundary(obstacle) {
-  satEnabled = true; satBnd = true; satObstacle = obstacle === true; satPts = [];
+let satCentre = null;    // a round obstacle: {} until its middle is tapped; null: not a round one
+function startSatBoundary(obstacle, round) {
+  satEnabled = true; satBnd = true; satObstacle = obstacle === true; satPts = []; satCentre = round ? {} : null;
   lnCloseAll();                           // close the boundary menu
   showAbBar(false, true, true);           // Undo + Finish + Cancel
-  startMapTap({ hint: satObstacle ? tr('Tap round the obstacle on the imagery — Finish when done') : tr('Tap the field corners on the imagery — Finish when done'), onTap: satTap });
+  startMapTap({ hint: satCentre ? tr('Tap the middle of the obstacle') : satObstacle ? tr('Tap round the obstacle on the imagery — Finish when done') : tr('Tap the field corners on the imagery — Finish when done'), onTap: satTap });
 }
-function satTap(e, n) { satPts.push({ e, n }); setSatHint(); }
+// A round obstacle (a tree, a pole; #613): the middle, then its edge; another tap moves the edge.
+function circlePts(c, e, n) {
+  const r = Math.min(100, Math.max(0.25, Math.hypot(e - c.e, n - c.n)));
+  return Array.from({ length: 24 }, (_, i) => ({ e: c.e + r * Math.sin(i * Math.PI / 12), n: c.n + r * Math.cos(i * Math.PI / 12) }));
+}
+function satTap(e, n) {
+  if (!satCentre) satPts.push({ e, n });
+  else if (satCentre.e === undefined) { satCentre = { e, n }; satPts = [satCentre]; }
+  else satPts = circlePts(satCentre, e, n);
+  setSatHint();
+}
 function setSatHint() {
   const n = satPts.length;
+  if (satCentre) {
+    hintEl.textContent = n === 0 ? tr('Tap the middle of the obstacle') : n === 1 ? tr('Now tap its edge')
+      : tr('Round obstacle, {d} across — tap again to change it, or Finish', { d: fmtUnit(2 * Math.hypot(satPts[0].e - satCentre.e, satPts[0].n - satCentre.n), 'm', 1) });
+    return;
+  }
   hintEl.textContent = satObstacle
     ? (n === 1 ? tr('Obstacle: 1 point — Finish when done') : tr('Obstacle: {n} points — Finish when done', { n }))
     : (n === 1 ? tr('Boundary: 1 point — Finish when done') : tr('Boundary: {n} points — Finish when done', { n }));
 }
-function satUndo() { if (satPts.length) { satPts.pop(); setSatHint(); } }
+function satUndo() {
+  if (satCentre) { if (satPts.length > 1) satPts = [satCentre]; else { satPts = []; satCentre = {}; } setSatHint(); return; }
+  if (satPts.length) { satPts.pop(); setSatHint(); }
+}
 function satFinish() {
   if (satPts.length >= 3)
     transport.send((satObstacle ? 'boundary.obstacleFromMapPoints|' : 'boundary.fromMapPoints|') + satPts.map(p => p.e.toFixed(3) + ',' + p.n.toFixed(3)).join(';'));
@@ -525,7 +544,7 @@ function satFinish() {
 }
 function satCancel() { endSatBoundary(); }
 function endSatBoundary() {
-  satBnd = false; satObstacle = false; satEnabled = false; satPts = [];
+  satBnd = false; satObstacle = false; satEnabled = false; satPts = []; satCentre = null;
   drawBar.classList.remove('show'); endMapTap(); hintEl.classList.remove('show');
 }
 

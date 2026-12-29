@@ -213,6 +213,16 @@ public class BoundaryPolygon
         return Current().Slabs?.Contains(easting, northing) ?? false;
     }
 
+    /// <summary>The point is inside the box round this polygon, made larger by <paramref name="reach"/> metres:
+    /// a cheap first test before looking at the polygon itself.</summary>
+    public bool IsNear(double easting, double northing, double reach)
+    {
+        if (Points.Count < 3) return false;
+        var box = Current();
+        return easting >= box.MinEasting - reach && easting <= box.MaxEasting + reach
+            && northing >= box.MinNorthing - reach && northing <= box.MaxNorthing + reach;
+    }
+
     /// <summary>
     /// Check boundary status for a section segment using coordinate transform method.
     /// More accurate than point-based check as it detects when section edges cross boundary.

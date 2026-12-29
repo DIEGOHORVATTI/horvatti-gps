@@ -52,6 +52,72 @@ internal sealed class AutoSteerRules
         double easting, double northing) =>
         _isOutOfBounds = OutOfBounds(boundary, turnLine, youTurnArea, turnUnderWay, easting, northing);
 
+    /// <summary>AutoSteer goes off this far before an obstacle with no turn before it: the room to stop or steer round
+    /// it by hand (the tractor's nose is about 4 m ahead of the pivot), metres and seconds of travel.</summary>
+    public const double ObstacleStopM = 5, ObstacleStopSeconds = 3;
+
+    /// <summary>
+    /// The pass driven crosses an obstacle (an inner boundary not marked drive-through) just ahead, and no turn starts
+    /// before it (<paramref name="turnStart"/>, null when none is planned): U-turns off, or no room for one. After #613
+    /// of the original project. Looked at along the pass, not the heading, so a line that bends round the obstacle is
+    /// left alone; so is an obstacle the tractor is already in (the operator is getting out of it).
+    /// ponytail: the pass's centre line only, as the planner looks; a wheel that clips the edge is not seen.
+    /// </summary>
+    public static bool ObstacleAhead(Boundary? boundary, IReadOnlyList<Vec3>? pass, double easting, double northing,
+        double travelRad, double speedMs, Vec3? turnStart)
+    {
+        if (boundary == null || pass == null || pass.Count < 2) return false;
+        double reach = ObstacleStopM + ObstacleStopSeconds * Math.Abs(speedMs);
+        foreach (var inner in boundary.InnerBoundaries)
+        {
+            if (inner.IsDriveThrough || !inner.IsNear(easting, northing, reach) || inner.IsPointInside(easting, northing)) continue;
+            double at = DistanceTo(inner, pass, easting, northing, travelRad, reach);
+            if (double.IsNaN(at)) continue;
+            if (turnStart is { } t && GeometryMath.Distance(easting, northing, t.Easting, t.Northing) < at) continue;
+            return true;
+        }
+        return false;
+    }
+
+    // How far along the pass the obstacle begins, metres; NaN: not within reach.
+    private static double DistanceTo(BoundaryPolygon obstacle, IReadOnlyList<Vec3> pass, double easting, double northing,
+        double travelRad, double reach)
+    {
+        const double Step = 0.25;
+        bool line = pass.Count == 2; // an AB line goes on past both its points
+        int seg = 0; double along = 0, best = double.MaxValue;
+        for (int i = 0; i < pass.Count - 1; i++)
+        {
+            double dE = pass[i + 1].Easting - pass[i].Easting, dN = pass[i + 1].Northing - pass[i].Northing;
+            double length = Math.Sqrt(dE * dE + dN * dN);
+            if (length < 1e-6) continue;
+            double s = ((easting - pass[i].Easting) * dE + (northing - pass[i].Northing) * dN) / length;
+            if (!line) s = Math.Clamp(s, 0, length);
+            double e = pass[i].Easting + dE * s / length - easting, n = pass[i].Northing + dN * s / length - northing;
+            if (e * e + n * n >= best) continue;
+            best = e * e + n * n; seg = i; along = s;
+        }
+        int way = Math.Sin(travelRad) * (pass[seg + 1].Easting - pass[seg].Easting)
+            + Math.Cos(travelRad) * (pass[seg + 1].Northing - pass[seg].Northing) >= 0 ? 1 : -1;
+        for (double gone = 0; gone <= reach; gone += Step, along += way * Step)
+        {
+            double dE, dN, length;
+            while (true)
+            {
+                dE = pass[seg + 1].Easting - pass[seg].Easting; dN = pass[seg + 1].Northing - pass[seg].Northing;
+                length = Math.Sqrt(dE * dE + dN * dN);
+                if (line || (along >= 0 && along <= length)) break;
+                if (way > 0) along -= length;
+                seg += way;
+                if (seg < 0 || seg > pass.Count - 2) return double.NaN; // the end of the curve: the guidance ends there
+                if (way < 0) along += GeometryMath.Distance(pass[seg].Easting, pass[seg].Northing, pass[seg + 1].Easting, pass[seg + 1].Northing);
+            }
+            if (length > 1e-6 && obstacle.IsPointInside(pass[seg].Easting + dE * along / length, pass[seg].Northing + dN * along / length))
+                return gone;
+        }
+        return double.NaN;
+    }
+
     /// <summary>Not steering on a receiver this fix: the below-minimum-speed wait starts again.</summary>
     public void NotSteering() => _belowMinSteerSpeedSinceMs = null;
 

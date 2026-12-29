@@ -386,12 +386,13 @@ document.getElementById('bm-driveinner').addEventListener('pointerdown', e => {
 });
 // An obstacle drawn on the imagery, as AgOpenGPS's draw-on-map adds every shape after the first
 // (#1082). It goes inside the field's boundary, so with none yet it is refused before the drawing.
-document.getElementById('bm-drawinner').addEventListener('pointerdown', e => {
-  e.stopPropagation();
-  const hasOuter = !!(boundary && boundary.items.some(it => it.boundaryType === 'Outer'));
-  if (hasOuter) startSatBoundary(true);
-  else showToast(tr('Make the field boundary first: an obstacle goes inside it'));
-});
+for (const [id, round] of [['bm-drawinner', false], ['bm-roundinner', true]])
+  document.getElementById(id).addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    const hasOuter = !!(boundary && boundary.items.some(it => it.boundaryType === 'Outer'));
+    if (hasOuter) startSatBoundary(true, round);
+    else showToast(tr('Make the field boundary first: an obstacle goes inside it'));
+  });
 document.getElementById('bm-accept').addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); }); // edits are already saved
 // Boundary player.
 document.getElementById('bp-back').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldops', renderBoundaryMenu); });

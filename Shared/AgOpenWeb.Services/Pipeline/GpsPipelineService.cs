@@ -772,6 +772,16 @@ public sealed class GpsPipelineService : IGpsPipelineService
             out Models.Track.Track? displayTrack, out Models.Track.Track? baseTrack,
             out IReadOnlyList<IReadOnlyList<Vec3>>? guideLines, out IReadOnlyList<Vec3>? toolPass, out int? shownLandingPass,
             out int diagPathAnchorA, out int diagPathAnchorB, out int diagTurnPathCount, out bool diagAntiTangentGuardFired);
+        // An obstacle across this pass and no turn before it: off while there is room to stop or steer round it.
+        if (autoSteerEngaged && hasTrack && !contourOn && recordedPath == null && !isYouTurnTriggered && !isInYouTurn
+            && AutoSteerRules.ObstacleAhead(boundary, displayTrack?.Points, driftedEasting, driftedNorthing,
+                _poseStep.IsReverse ? headingRad + Math.PI : headingRad, pos.Speed,
+                youTurnPath is { Count: > 0 } planned ? planned[0] : null))
+        {
+            autoSteerEngaged = false;
+            autoSteerDisengaged = true;
+            disengageReason = "AutoSteer disengaged - obstacle ahead and no U-turn before it";
+        }
         // The guidance switched AutoSteer off (past the end of an open curve or a recorded path):
         // the host loop's flag too, as the rules above do. Only then: written again otherwise, an
         // engage on the host loop since the rules' write would be lost.

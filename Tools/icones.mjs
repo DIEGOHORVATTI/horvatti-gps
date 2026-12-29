@@ -141,6 +141,7 @@ const ICONS = {
   AgShare: p('M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0', G) + p('M9.5 13V7M7.8 8.7 9.5 7l1.7 1.7M14.5 7v6M12.8 11.3l1.7 1.7 1.7-1.7', N, 1.8), // L
   Boundary: tint(field, R, .16) + p(field, R, 2.2, dash),
   BoundaryByMap: badge(p('M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0zM15 5.764v15M9 3.236v15'), solid('M20 9c0 5-8 13-8 13S4 14 4 9a8 8 0 0 1 16 0', G) + dot(12, 9, 3, '#14171b')), // L
+  RoundObstacle: badge(ring(10.5, 10.5, 7, R, 2.2) + dot(10.5, 10.5, 1.8, N), plus),
   BoundaryFromTracks: badge(p(field, R, 2.2, dash), plus),
   BoundaryLeft: p('M3.5 2.5v19', R, 3) + at(14.5, 17, .95, topTractor), BoundaryRight: p('M20.5 2.5v19', R, 3) + at(9.5, 17, .95, topTractor),
   BoundaryRecordPivot: at(9, 14, .82, topTractor) + p('M2 21.5h14', R, 2.6) + p('M23 14h-5.5M19.5 11.5 17 14l2.5 2.5', A, 2.2),

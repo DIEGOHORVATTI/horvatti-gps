@@ -197,6 +197,64 @@ public class OutOfBoundsTests
         Assert.That(DriveAt(0).IsOutOfBounds, Is.True, "an inner boundary is an obstacle (AgOpenGPS IsPointInsideFenceArea)");
     }
 
+    // An obstacle across the pass, U-turns off: AutoSteer drove onto it with nothing said.
+    [Test]
+    public void AnObstacleAheadOnThePass_SwitchesAutoSteerOff_WhileThereIsRoomToStop()
+    {
+        var field = new Boundary { OuterBoundary = Square(100) };
+        field.InnerBoundaries.Add(Square(10));
+        _pipeline.SetBoundary(field);
+
+        Assert.That(DriveAt(-26).IsAutoSteerEngaged, Is.True, "16 m before it at 3 m/s");
+        var r = DriveAt(-23);
+        Assert.That(r.IsAutoSteerEngaged, Is.False, "13 m before it");
+        Assert.That(_results.Single(x => x.AutoSteerDisengagedThisCycle).DisengageReason, Does.Contain("obstacle ahead"));
+    }
+
+    [Test]
+    public void AnObstacle_DriveThrough_Behind_OrBesideThePass_LeavesAutoSteerOn()
+    {
+        var field = new Boundary { OuterBoundary = Square(100) };
+        field.InnerBoundaries.Add(Square(10, driveThrough: true));
+        var beside = Square(2);
+        foreach (var p in beside.Points) p.Easting += 5;
+        beside.UpdateBounds();
+        field.InnerBoundaries.Add(beside);
+        _pipeline.SetBoundary(field);
+        Assert.That(DriveAt(-12).IsAutoSteerEngaged, Is.True);
+
+        var passed = new Boundary { OuterBoundary = Square(100) };
+        passed.InnerBoundaries.Add(Square(10));
+        _pipeline.SetBoundary(passed);
+        Assert.That(DriveAt(11).IsAutoSteerEngaged, Is.True, "behind the tractor");
+    }
+
+    [Test]
+    public void ObstacleAhead_FollowsTheLine_NotTheHeading_AndLeavesATurnBeforeItAlone()
+    {
+        var field = new Boundary { OuterBoundary = Square(100) };
+        field.InnerBoundaries.Add(Square(3));
+        var straight = new List<Vec3> { new(0, -50, 0), new(0, 50, 0) };
+        // A line recorded round the obstacle: north to 6 m before it, then east, then north again.
+        var round = new List<Vec3>();
+        for (int n = -40; n <= -6; n++) round.Add(new(0, n, 0));
+        for (int e = 1; e <= 6; e++) round.Add(new(e, -6, 0));
+        for (int n = -5; n <= 40; n++) round.Add(new(6, n, 0));
+
+        bool Ahead(List<Vec3> pass, double n, double travel = 0, Vec3? turn = null) =>
+            AutoSteerRules.ObstacleAhead(field, pass, 0, n, travel, 2, turn);
+        Assert.Multiple(() =>
+        {
+            Assert.That(Ahead(straight, -12), Is.True);
+            Assert.That(Ahead(straight, -12, System.Math.PI), Is.False, "driving away from it");
+            Assert.That(Ahead(straight, 12, System.Math.PI), Is.True, "against the line's way");
+            Assert.That(Ahead(straight, -12, turn: new Vec3(0, -9, 0)), Is.False, "the turn starts before it");
+            Assert.That(Ahead(straight, -12, turn: new Vec3(0, 60, 0)), Is.True, "a turn at the field's edge does not help");
+            Assert.That(Ahead(round, -12), Is.False, "the line goes round it");
+            Assert.That(Ahead(straight, 0), Is.False, "already in it: the operator is getting out");
+        });
+    }
+
     [Test]
     public void NoBoundary_IsNeverOutOfBounds()
     {

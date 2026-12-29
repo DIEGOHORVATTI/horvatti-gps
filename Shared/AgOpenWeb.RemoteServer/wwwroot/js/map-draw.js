@@ -285,7 +285,7 @@ function drawSatBoundarySk(canvas) {
   if (satPts.length >= 2) strokePtsSk(canvas, satPts, satPts.length >= 3, SKP.boundary);
   const rad = Math.max(4, 0.5 * pxPerM);
   SKP.flagFill.setColor(ckColor('#FFFFFF'));
-  for (const p of satPts) {
+  for (const p of satCentre && satPts.length > 1 ? [satCentre] : satPts) { // a round one: its middle only
     if ((pw(p.e, p.n)) < 1.0) continue;
     const xy = w2s(p.e, p.n);
     canvas.drawCircle(xy[0], xy[1], rad, SKP.flagFill);
