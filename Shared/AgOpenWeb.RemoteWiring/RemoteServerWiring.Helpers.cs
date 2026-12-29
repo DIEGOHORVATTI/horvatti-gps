@@ -25,6 +25,16 @@ public static partial class RemoteServerWiring
         "import.scan",      // lists the Import folder for a picker that opened
     };
 
+    /// <summary>The device's own location is the GPS source from now: the simulator, AutoSteer and every section off.
+    /// While it is on the section commands only switch off (MainViewModel.Commands.Track).</summary>
+    internal static void StopWorkForDeviceLocation(AgOpenWeb.ViewModels.MainViewModel vm)
+    {
+        vm.IsSimulatorEnabled = false;
+        if (vm.IsAutoSteerEngaged) vm.ToggleAutoSteerCommand?.Execute("this device's GPS turned on");
+        if (vm.IsManualSectionMode) vm.ToggleManualModeCommand?.Execute(null);
+        vm.ToggleSectionMasterCommand?.Execute(null);
+    }
+
     /// <summary>A number a command carries, finite only. "NaN" and "Infinity" parse as numbers and
     /// pass every "more than" test and <c>Math.Clamp</c>: <c>offset.set|NaN,0</c> put every GPS
     /// position at NaN. The page checks its numbers first; this is for any other sender.</summary>

@@ -42,6 +42,7 @@ public class ApplicationState : ObservableObject
     public YouTurnState YouTurn { get; } = new();
     public OperationState Operation { get; } = new(); // right-nav toolbar mode mirror (web-UI)
     public SimulatorState Simulator { get; } = new(); // sim-panel readout mirror (web-UI)
+    public DeviceLocationState DeviceLocation { get; } = new(); // the device's own GPS as the source
     public FieldToolsState FieldTools { get; } = new(); // bottom-nav toggle mirror (web-UI)
     public AgShareState AgShare { get; } = new(); // remote AgShare action status/results (web-UI)
     public string BugReportStatus { get; set; } = string.Empty; // remote bug-report submit result (web-UI)

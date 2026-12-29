@@ -191,7 +191,7 @@ public partial class MainViewModel
     internal void ApplyRemoteSwitches(byte[] switches)
     {
         AssertHostLoop();
-        if (!IsFieldOpen) return;
+        if (!IsFieldOpen || State.DeviceLocation.IsOn) return;
 
         var sections = _sectionControlService.SectionStates;
         var decision = _moduleCommunicationService.CheckRemoteSwitches(switches, IsSectionMasterOn, sections);

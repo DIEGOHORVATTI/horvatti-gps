@@ -536,7 +536,7 @@ function renderStatusBar() {
     SB.gcFix.textContent = s.fixText || '—';
     SB.gcAge.textContent = Number.isFinite(s.age) ? s.age.toFixed(1) : '—';
     // Incoming sentence (#157); flagged when Dual GPS is on but there's no dual heading.
-    SB.gcSentence.textContent = (s.gpsSentence ? '$' + s.gpsSentence : '—')
+    SB.gcSentence.textContent = (s.gpsSentence === 'DEVICE' ? tr("This device's GPS") : s.gpsSentence ? '$' + s.gpsSentence : '—')
       + (s.dualHeadingMissing ? ' ' + tr('(no dual heading)', {}) : '');
     SB.gcSentence.style.color = s.dualHeadingMissing ? 'salmon' : '';
     SB.gcHdg.textContent = hdgDeg != null ? (((hdgDeg % 360) + 360) % 360).toFixed(1) + '°' : '—';

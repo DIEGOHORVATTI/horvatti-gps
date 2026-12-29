@@ -707,6 +707,8 @@ public class AutoSteerService : IAutoSteerService
 
     public void SetSimulatorHoldsSteering(bool hold) => _state.SimulatorHoldsSteering = hold;
 
+    public void SetDeviceLocationHoldsWork(bool hold) => _state.DeviceLocationHoldsWork = hold;
+
     private volatile bool _simulatorIsSource;
 
     public void SetSimulatorIsSource(bool on) => _simulatorIsSource = on;

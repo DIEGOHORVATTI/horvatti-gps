@@ -134,8 +134,8 @@ public static class PgnBuilder
             buf[10] = 127;  // 0 + 127 offset
 
             // Section states (still send real values)
-            buf[11] = (byte)(state.SectionStates & 0xFF);
-            buf[12] = (byte)((state.SectionStates >> 8) & 0xFF);
+            buf[11] = (byte)(SectionsOut(ref state) & 0xFF);
+            buf[12] = (byte)((SectionsOut(ref state) >> 8) & 0xFF);
         }
         else
         {
@@ -154,7 +154,8 @@ public static class PgnBuilder
             // AgOpenWeb's engage in bit 2, which no firmware reads (#125).
             // Not 1 on the simulator: the module would steer a real tractor to a
             // simulated line (VehicleState.SimulatorHoldsSteering).
-            buf[7] = (byte)(state.IsAutoSteerEngaged && !state.IsSteerPaused && !state.SimulatorHoldsSteering ? 1 : 0);
+            buf[7] = (byte)(state.IsAutoSteerEngaged && !state.IsSteerPaused && !state.SimulatorHoldsSteering
+                && !state.DeviceLocationHoldsWork ? 1 : 0);
 
             // Steer angle * 100 (signed, 2 bytes)
             short angleInt = (short)(state.SteerAngle * 100);
@@ -168,12 +169,15 @@ public static class PgnBuilder
             buf[10] = LineDistanceByte(ref state);
 
             // Section states (16 bits = 2 bytes)
-            buf[11] = (byte)(state.SectionStates & 0xFF);         // Sections 1-8
-            buf[12] = (byte)((state.SectionStates >> 8) & 0xFF);  // Sections 9-16
+            buf[11] = (byte)(SectionsOut(ref state) & 0xFF);         // Sections 1-8
+            buf[12] = (byte)((SectionsOut(ref state) >> 8) & 0xFF);  // Sections 9-16
         }
 
         return WithCrc(buf);
     }
+
+    /// <summary>The section bits a module is sent: none while the device's own location is the GPS source.</summary>
+    private static ulong SectionsOut(ref VehicleState state) => state.DeviceLocationHoldsWork ? 0 : state.SectionStates;
 
     /// <summary>
     /// PGN 254 byte 10, AgOpenGPS's lightbar distance: mm × 0.05 clamped to ±127, plus 127, so 127
@@ -218,6 +222,9 @@ public static class PgnBuilder
         buf[3] = PGN_MACHINE;
         buf[4] = 8;  // Data length
 
+        // Nothing works from the device's own location (VehicleState.DeviceLocationHoldsWork).
+        if (state.DeviceLocationHoldsWork) uturn = hydLift = tram = 0;
+
         // U-turn state
         buf[5] = uturn;
 
@@ -238,8 +245,8 @@ public static class PgnBuilder
         buf[10] = 0;
 
         // Section states (16 bits = 2 bytes)
-        buf[11] = (byte)(state.SectionStates & 0xFF);         // Sections 1-8
-        buf[12] = (byte)((state.SectionStates >> 8) & 0xFF);  // Sections 9-16
+        buf[11] = (byte)(SectionsOut(ref state) & 0xFF);         // Sections 1-8
+        buf[12] = (byte)((SectionsOut(ref state) >> 8) & 0xFF);  // Sections 9-16
 
         return WithCrc(buf);
     }
@@ -265,7 +272,7 @@ public static class PgnBuilder
     /// the right in the high one, as AutoSteer keeps them (<c>SetToolTipSpeeds</c>).</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static byte[] BuildSection64Pgn(ref VehicleState state, ushort toolTipSpeedTenths)
-        => BuildSection64Pgn(state.SectionStates, toolTipSpeedTenths);
+        => BuildSection64Pgn(SectionsOut(ref state), toolTipSpeedTenths);
 
     /// <summary>PGN 229 with these 64 section bits (section 1 = bit 0); all off when a field closes (#1164).</summary>
     public static byte[] BuildSection64Pgn(ulong sections, ushort toolTipSpeedTenths)

@@ -119,3 +119,15 @@
 #map-credit { display: none; position: fixed; left: calc(var(--sal, 0px) + 6px); bottom: calc(var(--sab, 0px) + 3px);
   font-size: 10px; line-height: 1.3; white-space: pre; color: #fff; text-decoration: none; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 #map-credit.show { display: block; }
+
+/* This device's own GPS: the offer (the GPS card, the GPS lost box) and the notice while it is used. */
+.devloc-btn { display: none; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 0; border-radius: 8px;
+  background: #fff; color: #16210f; font: 700 14px system-ui, sans-serif; pointer-events: auto; cursor: pointer; }
+.devloc-can .devloc-btn { display: inline-block; }
+#sb-gpscard .devloc-btn { display: none; width: 100%; background: #1a7f37; color: #fff; justify-content: center; border-radius: 8px; }
+.devloc-can #sb-gpscard .devloc-btn { display: block; }
+#devloc { display: none; position: fixed; top: calc(var(--bar-bottom) + 10px); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
+  z-index: 8; align-items: center; gap: 14px; padding: 6px 8px 6px 16px; border-radius: 10px; background: #ffc53d; color: #1c1500;
+  max-width: calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px); font: 700 15px/1.25 system-ui, sans-serif; }
+#devloc.show { display: flex; }
+#devloc .devloc-btn { display: block; flex: none; margin: 0; }

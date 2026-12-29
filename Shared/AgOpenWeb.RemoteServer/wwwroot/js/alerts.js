@@ -80,7 +80,14 @@ function syncDualHeadingWarning(s) {
 // sections off); the panel clears as soon as data flows again, module or simulator.
 function syncGpsLost(s) {
   document.getElementById('gpslost').classList.toggle('show', !!s.gpsLost);
+  // The device's own GPS: offered where the host has one, and said on screen for as long as it is used.
+  document.body.classList.toggle('devloc-can', s.deviceLocationAvailable && !s.deviceLocationOn);
+  document.getElementById('devloc').classList.toggle('show', !!s.deviceLocationOn);
 }
+for (const b of document.querySelectorAll('.devloc-btn')) b.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  transport.send('device.location|' + b.dataset.on);
+});
 let toastMsg = '';
 function showToast(msg, ms = 4000) {
   const t = document.getElementById('toast');

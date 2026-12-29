@@ -137,6 +137,11 @@ public struct VehicleState
     /// for a bench test. Free Drive, the operator's own test of the steering, is not held back.</summary>
     public bool SimulatorHoldsSteering;
 
+    /// <summary>The device's own location is the GPS source, metres out: PGN 254 status stays 0 and every
+    /// section, the lift, the tramline and the U-turn byte go out as 0. Free Drive, the operator's own test of
+    /// the steering, uses no position and is not held back.</summary>
+    public bool DeviceLocationHoldsWork;
+
     // ═══════════════════════════════════════════════════════════════════════
     // Section Control (updated by section control logic)
     // ═══════════════════════════════════════════════════════════════════════

@@ -61,6 +61,7 @@ public static class BackendServices
         services.AddSingleton<IDisplaySettingsService, DisplaySettingsService>();
         services.AddSingleton<IFieldStatisticsService, FieldStatisticsService>();
         services.AddSingleton<IGpsSimulationService, GpsSimulationService>();
+        services.AddSingleton<AgOpenWeb.Services.Gps.DeviceLocationService>(); // a head with a receiver of its own adds IDeviceLocationSource
 
         // Other services
         services.AddSingleton<IFieldService, FieldService>();

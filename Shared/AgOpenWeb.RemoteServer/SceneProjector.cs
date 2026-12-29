@@ -518,7 +518,8 @@ public sealed class SceneProjector : System.IDisposable
             BuildNtripSession(cfg.NtripProfilePerField, c),
             DataQualityProvider?.Invoke(),
             // The control loop's delivered rate (dev overlay TICK, the dump).
-            loopHz, loopTargetHz, loopWorstMs, loopStalled);
+            loopHz, loopTargetHz, loopWorstMs, loopStalled,
+            _state.DeviceLocation.IsAvailable, _state.DeviceLocation.IsOn);
     }
 
     // The NTRIP session for the Network IO card, read live for every status frame.

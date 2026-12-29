@@ -125,6 +125,7 @@
         <div class="gc-row"><span class="gc-k">Heading:</span><span class="gc-v" id="gc-hdg">—</span></div>
         <div class="gc-row"><span class="gc-k">IMU Roll:</span><span class="gc-v" id="gc-roll">—</span></div>
         <div class="gc-row"><span class="gc-k">FPS:</span><span class="gc-v" id="gc-fps">—</span></div>
+        <button class="devloc-btn" data-on="1">Use this device's GPS</button>
       </div>
       <!-- Field data card (#321): toggled by the rotating field line. AgOpenGPS FormFieldData.
            The fc-bnd rows need a boundary. -->
@@ -1913,7 +1914,8 @@
   <!-- The link to the host is down: what the screen shows is out of date (the quiet-link
        watchdog in transport.js, or the socket closed). -->
   <div id="linklost"><div class="gl-title">No connection to Horvatti GPS</div><div class="gl-body">This screen is out of date. Reconnecting…<br>If it had control, AutoSteer and the sections were turned off.</div></div>
-  <div id="gpslost"><div class="gl-title">GPS data lost</div><div class="gl-body">Reconnect the GPS module, or start the simulator.<br>Autosteer and sections are off.</div></div>
+  <div id="gpslost"><div class="gl-title">GPS data lost</div><div class="gl-body">Reconnect the GPS module, or start the simulator.<br>Autosteer and sections are off.</div><button class="devloc-btn" data-on="1">Use this device's GPS</button></div>
+  <div id="devloc"><span>This device's GPS: only for seeing the map</span><button class="devloc-btn" data-on="0">Turn off</button></div>
   <div id="hwmsg"></div>
   <div id="osk" hidden></div>
   <div id="dialoghost">

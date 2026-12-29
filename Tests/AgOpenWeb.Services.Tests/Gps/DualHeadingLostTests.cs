@@ -396,4 +396,20 @@ public class DualHeadingLostTests
         Assert.That(Off(h, Faces + 180), Is.LessThan(1), "the simulator's heading is not the tractor's");
         Assert.That(pose.IsReverse, Is.False);
     }
+
+    [Test]
+    public void The_devices_own_heading_is_used_whichever_way_its_positions_jump()
+    {
+        var pose = new PoseStep(_config, _fusion);
+        foreach (double jump in new[] { 0, 4, -5, 3, -4.0 })
+        {
+            var data = new GpsData { FixQuality = 1, SentenceType = GpsSentenceType.DeviceLocation };
+            var pos = new Position { Easting = 100 + jump, Northing = 100 - jump, Heading = 30, Speed = Walk };
+            pose.Locate(data, ref pos, null, false, 0, 0, out _, out _, out _, out _, out _, out var notice,
+                out _, out _, out _, out _, out _);
+            Assert.That(pos.Heading, Is.EqualTo(30));
+            Assert.That(pose.IsReverse, Is.False);
+            Assert.That(notice, Is.Null, "a phone's jump is no news");
+        }
+    }
 }

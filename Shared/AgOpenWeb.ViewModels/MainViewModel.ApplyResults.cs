@@ -69,7 +69,7 @@ public partial class MainViewModel
         // pipeline's own fix validator saw the raw zeros, which pass; the receiver's RTK
         // timeout is the only stale-corrections guard on those sentences.
         bool reportsHdopAndAge = result.SentenceType
-            is not (AgOpenWeb.Models.GpsSentenceType.Ksxt or AgOpenWeb.Models.GpsSentenceType.Inspvax);
+            is not (AgOpenWeb.Models.GpsSentenceType.Ksxt or AgOpenWeb.Models.GpsSentenceType.Inspvax or AgOpenWeb.Models.GpsSentenceType.DeviceLocation);
         State.Vehicle.UpdateFromGps(
             new AgOpenWeb.Models.Position
             {

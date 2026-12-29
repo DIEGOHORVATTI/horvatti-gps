@@ -911,6 +911,9 @@ public static class WireCodec
         w.Write((float)s.ControlLoopWorstMs);
         // Append-only: is the loop running but silent (as opposed to merely unmeasured yet)?
         w.Write((byte)(s.ControlLoopStalled ? 1 : 0));
+        // The device's own GPS (append-only): this head has one, it is the source.
+        w.Write((byte)(s.DeviceLocationAvailable ? 1 : 0));
+        w.Write((byte)(s.DeviceLocationOn ? 1 : 0));
         return ms.ToArray();
     }
 

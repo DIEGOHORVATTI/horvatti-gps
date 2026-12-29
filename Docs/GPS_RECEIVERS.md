@@ -142,6 +142,13 @@ Add `--to 192.168.5.255:9999` when the app runs on another host. `Tools/nmea-cap
 beside it records what the receiver prints, which is what a bug report or a new receiver
 family needs.
 
+### No receiver: the tablet's own GPS (Android)
+
+The GPS card (the fix dot) and the "GPS data lost" box offer **Use this device's GPS** in the Android app.
+It is 3 to 5 m out, so it only shows where one is on the map: the steer module is never asked to steer,
+no section goes on, and the buttons for both refuse (`DeviceLocationService`). A receiver's first position
+takes over by itself, and the choice is not kept for the next start.
+
 ### An AiO board
 
 Nothing to set up: the board builds `$PANDA` (with its IMU) or `$PAOGI` (dual antenna) and

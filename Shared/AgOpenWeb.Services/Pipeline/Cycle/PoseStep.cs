@@ -53,6 +53,7 @@ internal sealed class PoseStep
 
     private LocalPlane? _headingPlane; // plane the heading's stored fixes are in
     private bool _lastFixSimulator;    // the last fix was the simulator's, not a receiver's
+    private bool _lastFixDevice;       // the last fix was the device's own location
     private bool _isReverse;           // this cycle's reverse detection (#125)
     private double _sentenceHeading;   // heading field of this cycle's sentence, before fusion
     private double _roll;              // filtered roll, degrees (#110)
@@ -180,20 +181,23 @@ internal sealed class PoseStep
         // Another position source than the last fix's (the simulator switched on or off): the
         // heading the other source's antennas gave is not this one's to go on from.
         bool fromSimulator = data.SentenceType == GpsSentenceType.Simulator;
-        if (fromSimulator != _lastFixSimulator)
+        bool fromDevice = data.SentenceType == GpsSentenceType.DeviceLocation;
+        if (fromSimulator != _lastFixSimulator || fromDevice != _lastFixDevice)
         {
             _headingFusion.AnotherSource();
             _lastFixSimulator = fromSimulator;
+            _lastFixDevice = fromDevice;
         }
 
         // Stage 3 (Phase B C2): Heading fusion. Replaces the raw NMEA heading
         // with the dual-antenna-aware / fix-to-fix / IMU-blended value.
         // Receives real local easting/northing — see TMP-009 in the parking lot.
         _sentenceHeading = pos.Heading;
-        double fusedHeading = _headingFusion.FuseHeading(
+        // A phone's positions jump by metres, so the direction between two of them says nothing: its own heading is used.
+        double fusedHeading = fromDevice ? pos.Heading : _headingFusion.FuseHeading(
             pos.Heading, data.ImuHeading, data.ImuValid,
             pos.Speed, posEasting, posNorthing, data.HasDualHeading);
-        _headingFusion.UpdateDualHeadingWarning(data.FixQuality);
+        if (!fromDevice) _headingFusion.UpdateDualHeadingWarning(data.FixQuality);
         pos = pos with { Heading = fusedHeading };
         // A sideways position jump (the receiver changed its solution): the heading was kept
         // across it; say so, since AutoSteer now follows a position that moved.
@@ -207,7 +211,7 @@ internal sealed class PoseStep
         }
         // Reverse (#125): guidance, U-turn and hydraulic lift need to know, and the
         // heading above already faces the way the vehicle points.
-        _isReverse = _headingFusion.IsReverse;
+        _isReverse = !fromDevice && _headingFusion.IsReverse;
 
         // Roll filter (AgOpenGPS ahrs.rollFilter: roll = roll × f + new × (1 − f)). AgOpenGPS
         // smooths the steer module's IMU roll; AgOpenWeb's roll comes with the GPS

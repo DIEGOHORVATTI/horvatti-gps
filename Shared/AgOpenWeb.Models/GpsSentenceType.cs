@@ -22,4 +22,6 @@ public enum GpsSentenceType : byte
     NmeaEpoch = 5,
     /// <summary>Unicore <c>#INSPVAXA</c> / <c>#INSPVAA</c>: one fused INS fix per epoch (UM981).</summary>
     Inspvax = 6,
+    /// <summary>The phone's or tablet's own location (<c>DeviceLocationService</c>): for seeing the map only.</summary>
+    DeviceLocation = 7,
 }

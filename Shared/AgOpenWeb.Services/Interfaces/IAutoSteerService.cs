@@ -172,6 +172,10 @@ public interface IAutoSteerService
     /// of a module on the network. Free Drive still does.</summary>
     void SetSimulatorHoldsSteering(bool hold);
 
+    /// <summary>The device's own location is the GPS source: the module is never asked to steer and no
+    /// section goes on (<see cref="AgOpenWeb.Models.VehicleState.DeviceLocationHoldsWork"/>).</summary>
+    void SetDeviceLocationHoldsWork(bool hold);
+
     /// <summary>The internal simulator is the chosen GPS source: a receiver's sentence without a
     /// fix is left out (it would put the tractor at 0,0 between the simulator's positions), and one
     /// with a fix takes over as before.</summary>

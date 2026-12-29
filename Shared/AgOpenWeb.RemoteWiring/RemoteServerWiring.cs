@@ -109,7 +109,13 @@ public static partial class RemoteServerWiring
                             // command below.
                             switch (cmd)
                             {
+                                case "device.location": // 1 = this device's own GPS is the source, 0 = not
+                                    var device = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
+                                    if (arg == "1") device.TurnOn(); else device.TurnOff();
+                                    return;
                                 case "sim.toggleEnable":
+                                    if (!vm.IsSimulatorEnabled) // one source at a time
+                                        services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>().TurnOff();
                                     vm.IsSimulatorEnabled = !vm.IsSimulatorEnabled; return;
                                 case "sim.toggle10x":
                                     vm.IsSimulatorSpeed10x = !vm.IsSimulatorSpeed10x; return;
@@ -962,6 +968,9 @@ public static partial class RemoteServerWiring
                     // to the first screen when none is connected yet (#1098).
                     services.GetRequiredService<AgOpenWeb.Services.SettingRefusalReporter>().Tell(server.ShowToastOrHold);
                     vm.NtripNoticeReported += msg => server.ShowToast(msg);
+                    var deviceLocation = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
+                    deviceLocation.TurnedOn += () => StopWorkForDeviceLocation(vm);
+                    deviceLocation.Notice += msg => server.ShowToast(msg.Wire);
 
                     // AiO board messages (PGN 221), when "AiO Board Msgs" is on (#110).
                     if (services.GetService<IAutoSteerService>() is { } hwSteer)
@@ -1093,6 +1102,7 @@ public static partial class RemoteServerWiring
                                 steerForLabel.GpsEpochs.IsLearned ? steerForLabel.GpsEpochs.FamilyText : "GGA…",
                             AgOpenWeb.Models.GpsSentenceType.Inspvax => "INSPVAX",
                             AgOpenWeb.Models.GpsSentenceType.Simulator => "SIM",
+                            AgOpenWeb.Models.GpsSentenceType.DeviceLocation => "DEVICE",
                             _ => "",
                         };
                         return (sentence, headingFusion.IsDualHeadingWarning && gpsSvc.IsGpsLive);

@@ -349,7 +349,10 @@ public record StatusDto(
     double ControlLoopWorstMs = 0,
     // Running but not ticking (a subscriber blocking or thrown): 0 Hz would otherwise read as
     // "not measured yet", which is not a fault at all.
-    bool ControlLoopStalled = false);
+    bool ControlLoopStalled = false,
+    // The device's own GPS as the source: this head has one, and it is on (no steering, no sections).
+    bool DeviceLocationAvailable = false,
+    bool DeviceLocationOn = false);
 
 /// <summary>One data quality sensor's judgement (<c>DataReading</c>, <c>DataQualityMonitor</c>).</summary>
 /// <param name="Name">"GPS positions", "GPS position times", "Steer module data (PGN 253)", ...</param>

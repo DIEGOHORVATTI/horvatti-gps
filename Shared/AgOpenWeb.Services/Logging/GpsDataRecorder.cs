@@ -209,6 +209,7 @@ public sealed class GpsDataRecorder
                 GpsSentenceType.NmeaEpoch => "EPOCH",
                 GpsSentenceType.Inspvax => "INSPVAX",
                 GpsSentenceType.Simulator => "SIM",
+                GpsSentenceType.DeviceLocation => "DEVICE",
                 _ => "",
             }); sb.Append(',');
             sb.Append(r.SentenceHeading.ToString("F2", ci)); sb.Append(',');

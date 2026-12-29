@@ -284,6 +284,8 @@ window.RemoteTransport = {
           // 0 Hz means "not measured yet" unless that last flag says otherwise.
           const controlLoopHz = f32(), controlLoopTargetHz = f32(), controlLoopWorstMs = f32();
           const controlLoopStalled = !!u8();
+          // The device's own GPS (append-only): the host has one, it is the source.
+          const deviceLocationAvailable = !!u8(), deviceLocationOn = !!u8();
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -297,6 +299,7 @@ window.RemoteTransport = {
             devOverlay, gpsToPgnLatencyMs, gpsSentence, dualHeadingMissing, ntripRtcm, systemData,
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, dataQuality,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled,
+            deviceLocationAvailable, deviceLocationOn,
           });
           break;
         }

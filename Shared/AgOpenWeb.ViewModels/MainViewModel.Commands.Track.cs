@@ -784,7 +784,7 @@ public partial class MainViewModel
         // Section control commands
         ToggleManualModeCommand = new RelayCommand(() =>
         {
-            IsManualSectionMode = !IsManualSectionMode;
+            IsManualSectionMode = !IsManualSectionMode && !State.DeviceLocation.IsOn; // off only, on the device's own GPS
             if (IsManualSectionMode)
                 IsSectionMasterOn = false;
 
@@ -802,7 +802,7 @@ public partial class MainViewModel
 
         ToggleSectionMasterCommand = new RelayCommand(() =>
         {
-            IsSectionMasterOn = !IsSectionMasterOn;
+            IsSectionMasterOn = !IsSectionMasterOn && !State.DeviceLocation.IsOn;
             if (IsSectionMasterOn)
                 IsManualSectionMode = false;
 
@@ -831,7 +831,7 @@ public partial class MainViewModel
             if (sectionIndex < 0 || sectionIndex >= _sectionControlService.NumSections)
                 return;
 
-            var currentState = _sectionControlService.SectionStates[sectionIndex].ButtonState;
+            var currentState = State.DeviceLocation.IsOn ? SectionButtonState.On : _sectionControlService.SectionStates[sectionIndex].ButtonState;
             var newState = currentState switch
             {
                 SectionButtonState.Off => SectionButtonState.Auto,
@@ -902,7 +902,7 @@ public partial class MainViewModel
             // before the settings had ranges, a hand-edited file): a wheelbase of 0 never steers,
             // a negative one steers away from the line, an overlap as wide as the implement
             // puts every pass on one line.
-            if (!IsAutoSteerEngaged && Models.Configuration.VehicleToolLimits.WhyCannotSteer(ConfigStore) is { } cannot)
+            if (!IsAutoSteerEngaged && (State.DeviceLocation.IsOn ? "this device's GPS is only for seeing the map" : Models.Configuration.VehicleToolLimits.WhyCannotSteer(ConfigStore)) is { } cannot)
             {
                 ReportFailure("AutoSteer not available - " + cannot);
                 return;
@@ -1837,7 +1837,7 @@ public partial class MainViewModel
         int end = Math.Min(ranges[zone], _sectionControlService.NumSections);
         if (end <= start) return;
 
-        var next = _sectionControlService.SectionStates[end - 1].ButtonState switch
+        var next = (State.DeviceLocation.IsOn ? SectionButtonState.On : _sectionControlService.SectionStates[end - 1].ButtonState) switch
         {
             SectionButtonState.Off => SectionButtonState.Auto,
             SectionButtonState.Auto => SectionButtonState.On,

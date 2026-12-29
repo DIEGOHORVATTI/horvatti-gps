@@ -439,6 +439,34 @@ public class MainActivity : Activity
         }
     }
 
+    private const int LocationRequest = 1002;
+    private static System.Action<bool>? _locationAnswer;
+
+    /// <summary>Ask for the precise location, once the operator chose the device's own GPS (AndroidLocationSource).
+    /// The answer comes on the UI thread; no with no window to ask from. Call on the UI thread.</summary>
+    internal static void AskForLocation(System.Action<bool> answer)
+    {
+        const string fine = global::Android.Manifest.Permission.AccessFineLocation;
+        var act = Instance;
+        if (global::Android.App.Application.Context.CheckSelfPermission(fine) == global::Android.Content.PM.Permission.Granted) answer(true);
+        else if (act == null) answer(false);
+        else
+        {
+            _locationAnswer = answer;
+            // Android 12 and later show the choice only when both are asked for together.
+            act.RequestPermissions(new[] { fine, global::Android.Manifest.Permission.AccessCoarseLocation }, LocationRequest);
+        }
+    }
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, global::Android.Content.PM.Permission[] grantResults)
+    {
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != LocationRequest) return;
+        var answer = _locationAnswer;
+        _locationAnswer = null;
+        answer?.Invoke(CheckSelfPermission(global::Android.Manifest.Permission.AccessFineLocation) == global::Android.Content.PM.Permission.Granted);
+    }
+
     private LauncherWebChromeClient? _chromeClient;
 
     // The system file picker's answer (bug report attachments) goes back to the page.

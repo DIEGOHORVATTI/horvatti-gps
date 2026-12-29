@@ -68,6 +68,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDeviceInfoProvider>(_ =>
             new AgOpenWeb.Android.Services.AndroidDeviceInfoProvider(global::Android.App.Application.Context!));
 
+        // The tablet's own GPS, to see the map without a receiver (DeviceLocationService).
+        services.AddSingleton<IDeviceLocationSource, AndroidLocationSource>();
+
         // Battery service — subscribes to the sticky ACTION_BATTERY_CHANGED
         // broadcast via Application.Context (no polling needed).
         services.AddSingleton<IBatteryService>(sp =>
