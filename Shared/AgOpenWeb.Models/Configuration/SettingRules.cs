@@ -92,6 +92,7 @@ public static class SettingRules
         R<VehicleConfig>(nameof(VehicleConfig.HitchType), "vehicle.hitchType", "Coupling type", -1, 10, whole: true),
         // The vehicle's: what guidance, U-turns and free drive clamp with (#106).
         R<VehicleConfig>(nameof(VehicleConfig.MaxSteerAngle), "autosteer.maxSteerAngle", "Max steer angle", 10, 90, SettingUnit.Degree),
+        R<VehicleConfig>(nameof(VehicleConfig.Color), null, "Machine colour", 0, 0xFFFFFF, whole: true),
         R<VehicleConfig>(nameof(VehicleConfig.MaxAngularVelocity), null, "Max angular velocity", 0, 360, SettingUnit.DegreePerSecond),
 
         // ── Tool ──
@@ -110,6 +111,8 @@ public static class SettingRules
         R<ToolConfig>(nameof(ToolConfig.MinCoverage), "tool.minCoverage", "Min coverage", 0, 100, SettingUnit.Percent, whole: true),
         R<ToolConfig>(nameof(ToolConfig.SectionColors), null, "Section colour", 0, 0xFFFFFF, whole: true),
         R<ToolConfig>(nameof(ToolConfig.SingleCoverageColor), null, "Coverage colour", 0, 0xFFFFFF, whole: true),
+        R<ToolConfig>(nameof(ToolConfig.Picture), "tool.picture", "Picture on the map", choices: typeof(ToolPicture)),
+        R<ToolConfig>(nameof(ToolConfig.PictureColor), null, "Colour on the map", 0, 0xFFFFFF, whole: true),
         R<ToolConfig>(nameof(ToolConfig.DefaultSectionWidth), "tool.defaultSectionWidth", "Default width", 10, 1000, SettingUnit.Centimetre),
         R<ToolConfig>(nameof(ToolConfig.SlowSpeedCutoff), "tool.slowSpeedCutoff", "Slow speed cutoff", 0, 30, SettingUnit.KmH),
         R<ToolConfig>(nameof(ToolConfig.CoverageMargin), "tool.coverageMargin", "Coverage margin", 0, 100, SettingUnit.Centimetre),

@@ -49,7 +49,7 @@ public class VehicleConfig : SettingsObject
     public uint Color
     {
         get => _color;
-        set => SetProperty(ref _color, value & 0xFFFFFFu);
+        set => Set(ref _color, value);
     }
 
     // Physical dimensions

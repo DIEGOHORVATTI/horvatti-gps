@@ -109,6 +109,8 @@ public class ToolProfileService : IToolProfileService
         store.Tool.Width = dt.Width;
         store.Tool.Overlap = dt.Overlap;
         store.Tool.Offset = dt.Offset;
+        store.Tool.Picture = dt.Picture;
+        store.Tool.PictureColor = dt.PictureColor;
         store.Tool.WorkingPointFromHitch = dt.WorkingPointFromHitch;
         store.Tool.Length = dt.Length;
         store.Tool.TrailingHitchLength = dt.TrailingHitchLength;
