@@ -19,6 +19,7 @@ autosteer.ackermann
 autosteer.acquireFactor
   writes   GuidanceConfig.GoalPointAcquireFactor
   app      GoalLookAheadDistance.For
+  app      LineTuneViewModel.Start
   page     SceneProjector.BuildAutoSteer -> AcquireFactor
   page     SceneProjector.ConfigFingerprint
   js       acquireFactor: used by no script; shown in index.html
@@ -63,6 +64,7 @@ autosteer.currentSensorEnabled
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting1Byte)
   app      PgnBuilder.SensorTripByte
   app      SpeedAndSensorsStepViewModel.OnEntering
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> CurrentSensorEnabled
   page     SceneProjector.ConfigFingerprint
   js       currentSensorEnabled: wizards.js; shown in config-panels.js, index.html
@@ -73,6 +75,7 @@ autosteer.currentTripPoint
   app      AutoSteerService.ProcessSensorData
   app      MainViewModel.ModuleStoppedSteeringReason
   app      PgnBuilder.SensorTripByte
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> CurrentTripPoint
   page     SceneProjector.ConfigFingerprint
   js       currentTripPoint: used by no script; shown in index.html
@@ -82,6 +85,7 @@ autosteer.danfossEnabled
   writes   AutoSteerConfig.DanfossEnabled
   app      HardwareConfigStepViewModel.OnEntering
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting1Byte)
+  app      TuneSteeringStepViewModel.RampAsync
   page     SceneProjector.BuildAutoSteer -> DanfossEnabled
   page     SceneProjector.ConfigFingerprint
   js       danfossEnabled: wizards.js; shown in index.html
@@ -110,6 +114,7 @@ autosteer.externalEnable
   app      MainViewModel.UpdateModuleSteeringState
   app      MainViewModel.UpdateModuleSwitches
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting0Byte)
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> ExternalEnable
   page     SceneProjector.ConfigFingerprint
   js       externalEnable: wizards.js; shown in index.html
@@ -188,6 +193,8 @@ autosteer.isStanleyMode
   app      GuidanceStep.CalculateTrackGuidance  (via GuidanceConfig.IsStanley)
   app      GuidanceStep.CalculateYouTurnGuidance  (via GuidanceConfig.IsStanley)
   app      GuidanceStep.Run  (via GuidanceConfig.IsStanley)
+  app      LineTuneViewModel.Stanley  (via GuidanceConfig.IsStanley)
+  app      LineTuneViewModel.Start  (via GuidanceConfig.IsStanley)
   app      SteeringGainsStepViewModel.OnEntering  (via GuidanceConfig.IsStanley)
   page     SceneProjector.BuildAutoSteer -> IsStanleyMode  (via GuidanceConfig.IsStanley)
   page     SceneProjector.ConfigFingerprint  (via GuidanceConfig.IsStanley)
@@ -230,9 +237,12 @@ autosteer.maxPwm
   app      AutoMotorCalibrationStepViewModel.OnLeaving
   app      AutoMotorCalibrationStepViewModel.RunKpRampAsync
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.Discard
+  app      TuneSteeringStepViewModel.RunTuningAsync
   page     SceneProjector.BuildAutoSteer -> MaxPwm
   page     SceneProjector.ConfigFingerprint
-  js       maxPwm: used by no script; shown in index.html
+  js       maxPwm: wizards.js; shown in index.html
   save     AgOpenGpsSettings, ConfigurationService
 
 autosteer.maxSteerAngle
@@ -268,9 +278,49 @@ autosteer.minPwm
   app      AutoMotorCalibrationStepViewModel.OnEntering
   app      AutoMotorCalibrationStepViewModel.RunKpRampAsync
   app      PgnBuilder.BuildSteerSettingsPgn
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.Discard
+  app      TuneSteeringStepViewModel.RunTuningAsync
   page     SceneProjector.BuildAutoSteer -> MinPwm
   page     SceneProjector.ConfigFingerprint
-  js       minPwm: used by no script; shown in index.html
+  routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
+  js       minPwm: wizards.js; shown in cfg-controls.js
+  save     AgOpenGpsSettings, ConfigurationService
+
+autosteer.minPwmLeft
+  writes   AutoSteerConfig.MinPwm, AutoSteerConfig.SideMinExtra
+  app      AutoMotorCalibrationStepViewModel.OnEntering
+  app      AutoMotorCalibrationStepViewModel.RunKpRampAsync
+  app      PgnBuilder (initializer)
+  app      PgnBuilder.BuildSteerConfigPgn
+  app      PgnBuilder.BuildSteerSettingsPgn
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.Discard
+  app      TuneSteeringStepViewModel.RunTuningAsync
+  page     SceneProjector.BuildAutoSteer -> MinPwm
+  page     SceneProjector.BuildAutoSteer -> SideMinExtra
+  page     SceneProjector.ConfigFingerprint
+  routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
+  js       minPwm: wizards.js; shown in cfg-controls.js
+  js       sideMinExtra: used by no script; shown in cfg-controls.js
+  save     AgOpenGpsSettings, ConfigurationService
+
+autosteer.minPwmRight
+  writes   AutoSteerConfig.MinPwm, AutoSteerConfig.SideMinExtra
+  app      AutoMotorCalibrationStepViewModel.OnEntering
+  app      AutoMotorCalibrationStepViewModel.RunKpRampAsync
+  app      PgnBuilder (initializer)
+  app      PgnBuilder.BuildSteerConfigPgn
+  app      PgnBuilder.BuildSteerSettingsPgn
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.Discard
+  app      TuneSteeringStepViewModel.RunTuningAsync
+  page     SceneProjector.BuildAutoSteer -> MinPwm
+  page     SceneProjector.BuildAutoSteer -> SideMinExtra
+  page     SceneProjector.ConfigFingerprint
+  routing  RemoteServerWiring.ApplyConfigSet  (via AutoSteerConfig.MinPwmRight > AutoSteerConfig.SetSideMinPwm)
+  js       minPwm: wizards.js; shown in cfg-controls.js
+  js       sideMinExtra: used by no script; shown in cfg-controls.js
   save     AgOpenGpsSettings, ConfigurationService
 
 autosteer.minSteerSpeed
@@ -319,6 +369,7 @@ autosteer.pressureSensorEnabled
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting1Byte)
   app      PgnBuilder.SensorTripByte
   app      SpeedAndSensorsStepViewModel.OnEntering
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> PressureSensorEnabled
   page     SceneProjector.ConfigFingerprint
   js       pressureSensorEnabled: wizards.js; shown in config-panels.js, index.html
@@ -329,6 +380,7 @@ autosteer.pressureTripPoint
   app      AutoSteerService.ProcessSensorData
   app      MainViewModel.ModuleStoppedSteeringReason
   app      PgnBuilder.SensorTripByte
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> PressureTripPoint
   page     SceneProjector.ConfigFingerprint
   js       pressureTripPoint: used by no script; shown in index.html
@@ -340,6 +392,9 @@ autosteer.proportionalGain
   app      PgnBuilder.BuildSteerSettingsPgn
   app      SteeringGainsStepViewModel.OnEntering
   app      SteeringGainsStepViewModel.ReloadFromStore
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.Discard
+  app      TuneSteeringStepViewModel.RunTuningAsync
   page     SceneProjector.BuildAutoSteer -> ProportionalGain
   page     SceneProjector.ConfigFingerprint
   js       proportionalGain: wizards.js; shown in index.html
@@ -352,6 +407,17 @@ autosteer.refNudgeDistance
   page     SceneProjector.ConfigFingerprint
   js       refNudgeDistance: tracks.js; shown in index.html
   save     AgOpenGpsSettings, ConfigurationService
+
+autosteer.sideBalance
+  writes   AutoSteerConfig.SideBalance
+  app      PgnBuilder (initializer)
+  app      PgnBuilder.BuildSteerConfigPgn
+  app      TuneSteeringStepViewModel.ApplyAsync
+  app      TuneSteeringStepViewModel.RunTuningAsync
+  page     SceneProjector.BuildAutoSteer -> SideBalance
+  page     SceneProjector.ConfigFingerprint
+  js       sideBalance: used by no script; shown in index.html
+  save     ConfigurationService
 
 autosteer.sideHillCompensation
   writes   AutoSteerConfig.SideHillCompensation
@@ -367,6 +433,7 @@ autosteer.sideHillCompensation
 autosteer.speedFactor
   writes   GuidanceConfig.GoalPointLookAheadMult
   app      GoalLookAheadDistance.For
+  app      LineTuneViewModel.Start
   page     SceneProjector.BuildAutoSteer -> SpeedFactor
   page     SceneProjector.ConfigFingerprint
   js       speedFactor: used by no script; shown in index.html
@@ -375,9 +442,9 @@ autosteer.speedFactor
 autosteer.stanleyAggressiveness
   writes   GuidanceConfig.StanleyDistanceErrorGain
   app      ContourStep.ContourParamsFor
-  app      GuidanceStep.CalculateDisplayGuidance
-  app      GuidanceStep.CalculateTrackGuidance
   app      GuidanceStep.CalculateYouTurnGuidance
+  app      GuidanceStep.StanleyDistanceGain
+  app      LineTuneViewModel.Start
   app      SteeringGainsStepViewModel.OnEntering
   app      SteeringGainsStepViewModel.ReloadFromStore
   page     SceneProjector.BuildAutoSteer -> StanleyAggressiveness
@@ -389,9 +456,9 @@ autosteer.stanleyAggressiveness
 autosteer.stanleyOvershootReduction
   writes   GuidanceConfig.StanleyHeadingErrorGain
   app      ContourStep.ContourParamsFor
-  app      GuidanceStep.CalculateDisplayGuidance
-  app      GuidanceStep.CalculateTrackGuidance
   app      GuidanceStep.CalculateYouTurnGuidance
+  app      GuidanceStep.StanleyHeadingGain
+  app      LineTuneViewModel.Start
   page     SceneProjector.BuildAutoSteer -> StanleyOvershootReduction
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -417,6 +484,7 @@ autosteer.steerInReverse
 autosteer.steerResponseHold
   writes   GuidanceConfig.GoalPointLookAheadHold
   app      GoalLookAheadDistance.For
+  app      LineTuneViewModel.Start
   app      SteeringGainsStepViewModel.OnEntering
   app      SteeringGainsStepViewModel.ReloadFromStore
   page     SceneProjector.BuildAutoSteer -> SteerResponseHold
@@ -437,6 +505,7 @@ autosteer.turnSensorEnabled
   writes   AutoSteerConfig.TurnSensorEnabled
   app      PgnBuilder.BuildSteerConfigPgn  (via AutoSteerConfig.GetSetting0Byte)
   app      SpeedAndSensorsStepViewModel.OnEntering
+  app      TuneSteeringStepViewModel.StopKindFor
   page     SceneProjector.BuildAutoSteer -> TurnSensorEnabled
   page     SceneProjector.ConfigFingerprint
   js       turnSensorEnabled: wizards.js; shown in config-panels.js, index.html
@@ -730,6 +799,15 @@ gps.autoDualFix
   js       autoDualFix: map-input.js; shown in index.html, settings-panels.js
   save     AgOpenGpsSettings, VehicleProfileJsonService
 
+gps.directionCheck
+  writes   ConnectionConfig.DirectionCheck
+  app      PoseStep.Locate
+  page     SceneProjector.BuildConfig -> DirectionCheck
+  page     SceneProjector.ConfigFingerprint
+  report   DebugDumpService.BuildConfigSnapshot
+  js       directionCheck: used by no script; shown in index.html, settings-panels.js
+  save     VehicleProfileJsonService
+
 gps.dualHeadingOffset
   writes   ConnectionConfig.DualHeadingOffset
   app      GpsHeadingFusionService (initializer)
@@ -784,8 +862,10 @@ gps.headingFusionWeight
 gps.isDualGps
   writes   ConnectionConfig.IsDualGps
   app      GpsHeadingFusionService.FuseHeading
+  app      GpsHeadingFusionService.TurnRound
   app      MainViewModel.ApplyGpsCycleResult
   app      MainViewModel.SteeringGeometry
+  app      PoseStep.Locate
   page     SceneProjector.BuildConfig -> IsDualGps
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -807,6 +887,8 @@ gps.reverseDetection
   writes   ConnectionConfig.ReverseDetection
   app      GpsHeadingFusionService (initializer)
   app      GpsHeadingFusionService.FuseHeading
+  app      GpsHeadingFusionService.TurnRound
+  app      PoseStep.Locate
   page     SceneProjector.BuildConfig -> ReverseDetection
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
@@ -1117,7 +1199,7 @@ tool.defaultSectionWidth
   routing  RemoteServerWiring.ApplyConfigSet  (via ConfigurationStore.ApplySectionCount)
   js       defaultSectionWidth: used by no script; shown in index.html
   js       numSections: used by no script; shown in config-panels.js, index.html
-  js       totalWidth: core.js; shown in config-panels.js
+  js       totalWidth: core.js, map-draw.js; shown in config-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.hitchType
@@ -1219,7 +1301,7 @@ tool.length
   app      YouTurnCreationService.CreateTurnPath
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
-  js       length: app-menu.js, boot.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, inpe.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, relief.js, search.js, skia-setup.js, tracks.js, vt.js, web-cards.js; shown in cfg-controls.js, index.html
+  js       length: app-menu.js, boot.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, inpe.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, relief.js, search.js, skia-setup.js, tracks.js, vt.js, web-cards.js, wizards.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
@@ -1373,7 +1455,7 @@ tool.numSections
   report   DebugDumpService.BuildConfigSnapshot  (via ConfigurationStore._numSections > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig._sectionWidths > ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   js       numSections: used by no script; shown in config-panels.js, index.html
-  js       totalWidth: core.js; shown in config-panels.js
+  js       totalWidth: core.js, map-draw.js; shown in config-panels.js
   save     AgOpenGpsSettings, ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.offset
@@ -1522,6 +1604,20 @@ tool.overlapSide
   js       overlap: overlays.js, tracks.js; shown in index.html
   save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
+tool.picture
+  writes   ToolConfig.Picture
+  page     SceneProjector.BuildConfig -> Picture
+  page     SceneProjector.ConfigFingerprint
+  js       picture: map-draw.js; shown in config-panels.js, index.html
+  save     ToolProfileJsonService, ToolProfileService
+
+tool.pictureColor
+  writes   ToolConfig.PictureColor
+  page     SceneProjector.BuildConfig -> PictureColor
+  page     SceneProjector.ConfigFingerprint
+  js       pictureColor: map-draw.js; shown in config-panels.js
+  save     ToolProfileJsonService, ToolProfileService
+
 tool.pivotSide
   writes   ToolConfig.TrailingToolToPivotLength
   app      JobRig.From
@@ -1603,7 +1699,7 @@ tool.sectionWidth
   page     SceneProjector.ConfigFingerprint  (via ToolConfig.GetSectionWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.GetSectionWidth > ConfigurationStore.ActualToolWidth)
   report   DebugDumpService.BuildConfigSnapshot  (via ToolConfig.SectionWidths)
-  js       totalWidth: core.js; shown in config-panels.js
+  js       totalWidth: core.js, map-draw.js; shown in config-panels.js
   save     ConfigurationService, ProfileJsonServiceV1, ToolProfileJsonService, ToolProfileService
 
 tool.singleCoverageColor
@@ -1701,7 +1797,7 @@ tool.workingPointFromHitch
   page     SceneProjector.BuildConfig -> WorkingPointFromHitch
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       workingPointFromHitch: used by no script; shown in config-panels.js, index.html
+  js       workingPointFromHitch: map-draw.js; shown in config-panels.js, index.html
   save     HitchMigration, ToolProfileJsonService, ToolProfileService
 
 tool.zoneEnd
@@ -1933,6 +2029,13 @@ vehicle.antennaSide
   js       antennaOffset: map-draw.js, wizards.js; shown in cfg-controls.js, index.html
   save     ConfigurationService, ProfileJsonServiceV1, VehicleProfileJsonService
 
+vehicle.color
+  writes   VehicleConfig.Color
+  page     SceneProjector.BuildConfig -> Color
+  page     SceneProjector.ConfigFingerprint
+  js       color: card-pane.js, control.js, hud-tools.js, map-draw.js, network.js, overlays.js, tracks.js; shown in settings-panels.js
+  save     VehicleProfileJsonService
+
 vehicle.frontHitchLength
   writes   VehicleConfig.FrontHitchLength
   app      JobRig.From
@@ -1942,7 +2045,7 @@ vehicle.frontHitchLength
   page     SceneProjector.BuildConfig -> FrontHitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       frontHitchLength: used by no script; shown in config-panels.js, index.html, settings-panels.js
+  js       frontHitchLength: map-draw.js; shown in config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, HitchMigration, VehicleProfileJsonService
 
 vehicle.hitchLength
@@ -1953,7 +2056,7 @@ vehicle.hitchLength
   page     SceneProjector.BuildConfig -> HitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       hitchLength: used by no script; shown in index.html, settings-panels.js
+  js       hitchLength: map-draw.js; shown in index.html, settings-panels.js
   save     ConfigurationService, HitchMigration, VehicleProfileJsonService
 
 vehicle.hitchType
@@ -1995,7 +2098,7 @@ vehicle.threePointHitchLength
   page     SceneProjector.BuildConfig -> ThreePointHitchLength
   page     SceneProjector.ConfigFingerprint
   report   DebugDumpService.BuildConfigSnapshot
-  js       threePointHitchLength: used by no script; shown in config-panels.js, index.html, settings-panels.js
+  js       threePointHitchLength: map-draw.js; shown in config-panels.js, index.html, settings-panels.js
   save     AgOpenGpsSettings, HitchMigration, VehicleProfileJsonService
 
 vehicle.trackWidth
@@ -2047,6 +2150,7 @@ vehicle.wheelbase
   app      MainViewModel.LoadDefaultVehicleProfile
   app      MainViewModel.SteeringGeometry
   app      PgnBuilder.BuildVehicleGeometryPgn
+  app      PoseStep.Locate
   app      VehicleDimensionsStepViewModel.OnEntering
   app      VehicleDimensionsStepViewModel.ReloadFromStore
   page     SceneProjector.BuildConfig -> Wheelbase

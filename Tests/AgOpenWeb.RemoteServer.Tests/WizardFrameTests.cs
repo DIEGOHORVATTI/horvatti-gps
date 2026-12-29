@@ -18,12 +18,12 @@ public class WizardFrameTests
     private static readonly WizardDto Live = WizardDto.ClosedByHost with { Closed = false, TotalSteps = 15, StepKind = "welcome" };
 
     [Test]
-    public void The_closed_flag_is_the_frame_s_last_byte()
+    public void The_closed_flag_is_in_the_frame_before_the_test_s_stage_and_choice()
     {
         Assert.Multiple(() =>
         {
-            Assert.That(WireCodec.EncodeWizard(WizardDto.ClosedByHost)[^1], Is.EqualTo(1), "closed");
-            Assert.That(WireCodec.EncodeWizard(Live)[^1], Is.EqualTo(0), "a live wizard");
+            Assert.That(WireCodec.EncodeWizard(WizardDto.ClosedByHost)[^9], Is.EqualTo(1), "closed");
+            Assert.That(WireCodec.EncodeWizard(Live)[^9], Is.EqualTo(0), "a live wizard");
         });
     }
 
