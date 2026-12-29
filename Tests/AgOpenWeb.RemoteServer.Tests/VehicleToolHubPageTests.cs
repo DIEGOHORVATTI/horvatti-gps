@@ -112,11 +112,11 @@ public class VehicleToolHubPageTests
     {
         // The tests open the picker as lnOpen does (refreshHub(), no argument); a profiles frame runs
         // the page's own lines (FrameCode).
-        foreach (var file in new[] { "left-nav.js", "field-builder.js" })
+        foreach (var file in new[] { "left-nav.js", "field-builder.js", "search.js" })
             Assert.That(Js(file), Does.Contain("lnOpen('vehtoolhub', 'ln-vehicle', refreshHub)"), file);
         Assert.That(Js("left-nav.js"), Does.Contain("if (onOpen) onOpen();"));
         var all = string.Concat(Directory.GetFiles(Path.Combine(WwwRoot(), "js"), "*.js").Select(File.ReadAllText));
-        Assert.That(Regex.Matches(all, @"lnOpen\('vehtoolhub'").Count, Is.EqualTo(2),
+        Assert.That(Regex.Matches(all, @"lnOpen\('vehtoolhub'").Count, Is.EqualTo(3),
             "a new way to open the picker: check it starts on the profiles in use");
     }
 
