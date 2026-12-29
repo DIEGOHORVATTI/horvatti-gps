@@ -229,6 +229,7 @@ public class ProfilePickerTests
         double d => d > 0 ? d / 2 : d + 0.5,
         int[] list => list.Select(v => (int)Another(v)).ToArray(),
         uint[] list => list.Select(v => (uint)Another(v)).ToArray(),
+        ToolPicture p => p == ToolPicture.None ? ToolPicture.SeedDrill : ToolPicture.None,
         double[] list => list.Select(v => (double)Another(v)).ToArray(),
         _ => throw new NotSupportedException($"No other value for a {value.GetType().Name}: add one"),
     };

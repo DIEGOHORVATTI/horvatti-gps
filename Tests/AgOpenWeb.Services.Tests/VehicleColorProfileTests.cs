@@ -43,8 +43,9 @@ public class VehicleColorProfileTests
         Assert.That(dst.Vehicle.Color, Is.EqualTo(color));
     }
 
-    [Test]
-    public void A_profile_saved_before_the_setting_draws_the_picture_as_it_is()
+    [TestCase(null)]
+    [TestCase(0x1000000L, Description = "not a colour")]
+    public void A_profile_saved_before_the_setting_draws_the_picture_as_it_is(long? stored)
     {
         VehicleProfileJsonService.Save(_dir, "Old", new ConfigurationStore());
         var path = Path.Combine(_dir, "Old.json");
@@ -52,6 +53,7 @@ public class VehicleColorProfileTests
         var vehicle = node["vehicle"]!.AsObject();
         Assert.That(vehicle.ContainsKey("color"), Is.True, "the setting is written");
         vehicle.Remove("color");
+        if (stored is long v) vehicle["color"] = v;
         File.WriteAllText(path, node.ToJsonString());
 
         var dst = new ConfigurationStore();
@@ -61,10 +63,12 @@ public class VehicleColorProfileTests
     }
 
     [Test]
-    public void Only_the_colour_is_kept_not_an_alpha()
+    public void A_value_with_an_alpha_sent_by_the_page_is_refused()
     {
-        var v = new VehicleConfig { Color = 0x80E82029 };
-        Assert.That(v.Color, Is.EqualTo(0xE82029u));
+        var store = new ConfigurationStore();
+        store.Vehicle.Color = 0xE82029;
+        using (SettingSource.Command(store, "test")) store.Vehicle.Color = 0x80123456;
+        Assert.That(store.Vehicle.Color, Is.EqualTo(0xE82029u));
     }
 
     [Test]

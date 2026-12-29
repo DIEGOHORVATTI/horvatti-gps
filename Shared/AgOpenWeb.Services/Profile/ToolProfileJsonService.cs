@@ -254,7 +254,8 @@ public static class ToolProfileJsonService
         store.Tool.Picture = dto.Tool?.Picture is int pic && Enum.IsDefined(typeof(ToolPicture), pic)
             ? (ToolPicture)pic : ToolPicture.None;
         // Its colour; missing or not a colour = the default, red.
-        store.Tool.PictureColor = dto.Tool?.PictureColor ?? ToolConfig.DefaultPictureColor;
+        store.Tool.PictureColor = dto.Tool?.PictureColor is int rgb and >= 0 and <= 0xFFFFFF
+            ? rgb : ToolConfig.DefaultPictureColor; // never the colour of the tool before
         // Overlay saved colors onto the full MaxSections-length array so older
         // 16-color profiles keep palette defaults for sections 17–64.
         if (dto.Tool?.SectionColors != null && dto.Tool.SectionColors.Length > 0)

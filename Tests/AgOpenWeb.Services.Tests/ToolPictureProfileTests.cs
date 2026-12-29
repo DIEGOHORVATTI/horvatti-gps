@@ -65,11 +65,12 @@ public class ToolPictureProfileTests
     }
 
     [Test]
-    public void An_unknown_value_set_in_code_is_none()
+    public void An_unknown_value_sent_by_the_page_is_refused()
     {
-        var t = new ToolConfig { Picture = ToolPicture.FrontSprayer };
-        t.Picture = (ToolPicture)99;
-        Assert.That(t.Picture, Is.EqualTo(ToolPicture.None));
+        var store = new ConfigurationStore();
+        store.Tool.Picture = ToolPicture.FrontSprayer;
+        using (SettingSource.Command(store, "test")) store.Tool.Picture = (ToolPicture)99;
+        Assert.That(store.Tool.Picture, Is.EqualTo(ToolPicture.FrontSprayer));
     }
 
     [Test]

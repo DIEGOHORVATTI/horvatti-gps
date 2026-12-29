@@ -196,7 +196,8 @@ public static class VehicleProfileJsonService
             store.Vehicle.ThreePointHitchLength = dto.Vehicle?.ThreePointHitchLength ?? store.Vehicle.HitchLength;
         store.Vehicle.FrontHitchLength = dto.Vehicle?.FrontHitchLength ?? 0.0;
         store.Vehicle.HitchType = dto.Vehicle?.HitchType ?? 0;
-        store.Vehicle.Color = dto.Vehicle?.Color ?? VehicleConfig.DefaultColor;
+        store.Vehicle.Color = dto.Vehicle?.Color is uint rgb and <= 0xFFFFFF
+            ? rgb : VehicleConfig.DefaultColor; // never the colour of the vehicle before
 
         // Guidance
         store.Guidance.IsPurePursuit = dto.Guidance?.IsPurePursuit ?? true;
