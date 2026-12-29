@@ -11,7 +11,10 @@ command -v dotnet >/dev/null || { echo "Falta o .NET 10: https://dotnet.microsof
 url=http://localhost:5174
 if curl -fso /dev/null "$url"; then echo "Já tem um Horvatti GPS aberto em $url. Encerre-o antes, para ver a versão nova."; exit 1; fi
 app=Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj
-nice dotnet build "$app" -m:3 -v q
+echo "Compilando... (até uns 3 minutos na primeira vez, menos de 1 nas outras)"
+# Só os erros na tela, e nenhum ajudante do compilador ligado depois (ele segue usando o processador).
+nice dotnet build "$app" -m:3 -v q -nologo -clp:ErrorsOnly -nodeReuse:false -p:UseSharedCompilation=false
+echo "Pronto. Abrindo $url (Ctrl+C aqui encerra)"
 if [ -z "${SEM_NAVEGADOR:-}" ]; then
   ( for _ in $(seq 60); do curl -fso /dev/null "$url" && { xdg-open "$url"; break; }; sleep 0.5; done ) >/dev/null 2>&1 &
 fi
