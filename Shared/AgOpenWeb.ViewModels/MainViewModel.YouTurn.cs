@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Threading.Tasks;
 
 using AgOpenWeb.Models.Base;
 using AgOpenWeb.Models.Track;
+using Microsoft.Extensions.Logging;
 
 namespace AgOpenWeb.ViewModels;
 
@@ -78,6 +80,22 @@ public partial class MainViewModel
         }
     }
     private int _uTurnSkipMode;
+
+    // The field's own skip choice (UTurnSkip.json), Normal for a field that has none: read as it opens,
+    // written at each change, so it is there after the tractor is switched off.
+    private Task OpenUTurnSkip(FieldOpening o)
+    {
+        var choice = Services.YouTurn.UTurnSkipFileService.Load(o.FieldPath);
+        (_uTurnSkipRowsChosen, UTurnSkipMode) = (choice.Rows, choice.Mode);
+        UTurnSkipRows = choice.Mode != 0 ? Math.Max(1, choice.Rows) : choice.Rows;
+        return Task.CompletedTask;
+    }
+
+    private void SaveUTurnSkipToField()
+    {
+        if (ActiveField?.DirectoryPath is { Length: > 0 } dir && !Services.YouTurn.UTurnSkipFileService.Save(dir, new(UTurnSkipMode, _uTurnSkipRowsChosen)))
+            _logger.LogWarning("[YouTurn] Could not save the U-turn skip choice in {FieldDirectory}", dir);
+    }
 
     private bool _isUTurnSkipRowsEnabled;
     public bool IsUTurnSkipRowsEnabled

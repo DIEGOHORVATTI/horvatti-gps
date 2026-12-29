@@ -118,9 +118,6 @@ public partial class MainViewModel : ObservableObject
 
     // Track-on-boundary detection: skip boundary disengage on first pass
 
-    // Track guidance state is now in MainViewModel.Guidance.cs
-    // YouTurn state is now in MainViewModel.YouTurn.cs
-
     private string _statusMessage = "Starting...";
     private string _networkStatus = "Disconnected";
     private double _gpsToPgnLatencyMs;
@@ -459,9 +456,6 @@ public partial class MainViewModel : ObservableObject
             }
         };
 
-        // Note: FPS subscription is set up in platform code (MainWindow.axaml.cs / MainView.axaml.cs)
-        // since ViewModels cannot reference Views directly
-
         // Note: NOT subscribing to DisplaySettings events - using direct property access instead
         // to avoid threading issues
 
@@ -698,8 +692,6 @@ public partial class MainViewModel : ObservableObject
             _logger.LogError(ex, "Error loading vehicle profile");
         }
     }
-
-    // NTRIP methods (ConnectToNtripAsync, DisconnectFromNtripAsync, HandleNtripProfileForFieldAsync) are in MainViewModel.Ntrip.cs
 
     private async Task InitializeAsync(Task udpStarted)
     {
@@ -960,8 +952,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    // IsYouTurnEnabled is now in MainViewModel.YouTurn.cs
-
     // Machine Hello and Data properties
     public bool IsMachineHelloOk
     {
@@ -994,8 +984,6 @@ public partial class MainViewModel : ObservableObject
         get => _isGpsDataOk;
         set => SetProperty(ref _isGpsDataOk, value);
     }
-
-    // NTRIP properties are in MainViewModel.Ntrip.cs
 
     // Tool position properties (for map rendering)
     public double ToolEasting
@@ -1035,14 +1023,6 @@ public partial class MainViewModel : ObservableObject
     }
 
     public bool IsToolPositionReady => _toolPositionService.IsToolPositionReady;
-
-    // OnAutoSteerStateUpdated is now in MainViewModel.Guidance.cs
-
-    // AutoSteer guidance state and event handlers
-    // are now in MainViewModel.Guidance.cs
-
-    // YouTurn methods (ProcessYouTurn, CreateYouTurnPath, CompleteYouTurn, etc.)
-    // are now in MainViewModel.YouTurn.cs
 
     private void OnCoverageBoundsExpanded(object? sender, BoundsExpandedEventArgs e)
     {
@@ -1173,8 +1153,6 @@ public partial class MainViewModel : ObservableObject
     {
         // This event is no longer used - status is polled every 100ms
     }
-
-    // NTRIP event handlers are in MainViewModel.Ntrip.cs
 
     private void UpdateStatusMessage()
     {
@@ -3027,8 +3005,6 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged();
         }
     }
-
-    // UTurnSkipRows and IsUTurnSkipRowsEnabled are now in MainViewModel.YouTurn.cs
 
     private const double DefaultHeadlandDistance = 12.0;
     private double _headlandDistance = DefaultHeadlandDistance;

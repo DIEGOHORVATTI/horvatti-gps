@@ -85,6 +85,7 @@ public partial class MainViewModel
         new("coverage", "the job's", OpenCoverage),
         new("coverage autosave", "once coverage is loaded", OpenCoverageAutosave),
         new("tram lines", "built from the systems and the track loaded above (checklist 6.10)", OpenTram),
+        new("U-turn skip", "the field's own choice, none carried over", OpenUTurnSkip),
         new("NTRIP", "the field's own profile, when it has one", OpenNtrip),
         new("elevation log", "on or off as set", OpenElevationLog),
         new("last field", "remembered for the next start", OpenRememberField),
