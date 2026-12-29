@@ -213,6 +213,7 @@ const Sounds = (() => {
 // iPadOS reports a desktop ("Macintosh") UA, so also treat a touch-capable "Macintosh".
 const IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
   || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+document.documentElement.classList.toggle('mobile', IS_MOBILE); // css/brand.css: the scroll bars
 let mobileQualityCapped = false;
 function applyMobileQualityCap() {
   if (mobileQualityCapped || !IS_MOBILE) return;

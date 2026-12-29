@@ -267,3 +267,14 @@ body:has(#bottomnav.open) .ln-panel { max-height: calc(100 * var(--vh) - var(--b
   background: var(--flyout-bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--edge);
   font: 500 14px/1.35 system-ui, sans-serif; }
 #tip[hidden] { display: none; }
+
+/* Scrolling: a thin mark in the panel's own ink, with no track and no arrows, not the browser's bar.
+   Firefox has no ::-webkit-scrollbar; setting scrollbar-color anywhere else would switch these off.
+   Phones and tablets keep their system's mark: it floats over the page and takes no room. */
+html:not(.mobile) ::-webkit-scrollbar { width: 12px; height: 12px; }
+html:not(.mobile) ::-webkit-scrollbar-track, html:not(.mobile) ::-webkit-scrollbar-corner { background: transparent; }
+html:not(.mobile) ::-webkit-scrollbar-button { display: none; }
+html:not(.mobile) ::-webkit-scrollbar-thumb { min-height: 44px; border: 4px solid transparent; border-radius: 6px; background: rgba(var(--ov),0.28) padding-box; }
+html:not(.mobile) ::-webkit-scrollbar-thumb:hover { border-width: 3px; background-color: rgba(var(--ov),0.5); }
+html:not(.mobile) ::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: var(--text); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(var(--ov),0.35) transparent; } }
