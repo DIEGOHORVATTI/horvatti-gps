@@ -22,6 +22,7 @@ document.getElementById('fm-logviewer').addEventListener('pointerdown', e => { e
 document.getElementById('fm-hotkeys').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('hotkeys', 'ln-filemenu', renderHotkeys); });
 document.getElementById('fm-simulator').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('sim.togglePanel'); lnCloseAll(); });
 document.getElementById('fm-help').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('help', 'ln-filemenu'); });
+document.getElementById('fm-update').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('about', 'ln-filemenu', renderAbout); if (updateState().kind !== 'ready') transport.send('update.check'); });
 document.getElementById('fm-about').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('about', 'ln-filemenu', renderAbout); });
 document.getElementById('fm-bugreport').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('bugreport', 'ln-filemenu', renderBugReport); });
 
@@ -146,7 +147,51 @@ for (const b of document.querySelectorAll('#help .help-link'))
 function renderAbout() {
   document.getElementById('ab-version').textContent = appInfo ? tr('Version {version}', { version: appInfo.version }) : '';
   document.getElementById('ab-git').textContent = appInfo ? appInfo.gitHash : '';
+  renderUpdate();
 }
+
+// Updates (UpdateService): the host downloads a new version by itself, the operator installs it.
+const UPDATE_PAGE = 'https://github.com/DIEGOHORVATTI/horvatti-gps/releases/latest';
+let updateLater = ''; // the version put off, until the page is loaded again
+function updateState() {
+  const [kind, version, percent] = ((appInfo && appInfo.updateStatus) || '').split('|');
+  return { kind, version, percent };
+}
+function renderUpdate() {
+  const { kind, version, percent } = updateState();
+  const text = {
+    checking: () => tr('Looking for a new version…'),
+    current: () => tr('You have the latest version.'),
+    offline: () => tr('Could not look for a new version. It tries again by itself when there is internet.'),
+    waiting: () => tr('Version {version} downloads once the tractor stops working.', { version }),
+    downloading: () => tr('Downloading version {version}: {percent}%', { version, percent }),
+    ready: () => tr('Version {version} is ready to install.', { version }),
+    manual: () => tr('Version {version} is out. Here it is installed by hand.', { version }),
+  }[kind];
+  document.getElementById('up-text').textContent = text ? text() : '';
+  const b = document.getElementById('up-btn');
+  b.style.display = !text || kind === 'checking' || kind === 'downloading' ? 'none' : '';
+  b.textContent = kind === 'ready' ? tr('Update') : kind === 'manual' ? tr('Download') : tr('Check for Updates');
+  const ready = document.getElementById('upready');
+  ready.firstElementChild.textContent = kind === 'ready' ? text() : '';
+  ready.classList.toggle('show', kind === 'ready' && updateLater !== version);
+}
+function installUpdate() {
+  showConfirm(tr('Update'), tr('The field is saved and Horvatti GPS closes to install the new version.'), () => transport.send('update.install'));
+}
+document.getElementById('up-btn').addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  const { kind } = updateState();
+  if (kind === 'ready') installUpdate();
+  else if (kind === 'manual') openExternal(UPDATE_PAGE);
+  else transport.send('update.check');
+});
+for (const b of document.querySelectorAll('#upready button')) b.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.do === 'install') { installUpdate(); return; }
+  updateLater = updateState().version;
+  renderUpdate();
+});
 
 // Bug Report
 // The report is a zip on the host. Download fetches it through the system browser, which saves

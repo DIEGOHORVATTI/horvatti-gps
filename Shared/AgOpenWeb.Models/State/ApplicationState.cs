@@ -47,6 +47,7 @@ public class ApplicationState : ObservableObject
     public AgShareState AgShare { get; } = new(); // remote AgShare action status/results (web-UI)
     public string BugReportStatus { get; set; } = string.Empty; // remote bug-report submit result (web-UI)
     public string BugReportSendStatus { get; set; } = string.Empty; // Send Report state of that dump (BugReportRemote)
+    public string UpdateStatus { get; set; } = string.Empty; // UpdateService.Status, for the page
     public RecordedPathState RecordedPath { get; } = new();
     public BoundaryRecState BoundaryRec { get; } = new();
     public UIState UI { get; } = new();

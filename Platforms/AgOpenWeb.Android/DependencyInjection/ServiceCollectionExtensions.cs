@@ -70,6 +70,7 @@ public static class ServiceCollectionExtensions
 
         // The tablet's own GPS, to see the map without a receiver (DeviceLocationService).
         services.AddSingleton<IDeviceLocationSource, AndroidLocationSource>();
+        services.AddSingleton<IUpdateInstaller, AndroidUpdateInstaller>();
 
         // Battery service — subscribes to the sticky ACTION_BATTERY_CHANGED
         // broadcast via Application.Context (no polling needed).

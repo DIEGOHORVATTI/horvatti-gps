@@ -25,6 +25,36 @@ public static partial class RemoteServerWiring
         "import.scan",      // lists the Import folder for a picker that opened
     };
 
+    /// <summary>The machine works or moves: no update is downloaded or installed.</summary>
+    internal static bool IsWorking(AgOpenWeb.ViewModels.MainViewModel vm) =>
+        vm.IsAutoSteerEngaged || vm.IsSectionMasterOn || vm.IsManualSectionMode || Math.Abs(vm.Speed) > 0.3; // m/s
+
+    private static void StartUpdates(AgOpenWeb.ViewModels.MainViewModel vm, IServiceProvider services)
+    {
+        var updates = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>();
+        var state = services.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+        var ui = services.GetRequiredService<IUiDispatcher>();
+        updates.Changed += () => ui.Post(() => state.UpdateStatus = updates.Status);
+        updates.Start(() => IsWorking(vm));
+    }
+
+    /// <summary>The operator chose to install the downloaded version: the app is replaced and ends, so only with the
+    /// machine standing still, and with the open field saved first.</summary>
+    private static void InstallUpdate(AgOpenWeb.ViewModels.MainViewModel vm, IServiceProvider services, AgOpenWeb.RemoteServer.RemoteServerHost server)
+    {
+        if (IsWorking(vm))
+        {
+            server.ShowToast(AgOpenWeb.Models.OperatorText.Say("Stop the tractor and turn off AutoSteer and the sections to update.").Wire);
+            return;
+        }
+        if (!vm.SaveOpenFieldForExit(TimeSpan.FromSeconds(10)))
+        {
+            server.ShowToast(AgOpenWeb.Models.OperatorText.Say("The field could not be saved, so the update was not installed.").Wire);
+            return;
+        }
+        _ = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>().InstallAsync(msg => server.ShowToast(msg.Wire));
+    }
+
     /// <summary>The device's own location is the GPS source from now: the simulator, AutoSteer and every section off.
     /// While it is on the section commands only switch off (MainViewModel.Commands.Track).</summary>
     internal static void StopWorkForDeviceLocation(AgOpenWeb.ViewModels.MainViewModel vm)

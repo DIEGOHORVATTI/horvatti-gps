@@ -787,7 +787,7 @@ public sealed class SceneProjector : System.IDisposable
                 (int)e.Level, e.Message))
             .ToList();
 
-        return new AppInfoDto(version, git, current, _languages, dirs, hotkeys, logs, _state.BugReportStatus ?? "", _state.BugReportSendStatus ?? "");
+        return new AppInfoDto(version, git, current, _languages, dirs, hotkeys, logs, _state.BugReportStatus ?? "", _state.BugReportSendStatus ?? "", _state.UpdateStatus);
     }
 
     private static AppDirDto DirInfo(string name, string path) =>
@@ -814,6 +814,7 @@ public sealed class SceneProjector : System.IDisposable
         h = h * 31 + AgOpenWeb.Services.Logging.LogStore.Instance.Version; // a line logged (no copy of the log, #604)
         h = h * 31 + (_state.BugReportStatus?.GetHashCode() ?? 0);
         h = h * 31 + (_state.BugReportSendStatus?.GetHashCode() ?? 0);
+        h = h * 31 + _state.UpdateStatus.GetHashCode();
         return h;
     }
 

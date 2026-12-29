@@ -315,7 +315,7 @@ function renderSettings() {
     if (document.getElementById('language').classList.contains('open')) renderLanguage();
     if (document.getElementById('logviewer').classList.contains('open')) renderLogViewer();
     if (document.getElementById('hotkeys').classList.contains('open')) renderHotkeys();
-    if (document.getElementById('about').classList.contains('open')) renderAbout();
+    if (document.getElementById('about').classList.contains('open')) renderAbout(); else renderUpdate();
     if (document.getElementById('bugreport').classList.contains('open')) renderBugReport();
   }
 }

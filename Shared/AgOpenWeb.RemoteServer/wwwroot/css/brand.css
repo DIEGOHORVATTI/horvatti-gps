@@ -126,8 +126,17 @@
 .devloc-can .devloc-btn { display: inline-block; }
 #sb-gpscard .devloc-btn { display: none; width: 100%; background: #1a7f37; color: #fff; justify-content: center; border-radius: 8px; }
 .devloc-can #sb-gpscard .devloc-btn { display: block; }
-#devloc { display: none; position: fixed; top: calc(var(--bar-bottom) + 10px); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
+#devloc, #upready { display: none; position: fixed; top: calc(var(--bar-bottom) + 10px); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
   z-index: 8; align-items: center; gap: 14px; padding: 6px 8px 6px 16px; border-radius: 10px; background: #ffc53d; color: #1c1500;
   max-width: calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px); font: 700 15px/1.25 system-ui, sans-serif; }
-#devloc.show { display: flex; }
+#devloc.show, #upready.show { display: flex; }
 #devloc .devloc-btn { display: block; flex: none; margin: 0; }
+
+/* A downloaded update: the offer on the map (under the device's GPS notice), and its state in About. */
+#upready { background: #1a7f37; color: #fff; }
+#devloc.show ~ #upready { top: calc(var(--bar-bottom) + 80px); }
+#upready button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: #16210f;
+  font: 700 14px system-ui, sans-serif; cursor: pointer; }
+#upready button + button { margin-left: -6px; background: transparent; color: #fff; }
+.ab-update { margin: 0 0 12px; text-align: center; color: var(--text); font: 600 14px/1.35 system-ui, sans-serif; }
+#up-btn { margin-top: 8px; }

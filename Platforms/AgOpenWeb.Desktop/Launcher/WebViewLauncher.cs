@@ -95,6 +95,12 @@ internal sealed class WebViewLauncher
     private async Task StartAsync()
     {
         var backend = new BackendHost();
+        // An update's installer waits for this process to end; the stop saves first.
+        AgOpenWeb.Desktop.Services.DesktopUpdateInstaller.Quit = () =>
+        {
+            Task.Run(backend.StopAsync).Wait(TimeSpan.FromSeconds(30));
+            Environment.Exit(0);
+        };
         try
         {
             // Off the UI thread: StartAsync builds the DI graph + VM pipeline and binds the host.

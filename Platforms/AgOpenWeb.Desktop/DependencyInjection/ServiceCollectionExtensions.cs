@@ -59,6 +59,7 @@ public static class ServiceCollectionExtensions
         // Linux /sys/class/power_supply). Reports Unavailable on machines with
         // no battery so the strip icon hides itself.
         services.AddSingleton<IBatteryService, AgOpenWeb.Desktop.Services.DesktopBatteryService>();
+        services.AddSingleton<IUpdateInstaller, AgOpenWeb.Desktop.Services.DesktopUpdateInstaller>();
 
         return services;
     }

@@ -211,7 +211,16 @@ jobs:
           foreach ($i in 1..40) {
             try { $page = (Invoke-WebRequest http://localhost:5174/ -UseBasicParsing -TimeoutSec 3).Content; break } catch { Start-Sleep 1 }
           }
+          # An update, as the app does it: the installer waits for the app to end, then starts it again.
+          $update = Start-Process dist\horvatti-gps-setup-x64.exe '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/waitpid=$($app.Id)" -PassThru
+          Start-Sleep 5
+          if ($update.HasExited) { throw 'the update did not wait for the app to end' }
           Stop-Process $app -Force; $app.WaitForExit()
+          if (-not $update.WaitForExit(120000)) { throw 'the update did not end' }
+          $again = $null
+          foreach ($i in 1..20) { $again = Get-Process AgOpenWeb.Desktop -ErrorAction SilentlyContinue; if ($again) { break }; Start-Sleep 1 }
+          if (-not $again) { throw 'the app did not come back after the update' }
+          $again | Stop-Process -Force; Start-Sleep 2
           if ($page -notmatch '<title[^>]*>Horvatti GPS<') { throw 'the installed app did not serve its page' }
           Start-Process "$dir\unins000.exe" '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           foreach ($i in 1..20) { if (-not (Test-Path "$dir\AgOpenWeb.Desktop.exe")) { break }; Start-Sleep 1 }
@@ -385,6 +394,11 @@ jobs:
           APK=$(find publish/android -type f -name "*-Signed.apk" | head -1)
           [ -n "$APK" ] || { echo "No signed APK found!"; exit 1; }
           cp "$APK" dist/agopenweb-android.apk
+          # Android refuses an update whose version code is not higher: 26.8.2 is 260802.
+          V=$(grep -oP 'VERSION\s+"\K[^"]+' sys/version.h); IFS=. read -r A B C <<< "$V"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | head -1 | tee badging.txt
+          grep -q "versionCode='$((A * 10000 + B * 100 + C))' versionName='$V'" badging.txt || { echo "::error::The APK's version is not $V"; exit 1; }
 
       - name: Upload bundle artifact
         uses: actions/upload-artifact@v4
@@ -445,10 +459,15 @@ jobs:
               TAG="${GITHUB_REF#refs/tags/}"
             fi
             echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-            echo "name=AgOpenWeb ${TAG}" >> "$GITHUB_OUTPUT"
-            # Numbered builds are prereleases too: GitHub's "Latest" would otherwise send people
-            # to a build older than the beta.
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            # The app compares its own version with the tag (UpdateService): apart, it would offer the update for ever.
+            if [ "$TAG" != "v$VERSION" ] || ! grep -q "<Version>$VERSION<" Platforms/AgOpenWeb.Desktop/AgOpenWeb.Desktop.csproj; then
+              echo "::error::The tag is $TAG but the app is $VERSION (sys/version.h) or the Desktop head differs."
+              exit 1
+            fi
+            echo "name=Horvatti GPS ${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "notes=deploy/notas-da-versao.md" >> "$GITHUB_OUTPUT"
+            # The latest numbered release is the one the app updates itself to (UpdateService).
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
             echo "beta=false" >> "$GITHUB_OUTPUT"
             echo "banner=> **Use the [Beta](${REPO_URL}/releases/tag/beta)** — it is rebuilt from \`${DEFAULT_BRANCH}\` on demand and daily when there are changes, and is the build to report issues against." >> "$GITHUB_OUTPUT"
           fi
@@ -458,7 +477,7 @@ jobs:
       # version tags ("v26.7.1", and the older "26.7.0" spelling), not by GitHub's default,
       # which would pick the rolling beta and list almost nothing.
       - name: Changes since the previous release
-        if: steps.meta.outputs.beta != 'true'
+        if: steps.meta.outputs.beta != 'true' && github.repository_owner == 'AgOpenGPS-Official' # here: deploy/notas-da-versao.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
@@ -501,6 +520,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.meta.outputs.name }}
           prerelease: ${{ steps.meta.outputs.prerelease }}
+          body_path: ${{ steps.meta.outputs.notes }} # when set, instead of the body
           body: |
             ## ${{ steps.meta.outputs.name }}
 

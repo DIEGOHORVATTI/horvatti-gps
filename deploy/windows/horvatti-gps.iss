@@ -59,6 +59,36 @@ Name: "{autodesktop}\Horvatti GPS"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#Rule}"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#Rule}"" dir=in action=allow program=""{app}\{#Exe}"" enable=yes profile=private,domain"; Flags: runhidden
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,Horvatti GPS}"; Flags: nowait postinstall skipifsilent
+; An update the app started itself (DesktopUpdateInstaller): the app comes back.
+Filename: "{app}\{#Exe}"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#Rule}"""; Flags: runhidden; RunOnceId: "firewall"
+
+[Code]
+function OpenProcess(Access: DWORD; Inherit: BOOL; Pid: DWORD): THandle; external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD; external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL; external 'CloseHandle@kernel32.dll stdcall';
+
+function UpdatedPid: Integer;
+begin
+  Result := StrToIntDef(ExpandConstant('{param:waitpid|0}'), 0);
+end;
+
+function IsUpdate: Boolean;
+begin
+  Result := UpdatedPid <> 0;
+end;
+
+// The app that started this update saves the field as it ends: its files are replaced after that.
+function InitializeSetup: Boolean;
+var
+  App: THandle;
+begin
+  Result := True;
+  if not IsUpdate then Exit;
+  App := OpenProcess($00100000 { SYNCHRONIZE }, False, UpdatedPid);
+  if App = 0 then Exit;
+  WaitForSingleObject(App, 60000);
+  CloseHandle(App);
+end;

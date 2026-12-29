@@ -113,6 +113,10 @@ public static partial class RemoteServerWiring
                                     var device = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
                                     if (arg == "1") device.TurnOn(); else device.TurnOff();
                                     return;
+                                case "update.check":
+                                    _ = services.GetRequiredService<AgOpenWeb.Services.Update.UpdateService>().CheckAsync(); return;
+                                case "update.install":
+                                    InstallUpdate(vm, services, server); return;
                                 case "sim.toggleEnable":
                                     if (!vm.IsSimulatorEnabled) // one source at a time
                                         services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>().TurnOff();
@@ -971,6 +975,7 @@ public static partial class RemoteServerWiring
                     var deviceLocation = services.GetRequiredService<AgOpenWeb.Services.Gps.DeviceLocationService>();
                     deviceLocation.TurnedOn += () => StopWorkForDeviceLocation(vm);
                     deviceLocation.Notice += msg => server.ShowToast(msg.Wire);
+                    StartUpdates(vm, services);
 
                     // AiO board messages (PGN 221), when "AiO Board Msgs" is on (#110).
                     if (services.GetService<IAutoSteerService>() is { } hwSteer)

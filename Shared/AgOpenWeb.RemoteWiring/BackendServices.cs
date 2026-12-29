@@ -63,6 +63,8 @@ public static class BackendServices
         services.AddSingleton<IGpsSimulationService, GpsSimulationService>();
         services.AddSingleton<AgOpenWeb.Services.Gps.DeviceLocationService>(); // a head with a receiver of its own adds IDeviceLocationSource
 
+        services.AddSingleton<AgOpenWeb.Services.Update.UpdateService>(); // a head that can update itself adds IUpdateInstaller
+
         // Other services
         services.AddSingleton<IFieldService, FieldService>();
         services.AddSingleton<INtripClientService, NtripClientService>();

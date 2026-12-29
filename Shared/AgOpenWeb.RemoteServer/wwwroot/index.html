@@ -1278,6 +1278,7 @@
     <div class="cfg-label" style="margin-top:10px">Help &amp; Info</div>
     <div class="fo-grid">
       <button class="fo-btn" id="fm-help">Help</button>
+      <button class="fo-btn" id="fm-update">Update</button>
       <button class="fo-btn" id="fm-about">About</button>
       <button class="fo-btn" id="fm-bugreport">Bug Report Dump</button>
     </div>
@@ -1636,7 +1637,6 @@
     <button class="fo-btn help-link" data-url="https://docs.agopenweb.org/">Documentation</button>
     <button class="fo-btn help-link" data-url="https://github.com/AgOpenGPS-Official/AgOpenWeb">GitHub Repository</button>
     <button class="fo-btn help-link" data-url="https://github.com/AgOpenGPS-Official/AgOpenWeb/discussions">Discussions / Forum</button>
-    <button class="fo-btn help-link" data-url="https://github.com/AgOpenGPS-Official/AgOpenWeb/releases">Check for Updates</button>
     <button class="fo-btn help-link" data-url="https://www.youtube.com/results?search_query=AgOpenGPS">YouTube Tutorials</button>
   </div>
   <!-- About. -->
@@ -1663,6 +1663,7 @@
     </div>
     <div class="ab-version" id="ab-version"></div>
     <div class="ab-git" id="ab-git"></div>
+    <div class="ab-update"><div id="up-text"></div><button class="cfg-act cfg-actwide" id="up-btn"></button></div>
     <div class="ab-desc">Cross-Platform Agricultural GPS Guidance</div>
     <div class="ab-desc" translate="no">AgOpenWeb © AgOpenWeb Contributors</div>
     <div class="ab-desc">Based on AgOpenGPS by Brian Tee</div>
@@ -1916,6 +1917,7 @@
   <div id="linklost"><div class="gl-title">No connection to Horvatti GPS</div><div class="gl-body">This screen is out of date. Reconnecting…<br>If it had control, AutoSteer and the sections were turned off.</div></div>
   <div id="gpslost"><div class="gl-title">GPS data lost</div><div class="gl-body">Reconnect the GPS module, or start the simulator.<br>Autosteer and sections are off.</div><button class="devloc-btn" data-on="1">Use this device's GPS</button></div>
   <div id="devloc"><span>This device's GPS: only for seeing the map</span><button class="devloc-btn" data-on="0">Turn off</button></div>
+  <div id="upready"><span></span><button data-do="install">Update</button><button data-do="later">Later</button></div>
   <div id="hwmsg"></div>
   <div id="osk" hidden></div>
   <div id="dialoghost">
