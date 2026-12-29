@@ -106,6 +106,7 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
     /// <summary>How long the second press has to come.</summary>
     public static readonly TimeSpan ConfirmWindow = TimeSpan.FromSeconds(15);
 
+    private double _speedMs;
     private DateTime _zeroSentUtc;
     private bool _zeroPending;
     private DateTime _confirmUtc;
@@ -129,6 +130,11 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
         if (!HasLiveData)
         {
             TestResult = "No roll reading yet: the IMU is not reporting.";
+            return;
+        }
+        if (RollZeroRule.Moving(_speedMs))
+        {
+            TestResult = RollZeroRule.StopFirst;
             return;
         }
         // A second press before the parser applies the new zero would add the same roll again.
@@ -199,6 +205,7 @@ public class RollCalibrationStepViewModel : WizardStepViewModel
     private void OnStateUpdated(object? sender, VehicleStateSnapshot snapshot)
     {
         LiveRoll = Math.Round(snapshot.Roll, 2);
+        _speedMs = snapshot.SpeedKmh / 3.6;
         HasLiveData = true;
         // The new zero is applied: the next press is a new zero, not a repeat.
         if (_zeroPending && Math.Abs(snapshot.Roll) < 0.3)

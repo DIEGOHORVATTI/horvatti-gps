@@ -123,6 +123,8 @@ document.getElementById('rc-invert').addEventListener('pointerdown', e => {
 // `send` is the steer wizard's own command.
 function askRollZero(e, send) {
   e.stopPropagation();
+  // A tractor on its way does not stand level (#1218); the host refuses it by the same speed (RollZeroRule).
+  if (lastTick && Math.abs(lastTick.speed) * 3.6 >= 0.5) { showToast(tr('Stop to zero the roll')); return; }
   const was = Number(cfgGet('roll.rollZero')) || 0, now = tick && Number.isFinite(tick.roll) ? tick.roll : 0;
   showConfirm(tr('Zero the tractor\'s roll?'),
     tr('Only with the tractor standing still on level ground: the roll it reads now becomes level. The zero goes from {was}° to about {v}°.',

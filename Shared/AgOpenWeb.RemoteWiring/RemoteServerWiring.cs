@@ -282,6 +282,11 @@ public static partial class RemoteServerWiring
                                 {
                                     var rollStore = services.GetRequiredService<AgOpenWeb.Models.Configuration.ConfigurationStore>();
                                     var rollState = services.GetRequiredService<AgOpenWeb.Models.State.ApplicationState>();
+                                    if (AgOpenWeb.Models.Configuration.RollZeroRule.Moving(rollState.Vehicle.Speed))
+                                    {
+                                        server.ShowToast(AgOpenWeb.Models.Configuration.RollZeroRule.StopFirst);
+                                        return;
+                                    }
                                     rollStore.Ahrs.RollZero += rollState.Vehicle.Roll;
                                     var cfg = services.GetRequiredService<AgOpenWeb.Services.Interfaces.IConfigurationService>();
                                     cfg.SaveProfiles(rollStore.ActiveVehicleProfileName, rollStore.ActiveToolProfileName);

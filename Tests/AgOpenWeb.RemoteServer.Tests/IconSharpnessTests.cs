@@ -21,7 +21,7 @@ public class IconSharpnessTests
     private static readonly string[] NotDrawn =
     {
         "ArticulatedFrontAoG", "ArticulatedRearAoG", "FrontWheels", "GroundTextureDark", "GroundTextureLight",
-        "HarvesterAoG", "TractorAoG", "appicon-192", "appicon-512", "appicon-maskable-512", "apple-touch-icon", "startup-logo",
+        "HarvesterAoG", "ToolAxle", "TractorAoG", "appicon-192", "appicon-512", "appicon-maskable-512", "apple-touch-icon", "startup-logo",
     };
 
     [Test]

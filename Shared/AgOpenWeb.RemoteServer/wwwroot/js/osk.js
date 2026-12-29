@@ -126,6 +126,25 @@ const OSK = (() => {
     pvLbl.textContent = lb && lb.tagName === 'LABEL' ? lb.textContent.trim() : '';
     echo();
   }
+  // The panel or dialog holding the field moves up while the keyboard covers the field, and back when it closes
+  // (#598). Only once the finger has been off the screen a moment: a panel moved in the middle of a tap puts another
+  // button under it.
+  const SETTLE_MS = 250;
+  let lifted = null, down = false, settling = 0;
+  function settle() { clearTimeout(settling); settling = setTimeout(lift, SETTLE_MS); }
+  function lift() {
+    if (down) return;                                                       // its release settles again
+    if (lifted) { lifted.style.translate = ''; lifted = null; }
+    if (!target) return;
+    pv.hidden = true;
+    const over = target.getBoundingClientRect().bottom + 8 - root.getBoundingClientRect().top;
+    let p = target.parentElement;
+    while (p && p !== document.body && !/fixed|absolute/.test(getComputedStyle(p).position)) p = p.parentElement;
+    if (over > 0 && p && p !== document.body) { p.style.translate = `0 ${-over / uiZoom}px`; lifted = p; }
+    place();
+  }
+  window.addEventListener('pointerdown', () => { down = true; }, true);
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => { down = false; settle(); }, true);
   function key(k) {
     const el = target; if (!el) return;
     if (k === 'SH') {
@@ -159,7 +178,7 @@ const OSK = (() => {
     if (!el.dataset.oskIm) el.dataset.oskIm = el.getAttribute('inputmode') ?? '';
     el.setAttribute('inputmode', 'none'); // no OS keyboard on top of ours
     sym = false;
-    render(); root.hidden = false; place();
+    render(); root.hidden = false; place(); settle();
     // Show the value selected. The tap that focused the field may still drop a caret on its
     // release, so select again once that has landed.
     selectAll(el);
@@ -172,7 +191,7 @@ const OSK = (() => {
       if (target.dataset.oskIm) target.setAttribute('inputmode', target.dataset.oskIm); else target.removeAttribute('inputmode');
       delete target.dataset.oskIm;
     }
-    target = null; fresh = false; root.hidden = true;
+    target = null; fresh = false; root.hidden = true; settle();
   }
   // The keyboard closed by itself (not OK or Cancel): said when it was just after a key, the FZ-G1's pen.
   function closedBy(cause) {
@@ -243,7 +262,7 @@ const OSK = (() => {
       close();
     }, 0);
   });
-  window.addEventListener('resize', () => { if (target) place(); });
+  window.addEventListener('resize', () => { if (target) { place(); settle(); } });
   return { close };
 })();
 // Uniform numeric input, everywhere. A tablet's decimal keypad (Android Samsung / iOS) has no

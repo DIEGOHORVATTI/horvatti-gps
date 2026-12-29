@@ -23,7 +23,8 @@ public class ZeroButtonsAskFirstTests
         const transport = { send: c => sent.push(c) }, rnSend = c => sent.push(c), cfgSend = (k, v) => sent.push(k + '=' + v);
         const cfgGet = key => key === 'roll.rollZero' ? -2.124 : undefined;
         const tr = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-        let iHoldControl = true, tick = { roll: 5.31 }, yes = null;
+        let iHoldControl = true, tick = { roll: 5.31 }, lastTick = { speed: 0 }, yes = null;
+        const showToast = text => out.push('  told: ' + text);
         let statusBar = { actualSteerAngle: 3.42 };
         const showConfirm = (title, text, ok) => { out.push('  ' + title + ' ' + text); yes = ok; };
         const told = () => sent.splice(0).join() || 'nothing';
@@ -99,6 +100,18 @@ public class ZeroButtonsAskFirstTests
               confirmed: roll.zeroCalibrate
             """;
         Assert.That(run, Is.EqualTo(("rc-zero" + asks + "\nvc-rollzero" + asks).Replace("\r\n", "\n")));
+    }
+
+    [Test]
+    public void The_roll_is_not_zeroed_while_the_tractor_moves()
+    {
+        string run = Node(Page + Function(Js("left-nav.js"), "askRollZero") + Wiring(Js("left-nav.js"), "rc-zero") + """
+
+            lastTick.speed = -1; // backing
+            press('rc-zero');
+            process.stdout.write(out.join('\n'));
+            """);
+        Assert.That(run, Is.EqualTo("rc-zero\n  touch: nothing\n  told: Stop to zero the roll\n  tap: nothing"));
     }
 
     [Test]

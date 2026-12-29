@@ -49,8 +49,8 @@ public class SteerWizardZeroChecksTests
         public void Tick(double seconds) => Now = Now.AddSeconds(seconds);
 
         /// <summary>A state update, as the host raises one per fix.</summary>
-        public void Update(double roll = 0) =>
-            Service.StateUpdated += Raise.Event<EventHandler<VehicleStateSnapshot>>(Service, new VehicleStateSnapshot { Roll = roll });
+        public void Update(double roll = 0, double speedKmh = 0) =>
+            Service.StateUpdated += Raise.Event<EventHandler<VehicleStateSnapshot>>(Service, new VehicleStateSnapshot { Roll = roll, SpeedKmh = speedKmh });
     }
 
     private static WasCalibrationStepViewModel WasStep(Module m)
@@ -65,6 +65,22 @@ public class SteerWizardZeroChecksTests
         var step = new RollCalibrationStepViewModel(Config(), m.Service) { Clock = () => m.Now };
         step.IsActive = true;
         return step;
+    }
+
+    [Test]
+    public void Zero_Roll_takes_nothing_while_the_tractor_moves()
+    {
+        Store.Ahrs.RollZero = 0;
+        var m = new Module();
+        var step = RollStep(m);
+        m.Update(roll: 2, speedKmh: 6);
+        step.ZeroRollCommand.Execute(null);
+        Assert.That(step.RollZero, Is.EqualTo(0), "the roll of a tractor on its way is not its level (#1218)");
+        Assert.That(step.TestResult, Is.EqualTo(RollZeroRule.StopFirst));
+
+        m.Update(roll: 2, speedKmh: 0.2);
+        step.ZeroRollCommand.Execute(null);
+        Assert.That(step.RollZero, Is.EqualTo(2), "standing, it is");
     }
 
     [Test]
