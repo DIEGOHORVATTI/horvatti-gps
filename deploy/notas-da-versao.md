@@ -1,4 +1,4 @@
-Primeira versão do Horvatti GPS com atualização pelo próprio aplicativo.
+Tela nova: ícones redesenhados e botões mais perto da mão.
 
 ## Baixar
 
@@ -13,9 +13,11 @@ No Windows, o aviso "O Windows protegeu o computador" aparece porque o instalado
 
 ## Novidades
 
-- **Atualização automática**: com internet e o trator parado, o app baixa a versão nova sozinho e avisa. Você escolhe quando instalar. No Linux e no Mac, ele só avisa.
-- **GPS do aparelho** (Android): para ver onde você está no mapa sem a antena do trator. O piloto automático e as seções ficam bloqueados.
-- **Foto de satélite de 2 metros** do INPE na sua região, guardada para usar sem internet.
-- **Simulador** no Brasil, com o lugar escolhido por você.
+- **Ícones novos** em todo o aplicativo, num traço só, para o tema escuro e o claro. As cores continuam iguais: verde ligado, vermelho desligado, âmbar manual, cinza indisponível.
+- **Seções**: o botão manual mostra **M** e o automático mostra **A**.
+- **Desenhos de medidas** do veículo e do implemento refeitos, com a seta entre os pontos que você mede.
+- **Menu da linha A/B**: os botões de passada não ficam mais um em cima do outro.
+
+Se você já tem a 26.8.2 no Android ou no Windows, o aplicativo baixa esta versão sozinho e avisa.
 
 Instale a versão nova por cima da antiga: talhões, máquinas e configurações ficam.
