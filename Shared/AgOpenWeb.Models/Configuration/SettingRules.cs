@@ -164,6 +164,8 @@ public static class SettingRules
         R<AutoSteerConfig>(nameof(AutoSteerConfig.ProportionalGain), "autosteer.proportionalGain", "Proportional gain", 1, 200, whole: true),
         R<AutoSteerConfig>(nameof(AutoSteerConfig.MaxPwm), "autosteer.maxPwm", "Max PWM", 50, 255, whole: true),
         R<AutoSteerConfig>(nameof(AutoSteerConfig.MinPwm), "autosteer.minPwm", "Min PWM", 1, 200, whole: true),
+        R<AutoSteerConfig>(nameof(AutoSteerConfig.SideBalance), "autosteer.sideBalance", "Left / right balance", -AutoSteerConfig.SideLimit, AutoSteerConfig.SideLimit, whole: true),
+        R<AutoSteerConfig>(nameof(AutoSteerConfig.SideMinExtra), null, "Minimum To Move of one side", -AutoSteerConfig.SideLimit, AutoSteerConfig.SideLimit, whole: true),
         R<AutoSteerConfig>(nameof(AutoSteerConfig.TurnSensorCounts), "autosteer.turnSensorCounts", "Turn sensor counts", 0, 255, whole: true),
         R<AutoSteerConfig>(nameof(AutoSteerConfig.PressureTripPoint), "autosteer.pressureTripPoint", "Pressure trip point", 0, 99, SettingUnit.Percent, whole: true),
         R<AutoSteerConfig>(nameof(AutoSteerConfig.CurrentTripPoint), "autosteer.currentTripPoint", "Current trip point", 0, 99, SettingUnit.Percent, whole: true),
