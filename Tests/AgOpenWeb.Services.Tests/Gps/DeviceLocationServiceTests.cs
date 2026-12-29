@@ -49,7 +49,7 @@ public class DeviceLocationServiceTests
         _gps.ClearReceivedCalls(); _steer.ClearReceivedCalls(); _sent.Clear(); _told.Clear();
         _gps.IsGpsLive.Returns(false);
         _gps.When(g => g.UpdateGpsData(Arg.Any<GpsData>())).Do(c => _sent.Add(c.Arg<GpsData>()));
-        var service = new DeviceLocationService(_gps, _steer, _state, new InlineUiDispatcher(), _timers, source);
+        var service = new DeviceLocationService(_gps, _steer, _state.DeviceLocation, new InlineUiDispatcher(), _timers, source);
         service.Notice += _told.Add;
         return service;
     }

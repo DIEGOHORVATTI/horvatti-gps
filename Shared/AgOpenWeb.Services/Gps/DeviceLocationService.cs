@@ -46,10 +46,10 @@ public sealed class DeviceLocationService
     private double _heading;
     private int _run; // a callback of a run that has ended is dropped
 
-    public DeviceLocationService(IGpsService gps, IAutoSteerService steer, ApplicationState state,
+    public DeviceLocationService(IGpsService gps, IAutoSteerService steer, DeviceLocationState state,
         IUiDispatcher loop, IUiTimerFactory timers, IDeviceLocationSource? source = null)
     {
-        (_gps, _steer, _state, _loop, _source) = (gps, steer, state.DeviceLocation, loop, source);
+        (_gps, _steer, _state, _loop, _source) = (gps, steer, state, loop, source);
         _state.IsAvailable = source != null;
         _timer = timers.Create();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
