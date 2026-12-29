@@ -1,9 +1,9 @@
-/* Right nav, the lower-right cluster (roll gauge, camera pad), the chart cards. */
+/* Right nav, the roll gauge, the camera pad, the chart cards. */
 
 /* Right-nav operational toolbar. Vertical button stack on the right edge,
    colour-coded by live state; its commands need control. */
 /* Bar chrome + button look match the left nav (the canonical style); state colours below. */
-#rightnav { position: fixed; right: var(--sar); top: calc(var(--bar-bottom) + 10px); display: none; flex-direction: column;
+#rightnav { position: fixed; right: var(--sar); bottom: calc(52px + var(--sab)); display: none; flex-direction: column;
             gap: 6px; align-items: stretch; padding: 8px; border-radius: 10px 0 0 10px;
             background: var(--float-bg); border: 1px solid var(--border-2); border-right: 0;
             box-shadow: 0 6px 20px rgba(0,0,0,0.5); touch-action: manipulation;
@@ -24,13 +24,12 @@
 #rn-readonly { color: #ff7a3d; font: 600 10px ui-monospace, monospace; text-align: center; min-height: 12px; }
 /* Dimmed when this client doesn't hold control — the buttons are inert. */
 #rightnav.locked .rn-btn { opacity: 0.5; cursor: default; }
-/* Lower-right cluster: roll gauge + camera/mode pad. Clock separate. */
-#lowerright { position: fixed; right: calc(14px + var(--sar)); bottom: calc(72px + var(--sab)); display: flex; flex-direction: column;
+/* Upper-right cluster: camera/mode pad. The work buttons are below it, near the hand. */
+#mapcorner { position: fixed; right: calc(14px + var(--sar)); top: calc(var(--bar-bottom) + 10px); display: flex; flex-direction: column-reverse;
   align-items: flex-end; gap: 10px; pointer-events: none; }
-/* The 200px-wide gauge is wider than the 136px campad below it; nudge it right
-   by (200−136)/2 so its (centred) graphic sits over the campad, not flush-right.
-   The empty right margin of the SVG absorbs the overflow — no visible clipping. */
-#rollgauge { filter: drop-shadow(0 1px 2px #000); margin-right: -32px; }
+/* The roll gauge, left of the work buttons; placeCorner (js/skia-setup.js) keeps it beside them. */
+#rollgauge { position: fixed; right: calc(14px + var(--sar)); bottom: calc(52px + var(--sab)); pointer-events: none;
+  filter: drop-shadow(0 1px 2px #000); }
 #campad { display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 44px 44px 44px;
   gap: 2px; pointer-events: auto; }
 #campad button { border: 0; cursor: pointer; color: var(--text-2); font: 700 20px system-ui, sans-serif;

@@ -208,7 +208,7 @@ body.fs-on #sb-role { margin-left: 75px; }
 /* Touch cancel for bare map-tap flows (flag placement) that have no draw toolbar. Shown
    by startMapTap only when the toolbar isn't up, so it never doubles the toolbar Cancel. */
 /* Ref Nudge panel (#489) and Smooth Curve panel (#929): beside the right nav, under the status bar. */
-.rf-panel { position: fixed; top: calc(var(--bar-bottom) + 10px); right: calc(var(--sar) + 96px); z-index: 33;
+.rf-panel { position: fixed; top: calc(var(--bar-bottom) + 10px); right: calc(var(--sar) + 160px); z-index: 33;
   display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px;
   background: var(--float-bg); border: 1px solid var(--border-2); color: var(--text); font-family: system-ui, sans-serif; }
 .rf-panel[hidden] { display: none; }
@@ -284,7 +284,7 @@ body.maptap #ck { cursor: crosshair; }
    buttons, not on this box: the box sits over the map on a layer of its own, where the
    browser's GPU draws a filter, and some ARM boards' drivers drew that one as a black
    rectangle over the map. */
-#uturn-indicator { position: fixed; top: calc(var(--bar-bottom) + 50px); right: calc(126px + var(--sar));
+#uturn-indicator { position: fixed; top: calc(var(--bar-bottom) + 50px); right: calc(160px + var(--sar));
   display: flex; align-items: center; gap: 14px; z-index: 20; pointer-events: none; }
 .uti-arrow, #uti-distval, .uti-type { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)); }
 #uturn-indicator[hidden] { display: none; }

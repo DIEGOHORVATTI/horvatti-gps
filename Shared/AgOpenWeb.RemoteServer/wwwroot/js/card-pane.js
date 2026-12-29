@@ -92,9 +92,9 @@ const CardPane = (() => {
     // Each card's share of the pane, in its own (zoomed) pixels: stacked, or side by side in Full.
     const inTab = open.slice(tab * 2, tab * 2 + 2), n = inTab.length;
     const p = pads();
-    // The tab under the side nav (the left nav's top row when the right nav isn't shown).
+    // The tab under the side nav (on the right, the map's controls).
     const ln = document.getElementById('leftnav').getBoundingClientRect();
-    const rn = document.getElementById('rightnav').getBoundingClientRect();
+    const rn = document.getElementById('mapcorner').getBoundingClientRect();
     const under = (layout === 'left' ? ln.bottom : rn.height ? rn.bottom : ln.top) / uiZoom + 8;
     // Shorter when the screen leaves less room under the nav (a 10" tablet), never under 64 px;
     // with no room at all (a big UI size, where the nav itself scrolls) it sits at the bottom.

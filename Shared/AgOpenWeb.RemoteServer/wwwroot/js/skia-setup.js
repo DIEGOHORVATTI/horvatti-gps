@@ -65,36 +65,35 @@ function zoomRect(el) {
   if (k === 1) return r;
   return { left: r.left * k, right: r.right * k, top: r.top * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k };
 }
-// The right nav grows down from the top, the bottom bar up from the bottom, and the gauge
-// + camera pad and the clock sit in the bottom-right corner between them. When they meet
-// (a big UI size, a short screen, many buttons) the corner moves rather than being
-// covered: the gauge + pad beside the nav, and the clock and gauge + pad above the bar.
+// The work buttons (the right nav) stand in the bottom-right corner, on the clock, with the roll
+// gauge at their left, and the camera pad in the top-right one. When they meet the bottom bar or each other (a big UI size, a short
+// screen, many buttons) they move rather than being covered: the clock, the nav and the gauge above
+// the bar, the pad beside the nav, the gauge beside both.
 function placeCorner() {
-  const rn = document.getElementById('rightnav'), lr = document.getElementById('lowerright');
-  const clock = document.getElementById('clock'), bar = document.getElementById('bottomstack');
-  if (!rn || !lr || !clock || !bar) return;
-  lr.style.right = ''; lr.style.bottom = ''; clock.style.bottom = '';
+  const rn = document.getElementById('rightnav'), mc = document.getElementById('mapcorner');
+  const clock = document.getElementById('clock'), bar = document.getElementById('bottomstack'), roll = document.getElementById('rollgauge');
+  if (!rn || !mc || !clock || !bar || !roll) return;
+  mc.style.right = ''; rn.style.bottom = ''; rn.style.maxHeight = ''; clock.style.bottom = '';
   const b = zoomRect(bar);
   // Screen pixels from the bottom edge to y, in the zoomed pixels bottom is set in.
-  const above = (y, gap) => `${(innerHeight - y) / uiZoom + gap}px`;
-  const meets = q => b.height > 0 && q.left < b.right && q.right > b.left && q.bottom > b.top;
-  if (meets(zoomRect(clock))) clock.style.bottom = above(b.top, 8);
-  // Lift the gauge + pad clear of the bar and the clock; lifting can carry it into the
-  // nav, and moving it beside the nav can bring it over the bar, so lift again after.
-  const lift = () => {
-    lr.style.bottom = '';
-    const r = zoomRect(lr), c = zoomRect(clock);
-    let top = Infinity;
-    if (meets(r)) top = b.top;
-    if (r.left < c.right && r.right > c.left && r.bottom > c.top) top = Math.min(top, c.top);
-    if (top < Infinity) lr.style.bottom = above(top, 10);
-  };
-  lift();
-  const nav = zoomRect(rn), r = zoomRect(lr);
-  if (nav.height > 0 && nav.bottom > r.top && nav.left < r.right) {
-    lr.style.right = `calc(14px + var(--sar) + ${nav.width / uiZoom}px)`;
-    lift();
-  }
+  const above = (y, gap) => (innerHeight - y) / uiZoom + gap;
+  const meets = (q, r) => q.height > 0 && r.height > 0 && q.left < r.right && q.right > r.left && q.bottom > r.top && q.top < r.bottom;
+  if (meets(zoomRect(clock), b)) clock.style.bottom = above(b.top, 8) + 'px';
+  let base = Math.max(meets(zoomRect(rn), b) ? above(b.top, 10) : 0, above(zoomRect(clock).top, 8));
+  // A phone on its side has room for one or two buttons there, and AutoSteer is the last: over the bar's end then.
+  const short = (innerHeight - zoomRect(document.getElementById('statusbar')).bottom) / uiZoom - base < 260;
+  if (short) base = 8;
+  rn.style.zIndex = short ? 11 : ''; // over the bottom bar
+  rn.style.bottom = base + 'px';
+  // No taller than the room up to the status bar: it scrolls then.
+  rn.style.maxHeight = `calc(${innerHeight / uiZoom - base - 10}px - var(--bar-bottom))`;
+  const nav = zoomRect(rn);
+  if (meets(nav, zoomRect(mc))) mc.style.right = `calc(14px + var(--sar) + ${nav.width / uiZoom}px)`;
+  const beside = q => { roll.style.right = (innerWidth - q.left) / uiZoom + 8 + 'px'; };
+  roll.style.right = ''; roll.style.bottom = short ? '' : base + 'px';
+  if (nav.height > 0) beside(nav);
+  if (meets(zoomRect(roll), b)) roll.style.bottom = above(b.top, 8) + 'px';
+  if (meets(zoomRect(roll), zoomRect(mc))) beside(zoomRect(mc));
 }
 if (window.ResizeObserver) {
   const ro = new ResizeObserver(placeCorner);
