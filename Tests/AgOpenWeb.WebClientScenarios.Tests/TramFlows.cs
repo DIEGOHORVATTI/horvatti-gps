@@ -145,7 +145,7 @@ public static class TramFlows
     private static async Task<bool> OpenTramTabAsync(FlowOp op)
     {
         await op.CloseDialogAsync();
-        if (!await op.OpenMenuAsync("ln-fieldtools", "fieldtools", "Field Tools")) return false;
+        if (!await op.OpenMenuAsync("ln-fieldops", "fieldops", "Field Tools")) return false;
         if (!await op.TapAsync("#ft-fieldbuilder", "Field Builder")) return false;
         if (!await op.WaitOpenAsync("fieldbuilder")) { op.S.Problem(Severity.Bug, "FLOW-MENU-DID-NOT-OPEN", "Field Builder did not open"); return false; }
         return await op.TapAsync("#fieldbuilder .fb-tab[data-fbtab=tram]", "the Tram tab");

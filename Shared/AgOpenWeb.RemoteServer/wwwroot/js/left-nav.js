@@ -11,7 +11,7 @@
 // to ConfigurationStore). Grows one entry per sub-phase.
 // Navigation: top-level buttons open a panel; sub-panels (vehicle/tool config) are
 // reached from the hub and carry a Back button. One panel open at a time.
-const LN_NAV_PANELS = ['screenalerts', 'tools', 'rollcorr', 'fieldtools', 'fieldbuilder', 'offsetfix', 'importtracks', 'recpath', 'boundarymenu', 'boundaryplayer', 'kmlboundary', 'vehtoolhub', 'vehiclecfg', 'toolcfg', 'autosteercfg', 'networkio', 'ntripsettings', 'systemdata', 'ntripprofiles', 'ntripeditor', 'smartwas', 'fieldops', 'fieldsandjobs', 'newfield', 'fromexisting', 'isoimport', 'kmlimport', 'resumejob', 'agsettings', 'agupload', 'agdownload', 'filemenu', 'appsettings', 'language', 'viewsettings', 'logviewer', 'hotkeys', 'help', 'about', 'bugreport'];
+const LN_NAV_PANELS = ['search', 'screenalerts', 'tools', 'rollcorr', 'fieldbuilder', 'offsetfix', 'importtracks', 'recpath', 'boundarymenu', 'boundaryplayer', 'kmlboundary', 'vehtoolhub', 'vehiclecfg', 'toolcfg', 'autosteercfg', 'networkio', 'ntripsettings', 'systemdata', 'ntripprofiles', 'ntripeditor', 'smartwas', 'fieldops', 'fieldsandjobs', 'newfield', 'fromexisting', 'isoimport', 'kmlimport', 'resumejob', 'agsettings', 'agupload', 'agdownload', 'filemenu', 'appsettings', 'language', 'viewsettings', 'logviewer', 'hotkeys', 'help', 'about', 'bugreport'];
 // Watch-the-tractor panels opt OUT of the light-dismiss scrim — the map must stay
 // interactive (pan/zoom to follow the tractor while capturing). They close only via
 // the header (Back / ✕).
@@ -21,6 +21,8 @@ const NO_SCRIM = new Set(['smartwas', 'recpath', 'boundaryplayer', 'fieldbuilder
 const lnScrim = document.getElementById('ln-scrim');
 // The panels whose settings belong to the vehicle and implement profiles.
 const PROFILE_PANELS = ['vehiclecfg', 'toolcfg', 'autosteercfg'];
+// These sit in the Menu panel: while one of theirs is open, Menu is the button lit on the bar.
+const LN_IN_MENU = new Set(['ln-vehicle', 'ln-autosteer', 'ln-network', 'ln-tools']);
 function lnCloseAll() {
   if (PROFILE_PANELS.some(id => document.getElementById(id).classList.contains('open'))) {
     // A box still being typed in sends its value when it loses focus, after this tap: blur it
@@ -32,14 +34,7 @@ function lnCloseAll() {
   cfgEditedSinceOpen = false;
   for (const id of LN_NAV_PANELS) document.getElementById(id).classList.remove('open');
   lnScrim.classList.remove('open');
-  document.getElementById('ln-screenalerts').classList.remove('active');
-  document.getElementById('ln-vehicle').classList.remove('active');
-  document.getElementById('ln-autosteer').classList.remove('active');
-  document.getElementById('ln-network').classList.remove('active');
-  document.getElementById('ln-fieldops').classList.remove('active');
-  document.getElementById('ln-filemenu').classList.remove('active');
-  document.getElementById('ln-tools').classList.remove('active');
-  document.getElementById('ln-fieldtools').classList.remove('active');
+  for (const id of ['ln-filemenu', 'ln-fieldops', 'ln-screenalerts', 'ln-search']) document.getElementById(id).classList.remove('active');
 }
 // Panels that show fields, jobs, tracks or profiles from disk. The host reads those lists when
 // they change, not in its loop (#604); opening one asks it to read them again, which also shows
@@ -50,9 +45,10 @@ function lnOpen(panelId, navBtnId, onOpen) {
   // Opening a menu leaves an AB line being drawn on the map, like Esc (#399).
   if (abFlow === 'straight' || abFlow === 'curve') abCancel();
   lnCloseAll();
+  bnCloseFlys();
   document.getElementById(panelId).classList.add('open');
   if (!NO_SCRIM.has(panelId)) lnScrim.classList.add('open'); // transparent light-dismiss
-  if (navBtnId) document.getElementById(navBtnId).classList.add('active');
+  if (navBtnId) document.getElementById(LN_IN_MENU.has(navBtnId) ? 'ln-filemenu' : navBtnId).classList.add('active');
   if (LIST_PANELS.has(panelId)) transport.send('lists.refresh');
   if (onOpen) onOpen();
 }
@@ -138,12 +134,6 @@ for (const b of document.querySelectorAll('.tl-chartbtn'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); toggleChart(b.dataset.chart); });
 for (const b of document.querySelectorAll('.chart-x'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); setChartOpen(b.dataset.chart, false); });
-// Field Tools fly-out.
-document.getElementById('ln-fieldtools').addEventListener('pointerdown', e => {
-  e.stopPropagation();
-  const anyOpen = ['fieldtools', 'offsetfix'].some(id => document.getElementById(id).classList.contains('open'));
-  if (anyOpen) lnCloseAll(); else lnOpen('fieldtools', 'ln-fieldtools');
-});
 // Field Tools work on the open field; without one, say so instead of asking (#305).
 function requireField() {
   if (scene && scene.hasField) return true;
@@ -158,23 +148,23 @@ document.getElementById('ft-deleteapplied').addEventListener('pointerdown', e =>
     () => transport.send('field.deleteApplied'));
 });
 document.getElementById('ft-offsetfix').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('offsetfix', 'ln-fieldtools', renderOffsetFix);
+  e.stopPropagation(); lnOpen('offsetfix', 'ln-fieldops', renderOffsetFix);
 });
 document.getElementById('of-back').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('fieldtools', 'ln-fieldtools');
+  e.stopPropagation(); lnOpen('fieldops', 'ln-fieldops', renderFieldOps);
 });
 document.getElementById('ft-importtracks').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('importtracks', 'ln-fieldtools', renderImportTracks);
+  e.stopPropagation(); lnOpen('importtracks', 'ln-fieldops', renderImportTracks);
 });
 document.getElementById('it-back').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('fieldtools', 'ln-fieldtools');
+  e.stopPropagation(); lnOpen('fieldops', 'ln-fieldops', renderFieldOps);
 });
 // Recorded Path.
 document.getElementById('ft-recpath').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('recpath', 'ln-fieldtools', renderRecPath);
+  e.stopPropagation(); lnOpen('recpath', 'ln-fieldops', renderRecPath);
 });
 document.getElementById('rp-back').addEventListener('pointerdown', e => {
-  e.stopPropagation(); lnOpen('fieldtools', 'ln-fieldtools');
+  e.stopPropagation(); lnOpen('fieldops', 'ln-fieldops', renderFieldOps);
 });
 document.getElementById('rp-tab-rec').addEventListener('pointerdown', e => { e.stopPropagation(); recPathTab = 0; renderRecPath(); });
 document.getElementById('rp-tab-play').addEventListener('pointerdown', e => { e.stopPropagation(); recPathTab = 1; renderRecPath(); });
@@ -188,6 +178,6 @@ document.getElementById('rp-resume').addEventListener('pointerdown', e => { e.st
 document.getElementById('rp-reverse').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('recpath.reverse'); });
 // Boundary recording menu.
 document.getElementById('ft-boundary').addEventListener('pointerdown', e => {
-  e.stopPropagation(); if (!requireField()) return; transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldtools', renderBoundaryMenu);
+  e.stopPropagation(); if (!requireField()) return; transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldops', renderBoundaryMenu);
 });
-document.getElementById('bm-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('fieldtools', 'ln-fieldtools'); });
+document.getElementById('bm-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('fieldops', 'ln-fieldops', renderFieldOps); });

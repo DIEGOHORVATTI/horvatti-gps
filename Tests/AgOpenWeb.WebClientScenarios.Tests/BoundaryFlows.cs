@@ -74,7 +74,7 @@ public static class BoundaryFlows
 
     private static async Task<bool> OpenBoundaryMenuAsync(FlowOp op)
     {
-        if (!await op.OpenMenuAsync("ln-fieldtools", "fieldtools", "Field Tools")) return false;
+        if (!await op.OpenMenuAsync("ln-fieldops", "fieldops", "Field Tools")) return false;
         if (!await op.TapAsync("#ft-boundary", "Boundary")) return false;
         if (await op.WaitOpenAsync("boundarymenu")) return true;
         op.S.Problem(Severity.Bug, "FLOW-MENU-DID-NOT-OPEN", "Field Tools › Boundary did not open");
@@ -83,7 +83,7 @@ public static class BoundaryFlows
 
     private static async Task<bool> OpenHeadlandTabAsync(FlowOp op)
     {
-        if (!await op.OpenMenuAsync("ln-fieldtools", "fieldtools", "Field Tools")) return false;
+        if (!await op.OpenMenuAsync("ln-fieldops", "fieldops", "Field Tools")) return false;
         if (!await op.TapAsync("#ft-fieldbuilder", "Field Builder")) return false;
         if (!await op.WaitOpenAsync("fieldbuilder")) { op.S.Problem(Severity.Bug, "FLOW-MENU-DID-NOT-OPEN", "Field Builder did not open"); return false; }
         return await op.TapAsync("#fieldbuilder .fb-tab[data-fbtab=headland]", "the Headland tab");

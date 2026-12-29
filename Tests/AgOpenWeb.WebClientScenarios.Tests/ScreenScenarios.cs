@@ -18,15 +18,14 @@ public static class ScreenScenarios
     {
         ("File menu", new[] { "#ln-filemenu" }),
         ("Screen & Alerts", new[] { "#ln-screenalerts" }),
-        ("Tools", new[] { "#ln-tools" }),
-        ("Vehicle & Tool", new[] { "#ln-vehicle" }),
-        ("Vehicle settings", new[] { "#ln-vehicle", "#vth-vehconfig" }),
-        ("Tool settings", new[] { "#ln-vehicle", "#vth-toolconfig" }),
-        ("AutoSteer", new[] { "#ln-autosteer" }),
-        ("AutoSteer, full", new[] { "#ln-autosteer", "#as-expand" }),
+        ("Tools", new[] { "#ln-filemenu", "#ln-tools" }),
+        ("Vehicle & Tool", new[] { "#ln-filemenu", "#ln-vehicle" }),
+        ("Vehicle settings", new[] { "#ln-filemenu", "#ln-vehicle", "#vth-vehconfig" }),
+        ("Tool settings", new[] { "#ln-filemenu", "#ln-vehicle", "#vth-toolconfig" }),
+        ("AutoSteer", new[] { "#ln-filemenu", "#ln-autosteer" }),
+        ("AutoSteer, full", new[] { "#ln-filemenu", "#ln-autosteer", "#as-expand" }),
         ("Field Operations", new[] { "#ln-fieldops" }),
-        ("Field Tools", new[] { "#ln-fieldtools" }),
-        ("Network", new[] { "#ln-network" }),
+        ("Network", new[] { "#ln-filemenu", "#ln-network" }),
     };
 
     public static async Task RunAsync(Run run)

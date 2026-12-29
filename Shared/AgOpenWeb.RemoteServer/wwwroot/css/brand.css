@@ -47,7 +47,7 @@
 
 /* Day theme: the readouts drawn straight on the map are ink with a paper halo, not white with a black
    shadow, which the sun on the screen washes out. */
-[data-theme="day"] :is(#pass-hud, #lb .lb-avg, #uti-distval, #clock) {
+[data-theme="day"] :is(#pass-hud, #lb .lb-avg, #uti-distval) {
   color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
 }
 [data-theme="day"] #lb .lb-avg { color: #6b4e00; }
@@ -121,13 +121,13 @@
 #map-credit.show { display: block; }
 
 /* This device's own GPS: the offer (the GPS card, the GPS lost box) and the notice while it is used. */
-.devloc-btn { display: none; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 0; border-radius: 8px;
+.devloc-btn { display: none; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 0; border-radius: var(--r);
   background: #fff; color: #16210f; font: 700 14px system-ui, sans-serif; pointer-events: auto; cursor: pointer; }
 .devloc-can .devloc-btn { display: inline-block; }
-#sb-gpscard .devloc-btn { display: none; width: 100%; background: #1a7f37; color: #fff; justify-content: center; border-radius: 8px; }
+#sb-gpscard .devloc-btn { display: none; width: 100%; background: #1a7f37; color: #fff; justify-content: center; border-radius: var(--r); }
 .devloc-can #sb-gpscard .devloc-btn { display: block; }
 #devloc, #upready { display: none; position: fixed; top: calc(var(--bar-bottom) + 10px); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
-  z-index: 8; align-items: center; gap: 14px; padding: 6px 8px 6px 16px; border-radius: 10px; background: #ffc53d; color: #1c1500;
+  z-index: 8; align-items: center; gap: 14px; padding: 6px 8px 6px 16px; border-radius: var(--r); background: #ffc53d; color: #1c1500;
   max-width: calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px); font: 700 15px/1.25 system-ui, sans-serif; }
 #devloc.show, #upready.show { display: flex; }
 #devloc .devloc-btn { display: block; flex: none; margin: 0; }
@@ -135,7 +135,7 @@
 /* A downloaded update: the offer on the map (under the device's GPS notice), and its state in About. */
 #upready { background: #1a7f37; color: #fff; }
 #devloc.show ~ #upready { top: calc(var(--bar-bottom) + 80px); }
-#upready button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: #16210f;
+#upready button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r); background: #fff; color: #16210f;
   font: 700 14px system-ui, sans-serif; cursor: pointer; }
 #upready button + button { margin-left: -6px; background: transparent; color: #fff; }
 .ab-update { margin: 0 0 12px; text-align: center; color: var(--text); font: 600 14px/1.35 system-ui, sans-serif; }
@@ -143,7 +143,7 @@
 
 /* The ground photos are on their way (above the credit). */
 #map-loading { display: none; position: fixed; left: calc(var(--sal, 0px) + 6px); bottom: calc(var(--sab, 0px) + 34px); z-index: 3;
-  align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff;
+  align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--r); background: rgba(0,0,0,0.72); color: #fff;
   font: 600 13px system-ui, sans-serif; pointer-events: none; }
 #map-loading.show { display: flex; }
 #map-loading i { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #3ecf5a; border-radius: 50%;
@@ -153,9 +153,95 @@
 
 /* The relief map's scale, from the field's lowest place up (js/relief.js). */
 #relief-legend { display: none; position: fixed; left: calc(var(--sal, 0px) + 72px); max-width: 220px; bottom: calc(var(--sab, 0px) + 74px); z-index: 3;
-  align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff;
+  align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--r); background: rgba(0,0,0,0.72); color: #fff;
   font: 600 13px system-ui, sans-serif; pointer-events: none; }
 #relief-legend.show { display: flex; }
 #relief-legend i { width: 90px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #440154,#3b528b,#21918c,#5ec962,#fde725); }
 #relief-legend.none :is(span, i) { display: none; }
 #relief-legend b { font-weight: 600; }
+
+/* The bars, as a terminal's panel: solid, against the edges of the screen, the buttons in cells with a line between
+   them. The drawings are in one colour; colour is kept for what has a state (on, off, by hand, a fault). */
+:root { --r: 3px; --edge: 0 0 0 1px rgba(0,0,0,0.45); --rail: 76px; --cell: 66px;
+  --float-bg: #161618; --float-bg2: #161618; --chip-bg: #161618; --flyout-bg: #1c1c1f; }
+:root[data-theme="day"] { --edge: 0 0 0 1px rgba(0,0,0,0.12);
+  --float-bg: #f6f6f1; --float-bg2: #f6f6f1; --chip-bg: #f6f6f1; --flyout-bg: #fafaf5; }
+.nb { display: block; max-width: 100%; font: 600 11.5px/1.1 system-ui, sans-serif; text-align: center; color: var(--text); pointer-events: none; }
+#leftnav, #rightnav, #bottomnav .bn-bar { gap: 0; padding: 0; border: 0; border-radius: 0; box-shadow: var(--edge); }
+#leftnav { top: var(--bar-bottom); max-height: calc(100 * var(--vh) - var(--bar-bottom) - var(--sab)); }
+#rightnav { bottom: var(--sab); width: var(--rail); max-height: calc(100 * var(--vh) - var(--bar-bottom) - var(--sab)); z-index: 11; }
+.ln-btn, .rn-btn, #bottomnav .bn-bar .bn-btn, #bottomnav #bn-flyout-more .bn-btn { display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 5px; flex: none; width: var(--rail); height: var(--cell); padding: 4px 3px; border-radius: 0; background: transparent; }
+:is(.ln-btn, .rn-btn) + :is(.ln-btn, .rn-btn) { border-top: 1px solid var(--border-2); }
+.ln-btn:hover, .rn-btn:hover, #bottomnav .bn-btn:hover { background: rgba(var(--ov),0.07); }
+.ln-btn.active, #bottomnav .bn-menu.menuopen { background: var(--sel); box-shadow: inset 0 3px 0 var(--text); }
+.ln-btn .ln-ic, .rn-btn .rn-ic, #bottomnav :is(.bn-bar, #bn-flyout-more) .bn-ic { width: 32px; height: 32px; flex: none; }
+/* Drawings with no state, in the text's colour. */
+img:is(.ln-ic, .fo-ic, .sa-ic), #bottomnav .bn-ic:not([id]) { filter: brightness(0) invert(1); }
+[data-theme="day"] :is(img:is(.ln-ic, .fo-ic, .sa-ic), #bottomnav .bn-ic:not([id])) { filter: brightness(0); }
+/* AutoSteer: the largest button, in the corner; blue when it can be turned on, green while it steers. */
+#rn-steer { height: 96px; }
+#rn-steer .rn-ic { width: 50px; height: 50px; }
+#rn-steer.steer-ready { background: #1c4a7a; }
+#rn-steer.steer-on { background: #1f8f3f; }
+#rn-steer:is(.steer-ready, .steer-on) .rn-ic { filter: brightness(0) invert(1); }
+#rn-steer:is(.steer-ready, .steer-on) .nb { color: #fff; font-size: 13px; }
+#rn-readonly:empty { display: none; }
+/* The bottom bar: from the left edge to the work buttons, its buttons sharing the width. */
+#bottomstack { left: var(--map-l); right: var(--map-r); transform: none; padding: 0 var(--rail); box-sizing: border-box; }
+#bottomnav.open { align-self: stretch; margin-left: calc(-1 * var(--rail)); }
+#bottomnav .bn-bar .bn-btn { flex: 1 1 0; width: auto; min-width: 0; }
+#bottomnav .bn-bar .bn-btn + .bn-btn { border-left: 1px solid var(--border-2); }
+#bottomnav .bn-btn.hide { display: none; }
+#bn-flyout-more.open { display: grid; grid-template-columns: repeat(4, auto); gap: 0; padding: 0; }
+#bottomnav #bn-flyout-more .bn-btn { width: 104px; height: 78px; }
+#bn-skipnum, .bn-dots { height: 32px; line-height: 32px; }
+.bn-dots { font-size: 18px; letter-spacing: 1px; }
+body:has(#bottomnav.open) :is(#map-credit, #map-loading, #relief-legend) { margin-bottom: var(--cell); }
+#campad { gap: 1px; }
+.cp-center:not(.free) { background: var(--text); color: var(--panel); }
+/* The top line: the numbers the operator reads at a glance in the text's colour, the rest smaller. */
+#statusbar { gap: 0; }
+#statusbar > *:not(.sb-spacer) { padding: 0 14px; }
+#statusbar > :is(.sb-mods-wrap, #sb-fs) { padding: 0; }
+:is(.sb-speed-wrap, .sb-hdg-wrap, .sb-steer-wrap) { border-left: 1px solid var(--border-2); }
+#sb-speed, #sb-hdg { color: var(--text); font-size: 25px; font-variant-numeric: tabular-nums; }
+.sb-rot, #sb-fieldcard .gc-ll, #sb-gpscard .gc-ll { color: var(--text); }
+#sb-fs { border: 0; background: transparent; }
+#clock { position: static; color: var(--text-2); font: 600 15px system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: none; }
+#rollgauge path { stroke: #fff; stroke-width: 2; }
+[data-theme="day"] #rollgauge path { stroke: var(--ink); }
+/* The panels open against the left bar, and their menus are lists with a line under each entry. */
+.ln-panel:not(.ln-moved) { left: calc(var(--rail) + 1px + var(--sal)); top: var(--bar-bottom); border-width: 0 1px 1px 0; border-radius: 0; }
+body:has(#bottomnav.open) .ln-panel { max-height: calc(100 * var(--vh) - var(--bar-bottom) - var(--sab) - var(--cell) - 30px); }
+.fo-grid { gap: 0 18px; }
+.fo-btn { height: 48px; padding-left: 4px; border: 0; border-bottom: 1px solid var(--border-2); border-radius: 0; background: transparent; }
+#help > .fo-btn ~ .fo-btn { margin-top: 0; }
+.fo-btn svg.fo-ic { flex: none; }
+#sectionbar { padding: 4px; border: 0; border-radius: 0; }
+/* The search (js/search.js). */
+#search { width: 400px; padding: 0; }
+.sr-box { position: sticky; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.sr-ic { width: 22px; height: 22px; flex: none; color: var(--text-muted); }
+#sr-q { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 17px; }
+#sr-q::-webkit-search-cancel-button { display: none; }
+.sr-item { display: block; width: 100%; min-height: 52px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--border-2);
+  background: transparent; color: var(--text); font: 600 15px/1.25 system-ui, sans-serif; text-align: left; cursor: pointer; }
+.sr-item:is(:hover, :focus-visible) { background: var(--sel); outline: 0; }
+.sr-item small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12.5px; font-weight: 500; }
+.sr-item mark { background: none; color: inherit; text-decoration: underline 2px; text-underline-offset: 3px; }
+#sr-list p { margin: 0; padding: 22px 14px; color: var(--text-2); }
+.sr-found { outline: 3px solid #ffc53d !important; outline-offset: 2px; }
+/* A phone on its side: icons only, the map needs the room. */
+@media (max-height: 480px) {
+  :root { --rail: 58px; --cell: 52px; }
+  :is(.ln-btn, .rn-btn, .bn-bar) .nb { display: none; }
+  #rn-steer { height: 72px; }
+  #rn-steer .rn-ic { width: 40px; height: 40px; }
+}
+@media (max-width: 900px) { #clock { display: none; } }
+/* The help balloon (js/tooltip.js), over everything. */
+#tip { position: fixed; z-index: 9999; max-width: 260px; padding: 9px 12px; border-radius: var(--r); pointer-events: none;
+  background: var(--flyout-bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--edge);
+  font: 500 14px/1.35 system-ui, sans-serif; }
+#tip[hidden] { display: none; }

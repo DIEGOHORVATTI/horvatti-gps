@@ -66,35 +66,21 @@ function zoomRect(el) {
   if (k === 1) return r;
   return { left: r.left * k, right: r.right * k, top: r.top * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k };
 }
-// The work buttons (the right nav) stand in the bottom-right corner, on the clock, with the roll
-// gauge at their left, and the camera pad in the top-right one. When they meet the bottom bar or each other (a big UI size, a short
-// screen, many buttons) they move rather than being covered: the clock, the nav and the gauge above
-// the bar, the pad beside the nav, the gauge beside both.
+// The work buttons (the right nav) stand in the bottom-right corner with the bottom bar at their left (css); the
+// roll gauge keeps above that bar and beside them, and the camera pad moves beside them when they reach it.
 function placeCorner() {
   const rn = document.getElementById('rightnav'), mc = document.getElementById('mapcorner');
-  const clock = document.getElementById('clock'), bar = document.getElementById('bottomstack'), roll = document.getElementById('rollgauge');
-  if (!rn || !mc || !clock || !bar || !roll) return;
-  mc.style.right = ''; rn.style.bottom = ''; rn.style.maxHeight = ''; clock.style.bottom = '';
-  const b = zoomRect(bar);
-  // Screen pixels from the bottom edge to y, in the zoomed pixels bottom is set in.
-  const above = (y, gap) => (innerHeight - y) / uiZoom + gap;
+  const bar = document.getElementById('bottomnav'), roll = document.getElementById('rollgauge');
+  if (!rn || !mc || !bar || !roll) return;
+  mc.style.right = roll.style.right = roll.style.bottom = '';
   const meets = (q, r) => q.height > 0 && r.height > 0 && q.left < r.right && q.right > r.left && q.bottom > r.top && q.top < r.bottom;
-  if (meets(zoomRect(clock), b)) clock.style.bottom = above(b.top, 8) + 'px';
-  let base = Math.max(meets(zoomRect(rn), b) ? above(b.top, 10) : 0, above(zoomRect(clock).top, 8));
-  // A phone on its side has room for one or two buttons there, and AutoSteer is the last: over the bar's end then.
-  const short = (innerHeight - zoomRect(document.getElementById('statusbar')).bottom) / uiZoom - base < 260;
-  if (short) base = 8;
-  rn.style.zIndex = short ? 11 : ''; // over the bottom bar
-  rn.style.bottom = base + 'px';
-  // No taller than the room up to the status bar: it scrolls then.
-  rn.style.maxHeight = `calc(${innerHeight / uiZoom - base - 10}px - var(--bar-bottom))`;
-  const nav = zoomRect(rn);
-  if (meets(nav, zoomRect(mc))) mc.style.right = `calc(14px + var(--sar) + ${nav.width / uiZoom}px)`;
-  const beside = q => { roll.style.right = (innerWidth - q.left) / uiZoom + 8 + 'px'; };
-  roll.style.right = ''; roll.style.bottom = short ? '' : base + 'px';
-  if (nav.height > 0) beside(nav);
-  if (meets(zoomRect(roll), b)) roll.style.bottom = above(b.top, 8) + 'px';
-  if (meets(zoomRect(roll), zoomRect(mc))) beside(zoomRect(mc));
+  // Screen pixels from the right or bottom edge, in the zoomed pixels the styles are set in.
+  const beside = (el, q) => { el.style.right = (innerWidth - q.left) / uiZoom + 8 + 'px'; };
+  const nav = zoomRect(rn), b = zoomRect(bar);
+  if (meets(nav, zoomRect(mc))) beside(mc, nav);
+  if (nav.height > 0) beside(roll, nav);
+  if (b.height > 0) roll.style.bottom = (innerHeight - b.top) / uiZoom + 8 + 'px';
+  if (meets(zoomRect(roll), zoomRect(mc))) beside(roll, zoomRect(mc));
 }
 if (window.ResizeObserver) {
   const ro = new ResizeObserver(placeCorner);

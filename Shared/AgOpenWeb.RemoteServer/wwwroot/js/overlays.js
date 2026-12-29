@@ -245,13 +245,11 @@ function updateContourAheadHud() {
 }
 
 // Top status bar — DOM overlay: a two-line
-// left stack (Fix dot + text + Age on top, a rotating Field/Stats/AB-line below
-// with a pause toggle), and a right cluster (aggregate Modules dot + per-module
+// left stack (Fix dot + text + Age on top, the work done below), and a right cluster (aggregate Modules dot + per-module
 // popup, then big Speed + unit). Updated each frame from the latest StatusDto plus
 // the live tick. Element refs cached once.
 const SB = {
   bar: document.getElementById('statusbar'),
-  pause: document.getElementById('sb-pause'),
   fixDot: document.getElementById('sb-fixdot'), fix: document.getElementById('sb-fix'),
   age: document.getElementById('sb-age'), hz: document.getElementById('sb-hz'), rot: document.getElementById('sb-rot'),
   speed: document.getElementById('sb-speed'), unit: document.getElementById('sb-unit'),
@@ -310,34 +308,19 @@ function activeTrackHeadingDeg() {
   const a = tr.points[0], b = tr.points[1];
   return Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI;
 }
-// Rotating bottom line — three pages (Field / Stats / AB-line).
-let sbPage = 0, sbPaused = false;
-function rotatingLineText() {
+// The work so far: always there, a tap opens the field data card.
+function workLineText() {
   const s = statusBar; if (!s) return '';
-  if (sbPage === 0) { // Field
-    if (!scene || !scene.hasField) return tr('No field');
-    return tr('Field: {name}', { name: scene.fieldName || '—' }) + (s.jobName ? '  ' + tr('Job: {name}', { name: s.jobName }) : '');
-  }
-  if (sbPage === 1) { // Stats
-    if (!scene || !scene.hasField) return '—';
-    // Left: the field data card's Remaining, the field less its inner boundaries (AgOpenGPS
-    // CFieldData.WorkedAreaRemainPercentage; MainViewModel.RemainingPercent), never under 0. The
-    // headland's area was taken, while the worked area counts the headland passes too, so a
-    // tester's field read "Left -14%".
-    const fd = s.fieldData, total = fd ? fd.boundaryAreaSqM : 0, worked = s.workedAreaSqM || 0;
-    const leftPct = total > 0 ? Math.max(0, total - worked) * 100 / total : 100;
-    const haPerHr = workRateHa(lastTick ? lastTick.speed : 0);
-    return tr('Done {area}  Left {pct}%  Rate {rate}', { area: fmtArea(worked), pct: leftPct.toFixed(0), rate: fmtRate(haPerHr) });
-  }
-  const name = tick && tick.activeTrackName; // AB-line page
-  if (!name) return tr('No AB Line');
-  const h = activeTrackHeadingDeg();
-  if (h == null) return tr('AB Line: {name}', { name });
-  const primary = ((h % 360) + 360) % 360, recip = (primary + 180) % 360;
-  return tr('AB Line: {name}', { name }) + '  ' + primary.toFixed(1) + '°, ' + recip.toFixed(1) + '°';
+  if (!scene || !scene.hasField) return tr('No field');
+  // Left: the field data card's Remaining, the field less its inner boundaries (AgOpenGPS
+  // CFieldData.WorkedAreaRemainPercentage; MainViewModel.RemainingPercent), never under 0. The
+  // headland's area was taken, while the worked area counts the headland passes too, so a
+  // tester's field read "Left -14%". Without a boundary nothing is known to be left.
+  const fd = s.fieldData, total = fd ? fd.boundaryAreaSqM : 0, worked = s.workedAreaSqM || 0;
+  const area = fmtArea(worked), rate = fmtRate(workRateHa(lastTick ? lastTick.speed : 0));
+  if (!(total > 0)) return tr('Done {area}  Rate {rate}', { area, rate });
+  return tr('Done {area}  Left {pct}%  Rate {rate}', { area, pct: (Math.max(0, total - worked) * 100 / total).toFixed(0), rate });
 }
-setInterval(() => { if (!sbPaused) sbPage = (sbPage + 1) % 3; }, 5000); // a page every 5 s
-SB.pause.addEventListener('click', () => { sbPaused = !sbPaused; SB.pause.textContent = sbPaused ? '▶' : '❚❚'; });
 // Bar interaction must not pan the map (the camera listens on window pointerdown).
 SB.bar.addEventListener('pointerdown', e => e.stopPropagation());
 // Fullscreen toggle — hides the browser tabs/URL bar on tablets. Works on a user
@@ -426,11 +409,7 @@ addEventListener('pointerdown', () => {
   document.getElementById('sb-fieldcard').style.display = 'none';
   // Close bottom-nav flyouts on any outside click (clicks inside #bottomnav
   // stopPropagation, so they don't reach here).
-  const ff = document.getElementById('bn-flyout-flags'), af = document.getElementById('bn-flyout-ab');
-  if (ff) ff.classList.remove('open');
-  if (af) af.classList.remove('open');
-  document.getElementById('bn-flags')?.classList.remove('menuopen');
-  document.getElementById('bn-abmenu')?.classList.remove('menuopen');
+  bnCloseFlys();
   // Left-nav panels now close via the transparent #ln-scrim (which consumes the tap),
   // not this global handler — so a panel dismiss no longer also pans the map.
 });
@@ -504,7 +483,7 @@ function renderStatusBar() {
   if (SB.hz.textContent !== hzText) SB.hz.textContent = hzText;
   // Red while any sensor on the receiver's data calls it faulty.
   SB.hz.classList.toggle('bad', !!hz && s.dataQuality.some(q => q.faulty && q.name.startsWith('GPS ')));
-  SB.rot.textContent = rotatingLineText();
+  SB.rot.textContent = workLineText();
   renderFieldCard();
   // Speed from the live tick (m/s), formatted per the host's unit preference.
   const mps = lastTick ? lastTick.speed : 0;
@@ -715,7 +694,7 @@ function renderBottomNav() {
   applyOnScreenButtons(); // U-Turn / Lateral glyphs follow field-open + display toggles
   const visible = !!(scene && scene.hasField); // only with a field open
   bottomNav.classList.toggle('open', visible);
-  if (!visible) { bnFlags.classList.remove('open'); bnAb.classList.remove('open'); renderRefNudge(false); return; }
+  if (!visible) { bnCloseFlys(); renderRefNudge(false); return; }
   // AB-line-dependent buttons appear only with an active track.
   const hasTrack = !!(tick && tick.activeTrackName);
   for (const el of bottomNav.querySelectorAll('.bn-abdep')) el.classList.toggle('hide', !hasTrack);
@@ -732,6 +711,7 @@ function renderBottomNav() {
   // Icon shows the PAINTING state, not the raw flag: sectionInHeadland (=Tool.
   // IsHeadlandSectionControl) true means sections AUTO-OFF in the headland (NOT
   // painted) → the "Off" icon; false means sections paint the headland → "On".
+  bnIcon(document.getElementById('bn-contour-ic'), tick && tick.op && tick.op.contour ? 'ContourOn.png' : 'ContourOff.png');
   bnIcon(document.getElementById('bn-secheadland-ic'), t.sectionInHeadland ? 'HeadlandSectionOff.png' : 'HeadlandSectionOn.png');
   bnIcon(document.getElementById('bn-headland-ic'), t.headlandOn ? 'HeadlandOn.png' : 'HeadlandOff.png');
   bnIcon(document.getElementById('bn-tram-ic'), TRAM_ICONS[t.tramMode || 0]);
@@ -761,7 +741,9 @@ function renderRightNav() {
   RN.root.classList.toggle('locked', !iHoldControl);
   if (RN.readonly) RN.readonly.textContent = iHoldControl ? '' : tr('observing');
   // State carried by the icon image (On/Off/Gray PNGs).
-  rnIcon(RN.contourI, op.contour ? 'ContourOn.png' : 'ContourOff.png');
+  // Contour is turned on under More; here only while it is on, to turn it off.
+  RN.contourI.parentElement.style.display = op.contour ? '' : 'none';
+  rnIcon(RN.contourI, 'ContourOn.png');
   // Contour lock shows only in contour mode, and U-turn hides then (AgOpenGPS) (#110).
   RN.contourLock.style.display = op.contour ? '' : 'none';
   rnIcon(RN.contourLockI, scene.contourLocked ? 'ColorLocked.png' : 'ColorUnlocked.png');
@@ -799,6 +781,8 @@ function renderRightNav() {
   // U-turn direction + distance-to-trigger now render on-screen (see renderUTurnIndicator).
   // AutoSteer 3-state icon: grey (no track) / off-ready / on-engaged.
   rnIcon(RN.steerI, !op.autoSteerAvail ? 'AutoSteerGray.png' : op.autoSteer ? 'AutoSteerOn.png' : 'AutoSteerOff.png');
+  RN.steerI.parentElement.classList.toggle('steer-ready', !!op.autoSteerAvail && !op.autoSteer);
+  RN.steerI.parentElement.classList.toggle('steer-on', !!op.autoSteer);
   // Engaged but the module isn't steering (kickout / switch / button): red, like
   // AgOpenGPS's steer circle (#126).
   RN.steerI.parentElement.classList.toggle('not-steering', !!(op.autoSteer && op.moduleNotSteering));

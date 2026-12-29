@@ -53,7 +53,7 @@ public static class UTurnFlows
     private static async Task<bool> HeadlandAsync(FlowOp op)
     {
         if (await op.Rig.ReadAsync(() => op.Rig.Vm.HasHeadland)) return true;
-        if (!await op.OpenMenuAsync("ln-fieldtools", "fieldtools", "Field Tools")) return false;
+        if (!await op.OpenMenuAsync("ln-fieldops", "fieldops", "Field Tools")) return false;
         if (!await op.TapAsync("#ft-fieldbuilder", "Field Builder")) return false;
         if (!await op.WaitOpenAsync("fieldbuilder")) { op.S.Harness("Field Builder did not open"); return false; }
         if (!await op.TapAsync("#fieldbuilder .fb-tab[data-fbtab=headland]", "the Headland tab")) return false;

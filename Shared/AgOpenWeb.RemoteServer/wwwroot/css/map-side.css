@@ -4,11 +4,11 @@
    colour-coded by live state; its commands need control. */
 /* Bar chrome + button look match the left nav (the canonical style); state colours below. */
 #rightnav { position: fixed; right: var(--sar); bottom: calc(52px + var(--sab)); display: none; flex-direction: column;
-            gap: 6px; align-items: stretch; padding: 8px; border-radius: 10px 0 0 10px;
+            gap: 6px; align-items: stretch; padding: 8px; border-radius: var(--r) 0 0 var(--r);
             background: var(--float-bg); border: 1px solid var(--border-2); border-right: 0;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.5); touch-action: manipulation;
+            box-shadow: var(--edge); touch-action: manipulation;
             max-height: calc(100 * var(--vh) - var(--bar-bottom) - 44px - var(--sab)); overflow-y: auto; scrollbar-width: none; }
-.rn-btn { width: 56px; height: 56px; border: 0; border-radius: 8px; padding: 8px; box-sizing: border-box;
+.rn-btn { width: 56px; height: 56px; border: 0; border-radius: var(--r); padding: 8px; box-sizing: border-box;
   background: rgba(var(--ov),0.08); color: var(--text); font: 600 13px system-ui, sans-serif;
   cursor: pointer; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 2px; -webkit-user-select: none; user-select: none; }
@@ -45,8 +45,8 @@
    overlays; sit above the map HUD but below the left-nav chain/scrim so an
    opened config panel covers them. */
 .chart-card { position: fixed; left: calc(80px + var(--sal)); width: 408px;
-  background: var(--panel); border: 1px solid var(--border-2); border-radius: 8px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.5); z-index: 29; overflow: hidden; }
+  background: var(--panel); border: 1px solid var(--border-2); border-radius: var(--r);
+  box-shadow: var(--edge); z-index: 29; overflow: hidden; }
 #chart-steer { top: calc(var(--bar-bottom) + 24px); }
 #chart-heading { top: calc(var(--bar-bottom) + 200px); }
 #chart-xte { top: calc(var(--bar-bottom) + 376px); }

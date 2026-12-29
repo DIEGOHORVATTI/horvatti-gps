@@ -98,9 +98,7 @@
       <span id="sb-steerlabel">STEER</span>
     </div>
     <span class="sb-spacer"></span>
-    <!-- Right group: play/pause immediately left of the rotating info it controls, then
-         the Fix/RTK + rotating info; the fullscreen toggle stays at the far right. -->
-    <button id="sb-pause" title="Pause / resume rotating field info">❚❚</button>
+    <!-- Right group: the Fix/RTK and the work done; the fullscreen toggle stays at the far right. -->
     <div class="sb-left">
       <div class="sb-row1">
         <button id="sb-fixbtn" title="GPS detail">
@@ -150,6 +148,7 @@
         <button id="fc-reset">Reset trip</button>
       </div>
     </div>
+    <span id="clock" translate="no">--:--:--</span>
     <button id="sb-fs" title="Fullscreen (hide browser bars)">⛶</button>
   </div>
   <!-- Dev diagnostics line (marker-gated by .show_dev_overlay): a second bar stacked under the
@@ -282,13 +281,10 @@
   <div id="ln-scrim" class="ln-scrim"></div>
   <!-- Left nav — vertical button bar. Each button opens a non-modal panel to its right. -->
   <div id="leftnav">
-    <button id="ln-filemenu" class="ln-btn" title="File / Application Menu"><img class="ln-ic" src="/icons/fileMenu.png" alt="File Menu"></button>
-    <button id="ln-screenalerts" class="ln-btn" title="Screen &amp; Alerts"><img class="ln-ic" src="/icons/NavigationSettings.png" alt="Screen & Alerts"></button>
-    <button id="ln-tools" class="ln-btn" title="Tools"><img class="ln-ic" src="/icons/SpecialFunctions.png" alt="Tools"></button>
-    <button id="ln-vehicle" class="ln-btn" title="Vehicle &amp; Tool Configuration"><img class="ln-ic" src="/icons/Settings48.png" alt="Vehicle & Tool Configuration"></button>
-    <button id="ln-autosteer" class="ln-btn" title="AutoSteer Configuration"><img class="ln-ic" src="/icons/AutoSteerConf.png" alt="AutoSteer Configuration"></button>
-    <button id="ln-fieldops" class="ln-btn" title="Field Operations"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"></button>
-    <button id="ln-fieldtools" class="ln-btn" title="Field Tools"><img class="ln-ic" src="/icons/FieldTools.png" alt="Field Tools"></button>
+    <button id="ln-filemenu" class="ln-btn" title="Vehicle, AutoSteer, network, language, help and the other settings"><img class="ln-ic" src="/icons/fileMenu.png" alt="File Menu"><span class="nb">Menu</span></button>
+    <button id="ln-fieldops" class="ln-btn" title="Open, create or close a field, and its boundary, tracks and tools"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"><span class="nb">Field</span></button>
+    <button id="ln-screenalerts" class="ln-btn" title="What the map shows, the relief, the sounds and the alerts"><img class="ln-ic" src="/icons/NavigationSettings.png" alt="Screen & Alerts"><span class="nb">Screen</span></button>
+    <button id="ln-search" class="ln-btn" title="Find any button or setting by its name"><svg class="ln-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="nb">Search</span></button>
     <button id="ln-vt" class="ln-btn" title="Virtual Terminal" style="display:none">
       <svg class="ln-ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="fill:none;stroke:currentColor">
         <rect x="5" y="8" width="29" height="30" rx="2" stroke-width="2.5"/>
@@ -304,17 +300,6 @@
         <ellipse cx="24" cy="24" rx="7.5" ry="17" stroke-width="2"/>
         <line x1="7" y1="24" x2="41" y2="24" stroke-width="2"/>
         <path d="M10 15 H38 M10 33 H38" stroke-width="2"/>
-      </svg>
-    </button>
-    <button id="ln-network" class="ln-btn" title="Network IO">
-      <svg class="ln-ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="stroke:currentColor;fill:currentColor">
-        <line x1="24" y1="24" x2="24" y2="10" stroke-width="2.5"/>
-        <line x1="24" y1="24" x2="11" y2="37" stroke-width="2.5"/>
-        <line x1="24" y1="24" x2="37" y2="37" stroke-width="2.5"/>
-        <circle cx="24" cy="24" r="7"/>
-        <circle cx="24" cy="10" r="6"/>
-        <circle cx="11" cy="37" r="6"/>
-        <circle cx="37" cy="37" r="6"/>
       </svg>
     </button>
   </div>
@@ -1117,6 +1102,15 @@
       <button class="fo-btn" id="fo-drivein"><img class="fo-ic" src="/icons/SteerDriveOn.png">Drive In</button>
       <button class="fo-btn" id="fo-close"><img class="fo-ic" src="/icons/FileClose.png">Close</button>
     </div>
+    <div class="cfg-label" style="margin-top:10px">Field Tools</div>
+    <div class="fo-grid">
+      <button class="fo-btn" id="ft-fieldbuilder" title="On-map track / headland / tram editor">Field Builder</button>
+      <button class="fo-btn" id="ft-boundary">Boundary</button>
+      <button class="fo-btn" id="ft-deleteapplied">Delete Applied Area</button>
+      <button class="fo-btn" id="ft-importtracks">Import Tracks</button>
+      <button class="fo-btn" id="ft-recpath">Recorded Path</button>
+      <button class="fo-btn" id="ft-offsetfix">Offset Fix</button>
+    </div>
     <div class="cfg-label fs-agshare" style="margin-top:10px">AgShare</div>
     <div class="fo-grid fs-agshare">
       <button class="fo-btn" id="fo-agupload"><img class="fo-ic" src="/icons/AgShare.png">AgShare Upload</button>
@@ -1260,10 +1254,30 @@
       <button class="cfg-act fj-primary" id="agd-downloadall">Download All</button>
     </div>
   </div>
+  <!-- Search: any panel, tab, button or setting by its name (js/search.js). -->
+  <div id="search" class="ln-panel">
+    <div class="sr-box"><svg class="sr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="sr-q" type="search" placeholder="What are you looking for?" autocomplete="off" spellcheck="false"><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div id="sr-list"></div>
+  </div>
   <!-- File / Application Menu — fly-out launcher. -->
   <div id="filemenu" class="ln-panel fm-panel">
-    <div class="ln-hdr"><span class="ln-hdr-title">File / Application Menu</span><button class="ln-x ln-closex" title="Close">✕</button></div>
-    <div class="cfg-label">General</div>
+    <div class="ln-hdr"><span class="ln-hdr-title">Menu</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="cfg-label">Machine</div>
+    <div class="fo-grid">
+      <button class="fo-btn" id="ln-vehicle"><img class="fo-ic" src="/icons/Settings48.png" alt="">Vehicle &amp; Tool</button>
+      <button class="fo-btn" id="ln-autosteer"><img class="fo-ic" src="/icons/AutoSteerConf.png" alt="">AutoSteer</button>
+      <button class="fo-btn" id="ln-network"><svg class="fo-ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="stroke:currentColor;fill:currentColor">
+        <line x1="24" y1="24" x2="24" y2="10" stroke-width="2.5"/>
+        <line x1="24" y1="24" x2="11" y2="37" stroke-width="2.5"/>
+        <line x1="24" y1="24" x2="37" y2="37" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="7"/>
+        <circle cx="24" cy="10" r="6"/>
+        <circle cx="11" cy="37" r="6"/>
+        <circle cx="37" cy="37" r="6"/>
+      </svg>Network IO</button>
+      <button class="fo-btn" id="ln-tools"><img class="fo-ic" src="/icons/SpecialFunctions.png" alt="">Utilities</button>
+    </div>
+    <div class="cfg-label" style="margin-top:10px">General</div>
     <div class="fo-grid">
       <button class="fo-btn" id="fm-language">Language</button>
       <button class="fo-btn" id="fm-reset">Reset All Settings</button>
@@ -1290,7 +1304,7 @@
   <!-- Tools fly-out: Steer Wizard / Log Viewer / Roll Correction
        on the left, the three diagnostic charts on the right. -->
   <div id="tools" class="ln-panel fm-panel">
-    <div class="ln-hdr"><span class="ln-hdr-title">Tools</span><button class="ln-x ln-closex" title="Close">✕</button></div>
+    <div class="ln-hdr"><span class="ln-hdr-title">Utilities</span><button class="ln-x ln-closex" title="Close">✕</button></div>
     <div class="cfg-label">Utilities</div>
     <div class="fo-grid">
       <button class="fo-btn" id="tl-wizard">Steer Wizard</button>
@@ -1370,19 +1384,6 @@
   <div id="chart-xte" class="chart-card" style="display:none">
     <div class="chart-hdr"><span>XTE</span><button class="chart-x" data-chart="xte" title="Close">✕</button></div>
     <canvas class="chart-cv" width="400" height="150"></canvas>
-  </div>
-  <!-- Field Tools fly-out: Field Builder, Boundary, Delete Applied Area, Import Tracks,
-       Recorded Path, Offset Fix. -->
-  <div id="fieldtools" class="ln-panel fm-panel">
-    <div class="ln-hdr"><span class="ln-hdr-title">Field Tools</span><button class="ln-x ln-closex" title="Close">✕</button></div>
-    <div class="fo-grid">
-      <button class="fo-btn" id="ft-fieldbuilder" title="On-map track / headland / tram editor">Field Builder</button>
-      <button class="fo-btn" id="ft-boundary">Boundary</button>
-      <button class="fo-btn" id="ft-deleteapplied">Delete Applied Area</button>
-      <button class="fo-btn" id="ft-importtracks">Import Tracks</button>
-      <button class="fo-btn" id="ft-recpath">Recorded Path</button>
-      <button class="fo-btn" id="ft-offsetfix">Offset Fix</button>
-    </div>
   </div>
   <!-- Field Builder — Tracks / Headland / Tram editor.
        Reuses the main map + s2w for drawing/editing; this panel is the control surface. -->
@@ -1756,18 +1757,18 @@
     </div>
   </div>
   <div id="rightnav">
-    <button id="rn-contour" class="rn-btn"><img id="rn-contour-i" class="rn-ic" alt="Contour"></button>
-    <button id="rn-contourlock" class="rn-btn" style="display:none"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"></button>
+    <button id="rn-contour" class="rn-btn" title="Contour mode is on: it follows the pass beside. Tap to turn it off"><img id="rn-contour-i" class="rn-ic" alt="Contour"><span class="nb">Contour mode</span></button>
+    <button id="rn-contourlock" class="rn-btn" style="display:none" title="Keep following the same pass in contour mode"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"><span class="nb">Lock</span></button>
     <!-- Track picking, as AgOpenGPS's right panel (#336): shown with two or more visible
          tracks and an active one, out of contour mode. -->
-    <button id="rn-cycle" class="rn-btn" style="display:none" title="Next track"><img class="rn-ic" src="/icons/ABLineCycle.png" alt="Next track"></button>
-    <button id="rn-cycleback" class="rn-btn" style="display:none" title="Previous track"><img class="rn-ic" src="/icons/ABLineCycleBk.png" alt="Previous track"></button>
-    <button id="rn-autotrack" class="rn-btn" style="display:none" title="Auto track: pick the closest track"><img id="rn-autotrack-i" class="rn-ic" alt="Auto track"></button>
-    <button id="rn-manual" class="rn-btn"><img id="rn-manual-i" class="rn-ic" alt="Manual"></button>
-    <button id="rn-auto" class="rn-btn"><img id="rn-auto-i" class="rn-ic" alt="Sections"></button>
-    <button id="rn-isobus" class="rn-btn" style="display:none"><img id="rn-isobus-i" class="rn-ic" alt="ISOBUS section control"></button>
-    <button id="rn-youturn" class="rn-btn"><img id="rn-youturn-i" class="rn-ic" alt="U-Turn"></button>
-    <button id="rn-steer" class="rn-btn"><img id="rn-steer-i" class="rn-ic" alt="AutoSteer"></button>
+    <button id="rn-cycle" class="rn-btn" style="display:none" title="Go to the next saved line"><img class="rn-ic" src="/icons/ABLineCycle.png" alt="Next track"><span class="nb">Next line</span></button>
+    <button id="rn-cycleback" class="rn-btn" style="display:none" title="Go back to the previous saved line"><img class="rn-ic" src="/icons/ABLineCycleBk.png" alt="Previous track"><span class="nb">Previous line</span></button>
+    <button id="rn-autotrack" class="rn-btn" style="display:none" title="Pick the closest saved line by itself"><img id="rn-autotrack-i" class="rn-ic" alt="Auto track"><span class="nb">Closest line</span></button>
+    <button id="rn-manual" class="rn-btn" title="Turn on all sections by hand"><img id="rn-manual-i" class="rn-ic" alt="Manual"><span class="nb">Manual</span></button>
+    <button id="rn-auto" class="rn-btn" title="Sections turn on and off by themselves, without overlap"><img id="rn-auto-i" class="rn-ic" alt="Sections"><span class="nb">Auto</span></button>
+    <button id="rn-isobus" class="rn-btn" style="display:none"><img id="rn-isobus-i" class="rn-ic" alt="ISOBUS section control"><span class="nb">ISOBUS</span></button>
+    <button id="rn-youturn" class="rn-btn" title="Turn by itself at the end of the pass"><img id="rn-youturn-i" class="rn-ic" alt="U-Turn"><span class="nb">U-Turn</span></button>
+    <button id="rn-steer" class="rn-btn" title="Turn AutoSteer on or off"><img id="rn-steer-i" class="rn-ic" alt="AutoSteer"><span class="nb">AutoSteer</span></button>
     <div id="rn-readonly"></div>
   </div>
   <!-- Upper-right: camera pad. -->
@@ -1790,7 +1791,6 @@
     <circle cx="100" cy="40" r="3" fill="#fff"/>
     <text id="roll-deg" x="100" y="32" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" font-family="system-ui,sans-serif">0.0</text>
   </svg>
-  <div id="clock">--:--:--</div>
   <!-- Bottom-centre stack: simulator bar above the section bar above the bottom nav.
        Each row toggles its own
        visibility; the column re-flows. -->
@@ -1884,19 +1884,24 @@
           <input id="bn-snapdist" class="cfg-num" data-unit="cm" data-key="autosteer.nudgeDistance" type="number" step="1" min="1">
         </div>
       </div>
+      <!-- What the operator sets now and then, off the bar. -->
+      <div id="bn-flyout-more" class="bn-flyout">
+        <button class="bn-btn bn-abdep" id="bn-skipcycle" data-cmd="youturn.skipCycle" data-t2 title="How many passes the U-turn skips. Each tap adds one, from 0 to 9"><span id="bn-skipnum">0</span><span class="nb">Rows to skip</span></button>
+        <button class="bn-btn bn-abdep" id="bn-skiptoggle" data-cmd="youturn.skipToggle" data-t2 title="How the U-turn skips: normal, alternating, or past the worked passes"><img class="bn-ic" id="bn-skip-ic" alt="Skip"><span class="nb">Skip mode</span></button>
+        <button class="bn-btn" id="bn-contour" data-cmd="contour.toggle" data-t2 title="Follow the pass beside it, whatever its shape"><img class="bn-ic" id="bn-contour-ic" alt="Contour"><span class="nb">Contour mode</span></button>
+        <button class="bn-btn" id="bn-secheadland" data-cmd="headland.sectionToggle" data-t2 title="Let the sections work in the headland, or keep them off there"><img class="bn-ic" id="bn-secheadland-ic" alt="Section in headland"><span class="nb">Sections in headland</span></button>
+        <button class="bn-btn" data-cmd="map.cycleColor" title="Change the colour of the worked area on the map"><img class="bn-ic" src="/icons/SectionMapping.png" alt="Mapping colour"><span class="nb">Map colour</span></button>
+        <button class="bn-btn" data-cmd="tool.resetHeading" title="Put the implement straight behind the tractor on the map"><img class="bn-ic" src="/icons/ResetTool.png" alt="Reset tool"><span class="nb">Align tool</span></button>
+        <button class="bn-btn" id="bn-tram" data-cmd="tram.cycle" title="Tram lines for the sprayer: off, all, lines only or outer only"><img class="bn-ic" id="bn-tram-ic" alt="Tram"><span class="nb">Tram</span></button>
+      </div>
       <div class="bn-bar">
-        <button class="bn-btn bn-abdep" id="bn-skipcycle" data-cmd="youturn.skipCycle" data-t2 title="U-Turn skip rows (tap to cycle 0–9)"><span id="bn-skipnum">0</span></button>
-        <button class="bn-btn bn-abdep" id="bn-skiptoggle" data-cmd="youturn.skipToggle" data-t2 title="U-Turn skip mode: normal / alternative / skip worked tracks"><img class="bn-ic" id="bn-skip-ic" alt="Skip"></button>
-        <button class="bn-btn" data-cmd="map.cycleColor" title="Section mapping colour"><img class="bn-ic" src="/icons/SectionMapping.png" alt="Mapping colour"></button>
-        <button class="bn-btn" data-cmd="tool.resetHeading" title="Reset tool heading"><img class="bn-ic" src="/icons/ResetTool.png" alt="Reset tool"></button>
-        <button class="bn-btn" id="bn-secheadland" data-cmd="headland.sectionToggle" data-t2 title="Section control in headland"><img class="bn-ic" id="bn-secheadland-ic" alt="Section in headland"></button>
-        <button class="bn-btn" id="bn-headland" data-cmd="headland.toggle" data-t2 title="Headland on/off"><img class="bn-ic" id="bn-headland-ic" alt="Headland"></button>
-        <button class="bn-btn bn-menu" id="bn-flags" title="Flags"><img class="bn-ic" src="/icons/FlagRed.png" alt="Flags"></button>
-        <button class="bn-btn bn-abdep" data-cmd="track.nudgeLeft" data-t2 title="Nudge line left by the snap distance"><img class="bn-ic" src="/icons/SnapLeft.png" alt="Snap L"></button>
-        <button class="bn-btn bn-abdep" data-cmd="track.nudgeRight" data-t2 title="Nudge line right by the snap distance"><img class="bn-ic" src="/icons/SnapRight.png" alt="Snap R"></button>
-        <button class="bn-btn bn-abdep" data-cmd="track.snapPivot" data-t2 title="Snap to pivot"><img class="bn-ic" src="/icons/SnapToPivot.png" alt="Snap pivot"></button>
-        <button class="bn-btn" id="bn-tram" data-cmd="tram.cycle" title="Tram lines display mode"><img class="bn-ic" id="bn-tram-ic" alt="Tram"></button>
-        <button class="bn-btn bn-menu" id="bn-abmenu" title="AB line options"><img class="bn-ic" src="/icons/TrackOn.png" alt="AB line"></button>
+        <button class="bn-btn bn-menu" id="bn-abmenu" title="Create, choose and adjust the line to follow"><img class="bn-ic" src="/icons/TrackOn.png" alt="AB line"><span class="nb">AB Line</span></button>
+        <button class="bn-btn bn-abdep" data-cmd="track.nudgeLeft" data-t2 title="Move the line a little to the left"><img class="bn-ic" src="/icons/SnapLeft.png" alt="Snap L"><span class="nb">Move left</span></button>
+        <button class="bn-btn bn-abdep" data-cmd="track.snapPivot" data-t2 title="Bring the line to where the tractor is"><img class="bn-ic" src="/icons/SnapToPivot.png" alt="Snap pivot"><span class="nb">Center line</span></button>
+        <button class="bn-btn bn-abdep" data-cmd="track.nudgeRight" data-t2 title="Move the line a little to the right"><img class="bn-ic" src="/icons/SnapRight.png" alt="Snap R"><span class="nb">Move right</span></button>
+        <button class="bn-btn" id="bn-headland" data-cmd="headland.toggle" data-t2 title="Turn the headland on or off"><img class="bn-ic" id="bn-headland-ic" alt="Headland"><span class="nb">Headland</span></button>
+        <button class="bn-btn bn-menu" id="bn-flags" title="Mark a spot on the field: a stone, a hole, an ant nest"><img class="bn-ic" src="/icons/FlagRed.png" alt="Flags"><span class="nb">Flag</span></button>
+        <button class="bn-btn bn-menu" id="bn-more" title="What is used now and then: rows to skip, contour, tram and others"><span class="bn-dots">•••</span><span class="nb">More</span></button>
       </div>
     </div>
   </div>
@@ -2121,6 +2126,8 @@
   <script src="/js/map-layers.js"></script>
   <script src="/js/inpe.js"></script>
   <script src="/js/relief.js"></script>
+  <script src="/js/tooltip.js"></script>
+  <script src="/js/search.js"></script>
   <script src="/js/frame.js"></script>
 </body>
 </html>

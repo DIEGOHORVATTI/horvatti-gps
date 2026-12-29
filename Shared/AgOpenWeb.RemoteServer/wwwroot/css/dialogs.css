@@ -11,22 +11,22 @@
 .dlg-msg { color: var(--text-2); font: 500 14px system-ui, sans-serif; line-height: 1.5;
   text-align: center; margin-bottom: 4px; }
 .dlg-card { position: relative; margin-top: 60px; min-width: 320px; max-width: 380px;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: none; flex-direction: column; }
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r); padding: 18px;
+  box-shadow: var(--edge); display: none; flex-direction: column; }
 .dlg-card.open { display: flex; }
 .dlg-title { color: var(--text); font: 700 18px system-ui, sans-serif; text-align: center; margin-bottom: 14px; }
 .dlg-label { color: var(--text-muted); font: 500 13px system-ui, sans-serif; margin: 6px 0 4px; }
-.dlg-input { height: 44px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-input);
+.dlg-input { height: 44px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-input);
   color: var(--text); font: 700 16px ui-monospace, monospace; padding: 0 10px; box-sizing: border-box; }
 .dlg-input:focus { outline: none; border-color: #4A90D9; }
 .dlg-buttons { display: flex; gap: 10px; margin-top: 16px; }
-.dlg-btn { flex: 1; height: 42px; border-radius: 8px; border: 0; cursor: pointer;
+.dlg-btn { flex: 1; height: 42px; border-radius: var(--r); border: 0; cursor: pointer;
   font: 700 14px system-ui, sans-serif; }
 .dlg-cancel { background: rgba(var(--ov),0.10); color: var(--text-2); }
 .dlg-ok { background: #1f6fb2; color: #fff; }
 #dp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; max-height: calc(50 * var(--vh)); overflow-y: auto; }
 .dp-row { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; min-height: 44px;
-  padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
+  padding: 0 12px; border-radius: var(--r); border: 1px solid var(--border); cursor: pointer; }
 .dp-row:active { background: rgba(74,144,217,0.25); }
 .dp-name { color: var(--text); font: 600 15px system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dp-num { color: var(--text-muted); font: 500 13px system-ui, sans-serif; text-align: right; }
@@ -45,42 +45,42 @@
 .dlg-btn:disabled { opacity: 0.4; cursor: default; }
 /* Failure notification (#109): a refused/failed action says why. */
 #toast { position: fixed; bottom: calc(90px + var(--sab, 0px)); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
-  max-width: min(560px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); display: none; padding: 10px 20px; border-radius: 10px;
+  max-width: min(560px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); display: none; padding: 10px 20px; border-radius: var(--r);
   border: 1px solid rgba(255,190,90,0.7); background: rgba(58,38,8,0.94); color: #ffe2b0;
   font: 600 15px system-ui, sans-serif; text-align: center; pointer-events: none; z-index: 70;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+  box-shadow: var(--edge); }
 #toast.show { display: block; }
 /* GPS data lost: a red panel over the map (the map stays; AgOpenGPS blanks it). Below
    the nav and dialogs, no pointer events, so the operator can reach the Modules panel
    or the simulator switch to clear it. */
 #gpslost { position: fixed; top: 50%; left: calc(50% + var(--map-dx)); transform: translate(-50%, -50%); z-index: 9;
-  width: min(420px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); padding: 26px 24px; border-radius: 14px; display: none;
+  width: min(420px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); padding: 26px 24px; border-radius: var(--r); display: none;
   background: rgba(190,24,24,0.94); border: 2px solid #ff8a8a; color: #fff; text-align: center;
-  pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+  pointer-events: none; box-shadow: var(--edge); }
 #gpslost.show { display: block; }
 /* Same box as GPS lost; above it (both can be up, and this one explains the other). */
 #linklost { position: fixed; top: 50%; left: calc(50% + var(--map-dx)); transform: translate(-50%, -50%); z-index: 10;
-  width: min(420px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); padding: 26px 24px; border-radius: 14px; display: none;
+  width: min(420px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); padding: 26px 24px; border-radius: var(--r); display: none;
   background: rgba(190,24,24,0.94); border: 2px solid #ff8a8a; color: #fff; text-align: center;
-  pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+  pointer-events: none; box-shadow: var(--edge); }
 #linklost.show { display: block; }
 #linklost .gl-title { font: 800 26px system-ui, sans-serif; letter-spacing: 0.02em; margin-bottom: 10px; }
 #linklost .gl-body { font: 500 16px/1.4 system-ui, sans-serif; }
 #gpslost .gl-title { font: 800 28px system-ui, sans-serif; letter-spacing: 0.02em; margin-bottom: 10px; }
 #gpslost .gl-body { font: 500 16px/1.4 system-ui, sans-serif; }
 #hwmsg { position: fixed; top: calc(var(--bar-bottom) + 50px); left: calc(50% + var(--map-dx)); transform: translateX(-50%);
-  max-width: min(560px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); display: none; padding: 8px 18px; border-radius: 8px;
+  max-width: min(560px, calc(100 * var(--vw) - var(--map-l) - var(--map-r) - 32px)); display: none; padding: 8px 18px; border-radius: var(--r);
   color: #000; font: 700 16px system-ui, sans-serif; text-align: center; pointer-events: none; z-index: 70;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+  box-shadow: var(--edge); }
 #hwmsg.show { display: block; }
 /* On-screen keyboard (App Settings › On-screen Kbd, AgOpenGPS FormKeyboard/FormNumeric) (#110). */
 #osk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 8px 8px calc(8px + var(--sab, 0px));
-  background: rgba(14,18,28,0.97); border-top: 1px solid var(--border, #334); box-shadow: 0 -4px 16px rgba(0,0,0,0.5);
+  background: rgba(14,18,28,0.97); border-top: 1px solid var(--border, #334); box-shadow: var(--edge);
   display: flex; flex-direction: column; gap: 6px; align-items: center; touch-action: none; user-select: none; }
 /* touch-action none: no pan, zoom or stylus writing on the keys (a pen on Windows, the FZ-G1). */
 #osk[hidden] { display: none; }
 #osk .osk-row { display: flex; gap: 6px; justify-content: center; width: 100%; max-width: 900px; }
-#osk button { flex: 1 1 0; min-width: 0; height: 52px; border-radius: 8px; border: 1px solid #3a4560;
+#osk button { flex: 1 1 0; min-width: 0; height: 52px; border-radius: var(--r); border: 1px solid #3a4560;
   background: #222b3d; color: #eef; font: 600 20px system-ui, sans-serif; }
 #osk button:active { background: #34405a; }
 #osk button.wide { flex-grow: 2; } #osk button.xwide { flex-grow: 5; }
@@ -91,7 +91,7 @@
 #osk button.lock { box-shadow: inset 0 -4px 0 #9cc8ff; }                    /* Shift: caps lock */
 #osk.num .osk-row { max-width: 360px; }
 #osk .osk-pv { justify-content: flex-start; align-items: center; gap: 10px; height: 44px; padding: 0 12px; box-sizing: border-box;
-  border: 1px solid #4A90D9; border-radius: 8px; background: #0b0f18; color: #eef; font: 600 20px system-ui, sans-serif; }
+  border: 1px solid #4A90D9; border-radius: var(--r); background: #0b0f18; color: #eef; font: 600 20px system-ui, sans-serif; }
 #osk .osk-pv[hidden] { display: none; }
 #osk .osk-pv-lbl { flex: 0 1 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: #9fb3cc; font: 500 13px system-ui, sans-serif; }
@@ -116,7 +116,7 @@
 .ll-hdr .ll-fill { padding: 6px 10px; font-size: 12px; }
 .ll-err { color: #e74c3c; font: 600 13px system-ui, sans-serif; min-height: 18px; margin-top: 8px; }
 .dlg-mode { flex: 1; min-height: 84px; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 6px; border-radius: 8px; border: 1px solid var(--border);
+  justify-content: center; gap: 6px; border-radius: var(--r); border: 1px solid var(--border);
   background: rgba(var(--ov),0.05); color: var(--text-2); font: 600 12px system-ui, sans-serif; cursor: pointer; }
 .dlg-mode:active { background: rgba(74,144,217,0.35); }
 .dlg-mode img { width: 40px; height: 40px; object-fit: contain; }
@@ -124,18 +124,18 @@
 .dlg-mode.disabled { opacity: 0.4; pointer-events: none; }
 /* Tracks manager — toolbar + list. */
 .trk-toolbar { display: flex; gap: 6px; align-items: center; background: rgba(var(--ov),0.05);
-  border-radius: 8px; padding: 5px; margin-bottom: 12px; }
-.trk-tool { width: 44px; height: 40px; border-radius: 6px; border: 1px solid var(--border);
+  border-radius: var(--r); padding: 5px; margin-bottom: 12px; }
+.trk-tool { width: 44px; height: 40px; border-radius: var(--r); border: 1px solid var(--border);
   background: rgba(var(--ov),0.04); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .trk-tool img { width: 26px; height: 26px; object-fit: contain; }
 .trk-tool.disabled { opacity: 0.4; pointer-events: none; }
 .trk-sep { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
 .trk-head { display: grid; grid-template-columns: 1fr 90px 60px; padding: 6px 10px;
   color: var(--text-muted); font: 600 12px system-ui, sans-serif; background: rgba(var(--ov),0.04);
-  border-radius: 6px 6px 0 0; }
+  border-radius: var(--r) var(--r) 0 0; }
 .trk-head span:nth-child(2), .trk-head span:nth-child(3) { text-align: center; }
 .trk-list { max-height: 300px; min-height: 120px; overflow-y: auto; border: 1px solid var(--border);
-  border-top: 0; border-radius: 0 0 6px 6px; }
+  border-top: 0; border-radius: 0 0 var(--r) var(--r); }
 .trk-row { display: grid; grid-template-columns: 28px 1fr 90px 60px; align-items: center;
   padding: 9px 10px; border-bottom: 1px solid rgba(var(--ov),0.05); cursor: pointer; }
 .trk-row:hover { background: rgba(var(--ov),0.05); }
@@ -154,7 +154,7 @@
 .flg-name { color: var(--text); font: 600 14px system-ui, sans-serif; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flg-nameedit { width: 100%; height: 26px; border: 1px solid #4A90D9; border-radius: 4px; background: var(--bg-input); color: var(--text); font: 600 14px system-ui, sans-serif; padding: 0 6px; box-sizing: border-box; }
 .flg-dist { color: var(--text-muted); font: 500 12px ui-monospace, monospace; white-space: nowrap; }
-.flg-loc, .flg-del { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: rgba(var(--ov),0.05);
+.flg-loc, .flg-del { width: 28px; height: 28px; border-radius: var(--r); border: 1px solid var(--border); background: rgba(var(--ov),0.05);
   color: var(--text-2); font: 600 15px system-ui, sans-serif; cursor: pointer; }
 .flg-del { color: #f3a99f; }
 .flg-colorpick { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px 10px 44px; }
@@ -162,13 +162,13 @@
 /* Field Builder panel. */
 .fb-panel { width: 360px; }
 .fb-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-.fb-tab { flex: 1; height: 36px; border-radius: 6px 6px 0 0; border: 1px solid var(--border); border-bottom: 0;
+.fb-tab { flex: 1; height: 36px; border-radius: var(--r) var(--r) 0 0; border: 1px solid var(--border); border-bottom: 0;
   background: rgba(var(--ov),0.04); color: var(--text-muted); font: 600 13px system-ui, sans-serif; cursor: pointer; }
 .fb-tab.active { background: rgba(74,144,217,0.25); color: var(--text); }
 .fb-pane { display: flex; flex-direction: column; gap: 8px; }
 .fb-pane[hidden] { display: none; }
 .fb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.fb-act { flex: 1; min-width: 64px; height: 38px; border-radius: 8px; border: 1px solid var(--border);
+.fb-act { flex: 1; min-width: 64px; height: 38px; border-radius: var(--r); border: 1px solid var(--border);
   background: rgba(var(--ov),0.05); color: var(--text-2); font: 600 13px system-ui, sans-serif; cursor: pointer; }
 .fb-act:active { background: rgba(74,144,217,0.35); }
 .fb-act.disabled { opacity: 0.4; pointer-events: none; }
@@ -178,7 +178,7 @@
 .fb-sublbl { color: var(--text-muted); font: 700 12px system-ui, sans-serif; margin-top: 4px; }
 .fb-addrow { display: flex; gap: 8px; }
 .fb-addbtn { flex: 1; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 5px; border-radius: 8px; border: 1px solid var(--border); background: rgba(var(--ov),0.05);
+  gap: 5px; border-radius: var(--r); border: 1px solid var(--border); background: rgba(var(--ov),0.05);
   color: var(--text-2); font: 600 12px system-ui, sans-serif; cursor: pointer; }
 .fb-addbtn:active { background: rgba(74,144,217,0.35); }
 .fb-addbtn.sel { background: rgba(74,144,217,0.3); border-color: #4a90d9; }

@@ -20,7 +20,8 @@ let _steerDragging = false;     // suppress state→slider sync while the user d
 function applySimBarVisible() {
   const open = !statusBar || statusBar.simPanelVisible !== false;
   SIM.bar.classList.toggle('open', open);
-  SIM.launch.classList.toggle('show', !open);
+  // Only when it is of use: the simulator runs, or there is no GPS. It is always in the Menu.
+  SIM.launch.classList.toggle('show', !open && !!statusBar && (statusBar.simEnabled || statusBar.gpsLost));
 }
 applySimBarVisible();
 SIM.bar.addEventListener('pointerdown', e => e.stopPropagation()); // don't pan the map

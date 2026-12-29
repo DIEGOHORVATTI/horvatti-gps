@@ -23,7 +23,7 @@
 #cardpane.right { left: auto; right: 0; padding: var(--sat) var(--win-sar) var(--sab) 0; border-right: 0; border-left: 1px solid var(--border-2); }
 #cardpane.show { display: flex; }
 #cardpane .cp-tabs { display: flex; gap: 4px; padding: 6px 6px 0; flex: none; }
-#cardpane .cp-tab { flex: 1; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
+#cardpane .cp-tab { flex: 1; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r);
   background: rgba(var(--ov),0.06); color: var(--text-2); font: 600 13px system-ui, sans-serif; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cardpane .cp-tab.active { background: var(--sel); border-color: #4A90D9; color: var(--text); }
@@ -41,14 +41,14 @@
    moves the drawer. In Full the handle is as wide as the tab and the tab sits inside it. */
 #cardpane .cp-grab { position: absolute; left: 100%; top: 80px; width: 64px; height: 120px; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  background: var(--float-bg); border: 1px solid var(--border-2); border-left: 0; border-radius: 0 10px 10px 0;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.5); color: var(--text); cursor: pointer; }
+  background: var(--float-bg); border: 1px solid var(--border-2); border-left: 0; border-radius: 0 var(--r) var(--r) 0;
+  box-shadow: var(--edge); color: var(--text); cursor: pointer; }
 #cardpane .cp-grab svg { display: block; }
 #cardpane .cp-grab.flip svg { transform: scaleX(-1); }
-#cardpane.right .cp-grab { left: auto; right: 100%; border-left: 1px solid var(--border-2); border-right: 0; border-radius: 10px 0 0 10px; }
+#cardpane.right .cp-grab { left: auto; right: 100%; border-left: 1px solid var(--border-2); border-right: 0; border-radius: var(--r) 0 0 var(--r); }
 #cardpane.full .cp-handle { width: 64px; }
-#cardpane.full .cp-grab { left: auto; right: 0; border-left: 1px solid var(--border-2); border-right: 0; border-radius: 10px 0 0 10px; }
-#cardpane.full.right .cp-grab { right: auto; left: 0; border-right: 1px solid var(--border-2); border-left: 0; border-radius: 0 10px 10px 0; }
+#cardpane.full .cp-grab { left: auto; right: 0; border-left: 1px solid var(--border-2); border-right: 0; border-radius: var(--r) 0 0 var(--r); }
+#cardpane.full.right .cp-grab { right: auto; left: 0; border-right: 1px solid var(--border-2); border-left: 0; border-radius: 0 var(--r) var(--r) 0; }
 /* While the handle is dragged (CardPane showGuides / dragZone): the guide lines at a third and
    a half of the window, the lit one for the zone the edge is in, and the halo round the tab. */
 #cp-guides { display: none; position: fixed; inset: 0; z-index: 30; pointer-events: none; }
@@ -66,7 +66,7 @@
 #cardpane.drag-full .cp-grab { box-shadow: 0 0 0 8px rgba(46,204,113,0.75); }
 /* Closed: only the handle and its tab show, with the count of the open cards; the cards stay
    in the page (hidden, not moved) so a web page keeps its state. */
-#cardpane .cp-count { display: none; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px;
+#cardpane .cp-count { display: none; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: var(--r);
   background: #4A90D9; color: #fff; font: 700 12px/20px system-ui, sans-serif; text-align: center; }
 #cardpane.closed .cp-count { display: block; }
 #cardpane.closed .cp-tabs, #cardpane.closed .cp-slots { visibility: hidden; }
@@ -121,11 +121,11 @@
   background: var(--panel); overflow: auto; font-size: 13px; color: var(--text-2); }
 .web-edit.show { display: flex; }
 .web-edit input { height: 34px; font-size: 14px; padding: 0 8px; background: var(--bg-sunken); color: var(--text);
-  border: 1px solid var(--border); border-radius: 6px; }
+  border: 1px solid var(--border); border-radius: var(--r); }
 .web-edit .web-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .web-edit .web-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .web-edit .web-row small { color: var(--text-muted); }
-.web-edit button { height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px;
+.web-edit button { height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r);
   background: rgba(var(--ov),0.08); color: var(--text-2); cursor: pointer; }
 .web-edit .web-sub { color: var(--text-muted); font-size: 12px; }
 .vt-mask { display: block; width: var(--vt); height: var(--vt); background: #000; touch-action: none; }
@@ -138,7 +138,7 @@
   justify-content: center; gap: 10px; color: var(--text-2); font-size: 14px; text-align: center; padding: 16px;
   background: var(--panel); }
 .vt-msg input { width: 220px; height: 34px; font-size: 15px; padding: 0 8px; background: var(--bg-sunken);
-  color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+  color: var(--text); border: 1px solid var(--border); border-radius: var(--r); }
 .vt-msg .vt-sub { color: var(--text-muted); font-size: 12px; }
 .vt-row { display: flex; gap: 8px; justify-content: center; }
 .vt-alarm { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px;
@@ -150,7 +150,7 @@
   padding: 10px; background: var(--panel); border-top: 1px solid var(--border-2); max-height: 70%; overflow: auto; }
 .vt-edit.show { display: flex; }
 .vt-edit input { height: 38px; font-size: 18px; padding: 0 8px; background: var(--bg-sunken); color: var(--text);
-  border: 1px solid var(--border); border-radius: 6px; }
+  border: 1px solid var(--border); border-radius: var(--r); }
 .vt-edit .vt-sub { color: var(--text-muted); font-size: 12px; }
 .vt-opts { display: flex; flex-direction: column; gap: 4px; }
 .vt-opts canvas { display: block; width: 100%; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }

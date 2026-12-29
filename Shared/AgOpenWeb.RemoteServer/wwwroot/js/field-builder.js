@@ -10,10 +10,10 @@
 let fbTab = 'tracks';   // active FB tab
 let fbSel = -1;         // selected track index in the Tracks tab
 document.getElementById('ft-fieldbuilder').addEventListener('pointerdown', e => {
-  e.stopPropagation(); if (!requireField()) return; fbTab = 'tracks'; fbSel = -1; lnOpen('fieldbuilder', 'ln-fieldtools', renderFieldBuilder);
+  e.stopPropagation(); if (!requireField()) return; fbTab = 'tracks'; fbSel = -1; lnOpen('fieldbuilder', 'ln-fieldops', renderFieldBuilder);
 });
 document.getElementById('fieldbuilder').addEventListener('pointerdown', e => e.stopPropagation()); // panel taps don't pan the map (NO_SCRIM)
-document.querySelector('#fieldbuilder .fb-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('fieldtools', 'ln-fieldtools'); });
+document.querySelector('#fieldbuilder .fb-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('fieldops', 'ln-fieldops', renderFieldOps); });
 function showFbTab(tab) {
   fbTab = tab;
   document.getElementById('fb-addtrack').hidden = true;
@@ -351,10 +351,10 @@ function scanImportFolder() {
 // tapping one imports it as the field boundary (host parses + imports, replacing the outer).
 document.getElementById('bm-importkml').addEventListener('pointerdown', e => {
   e.stopPropagation();
-  lnOpen('kmlboundary', 'ln-fieldtools', renderKmlBoundary);
+  lnOpen('kmlboundary', 'ln-fieldops', renderKmlBoundary);
   scanImportFolder();
 });
-document.getElementById('kb-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('boundarymenu', 'ln-fieldtools', renderBoundaryMenu); });
+document.getElementById('kb-back').addEventListener('pointerdown', e => { e.stopPropagation(); lnOpen('boundarymenu', 'ln-fieldops', renderBoundaryMenu); });
 function renderKmlBoundary() {
   const list = document.getElementById('kb-list'); list.innerHTML = '';
   const files = (fieldOps && fieldOps.kmlFiles) || [];
@@ -375,14 +375,14 @@ function renderKmlBoundary() {
 let bpOpening = 'field';
 document.getElementById('bm-drivearound').addEventListener('pointerdown', e => {
   e.stopPropagation();
-  askReplaceOuter(() => { transport.send('boundary.driveAround'); bpOpening = 'field'; lnOpen('boundaryplayer', 'ln-fieldtools', renderBoundaryPlayer); });
+  askReplaceOuter(() => { transport.send('boundary.driveAround'); bpOpening = 'field'; lnOpen('boundaryplayer', 'ln-fieldops', renderBoundaryPlayer); });
 });
 // An obstacle goes inside the field's boundary: with no outer boundary yet the host refuses
 // and says so (#621), and the recorder stays closed.
 document.getElementById('bm-driveinner').addEventListener('pointerdown', e => {
   e.stopPropagation(); transport.send('boundary.driveAroundInner');
   const hasOuter = !!(boundary && boundary.items.some(it => it.boundaryType === 'Outer'));
-  if (hasOuter) { bpOpening = 'obstacle'; lnOpen('boundaryplayer', 'ln-fieldtools', renderBoundaryPlayer); }
+  if (hasOuter) { bpOpening = 'obstacle'; lnOpen('boundaryplayer', 'ln-fieldops', renderBoundaryPlayer); }
 });
 // An obstacle drawn on the imagery, as AgOpenGPS's draw-on-map adds every shape after the first
 // (#1082). It goes inside the field's boundary, so with none yet it is refused before the drawing.
@@ -394,7 +394,7 @@ document.getElementById('bm-drawinner').addEventListener('pointerdown', e => {
 });
 document.getElementById('bm-accept').addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); }); // edits are already saved
 // Boundary player.
-document.getElementById('bp-back').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldtools', renderBoundaryMenu); });
+document.getElementById('bp-back').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldops', renderBoundaryMenu); });
 document.getElementById('bp-offset').addEventListener('change', e => { e.stopPropagation(); const v = readUnitInput(e.target); if (Number.isFinite(v)) transport.send('boundary.setOffset|' + v); });
 document.getElementById('bp-clear').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.clear'); });
 document.getElementById('bp-section').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.toggleSectionControl'); });
@@ -402,7 +402,7 @@ document.getElementById('bp-undo').addEventListener('pointerdown', e => { e.stop
 document.getElementById('bp-add').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.addPoint'); });
 document.getElementById('bp-leftright').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.toggleLeftRight'); });
 document.getElementById('bp-antennatool').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.toggleAntennaTool'); });
-document.getElementById('bp-stop').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.stop'); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldtools', renderBoundaryMenu); });
+document.getElementById('bp-stop').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.stop'); transport.send('boundary.refresh'); lnOpen('boundarymenu', 'ln-fieldops', renderBoundaryMenu); });
 document.getElementById('bp-record').addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('boundary.toggleRecording'); });
 // Offset Fix D-pad (argless commands).
 for (const b of document.querySelectorAll('#offsetfix .of-btn'))

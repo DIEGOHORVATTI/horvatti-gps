@@ -5,7 +5,7 @@
 .rc-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .rc-row { display: flex; align-items: center; justify-content: space-between;
   gap: 10px; font-size: 13px; color: var(--text-2); }
-.rc-tgl { min-width: 60px; height: 32px; border: 1px solid var(--border); border-radius: 6px;
+.rc-tgl { min-width: 60px; height: 32px; border: 1px solid var(--border); border-radius: var(--r);
   background: rgba(var(--ov),0.06); color: var(--text-2); cursor: pointer; font-size: 12px; }
 .rc-tgl.on { background: rgba(80,160,255,0.28); border-color: #4a90d9; color: var(--text); }
 .rc-zerobtn { height: 32px; width: auto; padding: 0 16px; }
@@ -13,7 +13,7 @@
 /* Offset Fix D-pad. */
 .of-dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 48px);
   gap: 6px; justify-content: center; padding: 6px 0; }
-.of-btn { border: 0; border-radius: 6px; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.of-btn { border: 0; border-radius: var(--r); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
 .of-ns { background: #2E7D32; } .of-ew { background: #1565C0; } .of-zero { background: #C62828; }
 .of-btn:active { filter: brightness(1.2); }
 #of-n { grid-area: 1 / 2; } #of-w { grid-area: 2 / 1; } #of-z { grid-area: 2 / 2; }
@@ -22,7 +22,7 @@
 .of-fld { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .of-fld .of-input { width: 100%; box-sizing: border-box; } /* a number box's own width ran past the panel */
 .of-fld label { font-size: 11px; color: var(--text-muted); text-align: center; }
-.of-input { height: 34px; border: 1px solid var(--border); border-radius: 6px; background: rgba(var(--ov),0.06);
+.of-input { height: 34px; border: 1px solid var(--border); border-radius: var(--r); background: rgba(var(--ov),0.06);
   color: var(--text); font-size: 15px; font-weight: 700; text-align: center; }
 .of-hint { text-align: center; font-size: 10px; color: var(--text-muted); margin-top: 6px; }
 /* Recorded Path panel. */
@@ -32,7 +32,7 @@
 .rp-tabbody.active { display: flex; }
 .rp-iconrow { display: flex; gap: 10px; justify-content: center; }
 .rp-iconbtn { display: flex; flex-direction: column; align-items: center; gap: 3px;
-  width: 72px; padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px;
+  width: 72px; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--r);
   background: rgba(var(--ov),0.06); color: var(--text-2); cursor: pointer; font-size: 11px; }
 .rp-iconbtn:hover { background: rgba(var(--ov),0.12); }
 .rp-iconbtn img { width: 36px; height: 36px; }
@@ -53,7 +53,7 @@
 .bm-toolbar { display: flex; gap: 4px; justify-content: space-between; margin-bottom: 10px; }
 /* Icon over its words: a tablet shows no title (tooltip), so the words are always there. */
 .bm-tbtn { position: relative; flex: 1 1 0; min-width: 0; min-height: 70px; padding: 5px 2px 4px;
-  border: 1px solid var(--border); border-radius: 8px; background: rgba(var(--ov),0.06); color: var(--text-2);
+  border: 1px solid var(--border); border-radius: var(--r); background: rgba(var(--ov),0.06); color: var(--text-2);
   cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
   font: inherit; }
 .bm-tbtn:hover { background: rgba(var(--ov),0.12); }
@@ -65,10 +65,10 @@
 .bm-plus { position: absolute; left: calc(50% + 9px); top: 22px; color: #F5F54D; font-weight: 700; font-size: 15px;
   line-height: 1; text-shadow: 0 0 2px #000; }
 .bm-lhdr { display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.8fr; background: #1565C0; color: #fff;
-  font-weight: 700; font-size: 12px; padding: 6px 8px; border-radius: 6px 6px 0 0; }
+  font-weight: 700; font-size: 12px; padding: 6px 8px; border-radius: var(--r) var(--r) 0 0; }
 .bm-lhdr span { text-align: center; }
 .bm-lhdr span:first-child { text-align: left; }
-.bm-list { background: rgba(var(--ov),0.03); border-radius: 0 0 6px 6px; max-height: 220px; overflow-y: auto; }
+.bm-list { background: rgba(var(--ov),0.03); border-radius: 0 0 var(--r) var(--r); max-height: 220px; overflow-y: auto; }
 .bm-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.8fr; align-items: center; padding: 8px;
   font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--bg-raised); }
 .bm-row.sel { background: var(--sel); }
@@ -80,12 +80,12 @@
 /* Boundary player. */
 .bp-offrow { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .bp-offlbl { font-weight: 700; font-size: 14px; }
-.bp-offin { width: 90px; height: 36px; border: 1px solid var(--border); border-radius: 6px; background: #fff;
+.bp-offin { width: 90px; height: 36px; border: 1px solid var(--border); border-radius: var(--r); background: #fff;
   color: #111; font-size: 20px; font-weight: 700; text-align: center; }
 .bp-offunit { font-size: 13px; color: var(--text-muted); }
 .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* Icon over its words: a tablet shows no title (tooltip). */
-.bp-btn { min-height: 72px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: rgba(var(--ov),0.06);
+.bp-btn { min-height: 72px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r); background: rgba(var(--ov),0.06);
   color: var(--text-2); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 2px; }
 .bp-btn:hover { background: rgba(var(--ov),0.12); }

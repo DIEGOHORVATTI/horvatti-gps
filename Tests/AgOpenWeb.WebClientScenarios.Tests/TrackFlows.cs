@@ -756,7 +756,7 @@ public static class TrackFlows
         else if (same == 1) op.S.Problem(Severity.Improvement, "RENAME-DUPLICATE-SILENT", $"another track's name is refused, but nothing is shown", FindingKind.Enhancement);
         else op.S.Problem(Severity.Bug, "TRACK-NAMES-REPEATED", Masked($"two tracks are now called '{b}'"));
         // The rename sticks across Field Builder too (the same list, another screen).
-        if (!await op.OpenMenuAsync("ln-fieldtools", "fieldtools", "Field Tools")) return;
+        if (!await op.OpenMenuAsync("ln-fieldops", "fieldops", "Field Tools")) return;
         if (!await op.TapAsync("#ft-fieldbuilder", "Field Builder")) return;
         if (await op.SeeAsync($"[...document.querySelectorAll('#fb-tracklist .fb-tname')].some(r => r.textContent === {JsonSerializer.Serialize(n2)})", 2000))
             op.S.Ok("Field Builder › Tracks shows the renamed track");

@@ -210,7 +210,7 @@ cycles it **Off → Auto → On**.
 
 ## Configuration screens
 
-These open from the **Vehicle &amp; Tool** and **AutoSteer** items on the left bar, using picture
+These open from the **Vehicle &amp; Tool** and **AutoSteer** items of the **Menu**, using picture
 buttons to pick types and options.
 
 ### Vehicle configuration
@@ -238,7 +238,7 @@ the motor, and **Send + Save** to write the settings to the steering module.
 
 ## Field building tools
 
-Opened from **Field Tools** on the left bar.
+Opened from **Field** on the left bar.
 
 - **Field Builder** — on-map editor with tabs for **Tracks**, **Headland**, and **Tram** lines.
   Each tab lets you add, edit (draw on the map), rename, and delete items. Headland can be drawn as

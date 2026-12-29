@@ -46,6 +46,11 @@ sectionBar.addEventListener('pointerdown', e => {
 const bottomNav = document.getElementById('bottomnav');
 const bnFlags = document.getElementById('bn-flyout-flags');
 const bnAb = document.getElementById('bn-flyout-ab');
+const bnMore = document.getElementById('bn-flyout-more');
+function bnCloseFlys() {
+  for (const f of [bnFlags, bnAb, bnMore]) f.classList.remove('open');
+  for (const id of ['bn-flags', 'bn-abmenu', 'bn-more']) document.getElementById(id).classList.remove('menuopen');
+}
 bottomNav.addEventListener('pointerdown', e => {
   e.stopPropagation(); // don't pan the map
   const btn = e.target.closest('button[data-cmd]');
@@ -88,12 +93,11 @@ function applyOnScreenButtons() {
 }
 function bnToggleFly(fly, btn) {
   const open = !fly.classList.contains('open');
-  bnFlags.classList.remove('open'); bnAb.classList.remove('open');
-  document.getElementById('bn-flags').classList.remove('menuopen');
-  document.getElementById('bn-abmenu').classList.remove('menuopen');
+  bnCloseFlys();
   if (open) { fly.classList.add('open'); btn.classList.add('menuopen'); }
 }
 document.getElementById('bn-flags').addEventListener('pointerdown', e => { e.stopPropagation(); bnToggleFly(bnFlags, e.currentTarget); });
+document.getElementById('bn-more').addEventListener('pointerdown', e => { e.stopPropagation(); bnToggleFly(bnMore, e.currentTarget); });
 // "Place Flag on Map" — arm tap capture; the next map tap drops a flag at the
 // tapped field point via flag.placeAt (host PlaceFlagAtWorldPosition). No data-cmd, so the
 // bottomNav delegate ignores it. Closes the flyout, then captures one tap.

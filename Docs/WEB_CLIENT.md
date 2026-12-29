@@ -67,6 +67,8 @@ Boundary frame's last byte). Test: `BoundaryRecorderPageTests`.
 | `js/map-layers.js` | Satellite tiles, coverage, tool footprint, light bar and steer bar |
 | `js/inpe.js` | INPE's 2 m photo of the place, over the region's map: picking a clear one, its blocks, its colours |
 | `js/relief.js` | The relief map: the field's height in colours, from the host's elevation log |
+| `js/tooltip.js` | The help balloon: a button's title, by mouse or a finger held on it |
+| `js/search.js` | The search: any panel, tab, button or setting by its name; a new panel needs its line in `SEARCH_PLACES` |
 | `js/frame.js` | `renderSkia`, the frame loop and its DOM updates; the start |
 
 The styles follow the same areas: `css/base.css` (safe areas, the map's area, the theme

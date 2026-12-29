@@ -285,7 +285,7 @@ public static class ControlLostScenarios
         if (await OperatorAsync(run, s, wifi: false) is not { } op) return;
         await using var _ = op;
         // AutoSteer settings, Free Drive on, RIGHT five times (2° a tap), all by touch.
-        foreach (var sel in new[] { "#ln-autosteer" })
+        foreach (var sel in new[] { "#ln-filemenu", "#ln-autosteer" })
         {
             await op.ScrollToAsync(sel);
             if (!(await op.TapAsync(sel)).Hit) { s.Harness($"could not tap {sel}"); return; }
