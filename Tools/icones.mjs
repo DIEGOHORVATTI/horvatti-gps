@@ -163,6 +163,7 @@ const ICONS = {
   PointAdd: badge(line3, plus, .5), PointDelete: badge(line3, cross, .5),
   RecPath: p('M5 19.5c0-7 14-5 14-11.5', N, 2.4, dash) + dot(5, 19.5, 2.6, R) + p('M15.5 7.5 19 4l3 3.7', B, 2.4),
   RecPathResumeStart: p('M20 3.5c0 7-13 4-13 11', X, 2, dash) + p('M7 14.5V21M4.5 18.5 7 21l2.5-2.5', G, 2.4) + ring(17, 18, 3.2, A, 2.2),
+  LineTune: p('M18 3v18') + p('M6 21v-5c0-5 12-4 12-9V3', B) + p('M3 6h7M7.5 3.5 10 6 7.5 8.5'),
   Chart: p('M3 3v16a2 2 0 0 0 2 2h16') + p('M6.5 15c2.5-9 5-9 7 -3.5s4 4.5 7-4', B, 2.2),
   Reset_Default: p('M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5', B, 2.2) + dot(12, 12, 2.4, N), // L
   SteerDriveOff: at(0, 0, 1, p('m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20M16 18h-5M18 5a1 1 0 0 0-1 1v5.573M3 4h8.129a1 1 0 0 1 .99.863L13 11.246M4 11V4M8 10.1V4', R)) + ring(18, 18, 2, R) + ring(7, 15, 5, R), // L

@@ -72,6 +72,14 @@ internal sealed class GuidanceStep
     private bool _lastHeadingSameWay = true;
     private double _simulatorSteerAngle;
 
+    // A tuning run's gains (Steer Response, Stanley); null = the settings'. Written by the host loop,
+    // read by the cycle: one reference, swapped whole. Read by the line's guidance only: a turn and
+    // the contour steer with the operator's own values (the run ends when one starts, a cycle later).
+    private volatile Models.Pipeline.GuidanceGainsOverride? _gainsOverride;
+    public Models.Pipeline.GuidanceGainsOverride? GainsOverride { set => _gainsOverride = value; }
+    private double StanleyDistanceGain => _gainsOverride?.StanleyDistanceGain ?? _configStore.Guidance.StanleyDistanceErrorGain;
+    private double StanleyHeadingGain => _gainsOverride?.StanleyHeadingGain ?? _configStore.Guidance.StanleyHeadingErrorGain;
+
     // Cached offset-display-track. UpdateDisplayTrack used to allocate a fresh
     // Models.Track.Track every GPS cycle while shifted off pass 0; the
     // ReferenceEquals gate in MainViewModel.ApplyResults then fired on every
@@ -680,8 +688,8 @@ internal sealed class GuidanceStep
             PivotPosition = new Vec3(driftedEasting, driftedNorthing, headingRad),
             SteerPosition = new Vec3(steerE, steerN, headingRad),
             UseStanley = config.Guidance.IsStanley,
-            StanleyHeadingErrorGain = config.Guidance.StanleyHeadingErrorGain,
-            StanleyDistanceErrorGain = config.Guidance.StanleyDistanceErrorGain,
+            StanleyHeadingErrorGain = StanleyHeadingGain,
+            StanleyDistanceErrorGain = StanleyDistanceGain,
             StanleyIntegralGain = config.Guidance.StanleyIntegralGainAB,
             IsHeadingSameWay = isHeadingSameWay,
             Wheelbase = config.Vehicle.Wheelbase,
@@ -723,7 +731,8 @@ internal sealed class GuidanceStep
     /// (|XTE| ≤ 0.1 m), hold × acquire factor off it (≥ 0.4 m), blended in between;
     /// at least the min look-ahead (AgOpenGPS 2 m). XTE is last cycle's (#110).
     /// </summary>
-    public double GoalLookAhead(double speedKmh) => GoalLookAheadDistance.For(_configStore, speedKmh, _lastCrossTrackError);
+    public double GoalLookAhead(double speedKmh) =>
+        GoalLookAheadDistance.For(_configStore, speedKmh, _lastCrossTrackError, _gainsOverride?.LookAheadHold);
 
     /// <summary>
     /// Display-only guidance for free-drive: the steer angle the steering would command if
@@ -749,8 +758,8 @@ internal sealed class GuidanceStep
                 pivotNorthing + Math.Cos(headingRad) * config.Vehicle.Wheelbase,
                 headingRad),
             UseStanley = stanley,
-            StanleyHeadingErrorGain = config.Guidance.StanleyHeadingErrorGain,
-            StanleyDistanceErrorGain = config.Guidance.StanleyDistanceErrorGain,
+            StanleyHeadingErrorGain = StanleyHeadingGain,
+            StanleyDistanceErrorGain = StanleyDistanceGain,
             Wheelbase = config.Vehicle.Wheelbase,
             MaxSteerAngle = config.Vehicle.MaxSteerAngle,
             GoalPointDistance = GoalLookAhead(speedKmh),
@@ -972,7 +981,8 @@ internal sealed class GuidanceStep
         // while moving, so the goal point jumped CLOSER at the track→turn handoff — a sudden
         // sharper steer that made the tractor hunt for ~½ s on entry (exit was gentler
         // because the goal jumped farther). Matching them makes the handoff seamless.
-        double lookAhead = GoalLookAhead(speedKmh); // same as track guidance (AgOpenGPS UpdateGoalPointDistance)
+        // The operator's own values, never a tuning run's (GainsOverride).
+        double lookAhead = GoalLookAheadDistance.For(_configStore, speedKmh, _lastCrossTrackError); // same as track guidance (AgOpenGPS UpdateGoalPointDistance)
 
         var input = new YouTurnGuidanceInput
         {

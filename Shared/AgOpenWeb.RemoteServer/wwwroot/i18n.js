@@ -65,7 +65,7 @@ const I18n = (() => {
     const end = s.match(/[.:;,]$/);
     if (end && dict[s.slice(0, -1)]) return dict[s.slice(0, -1)] + end[0];
     if (depth > 4) return null;
-    for (const tail of end ? ['', end[0]] : ['']) for (const { re, key } of templates) {
+    for (const { re, key } of templates) for (const tail of end ? ['', end[0]] : ['']) {
       const m = re.exec(s.slice(0, s.length - tail.length));
       if (!m) continue;
       // A value in quotes is a name the operator gave.

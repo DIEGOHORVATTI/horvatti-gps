@@ -53,6 +53,7 @@ public static partial class RemoteServerWiring
         // Was the App instance field _remoteWizardActive; now a captured local
         // shared by the command-handler and wizard-projector closures below.
         bool wizardActive = false;
+        var lineTune = LineTuneWiring.For(vm, services, dispatcher);
 
                     // The ISOBUS virtual terminal (VT card), when this head has one.
                     var vt = services.GetService<IVirtualTerminalService>();
@@ -650,6 +651,22 @@ public static partial class RemoteServerWiring
                                     if (sc?.CanExecute(null) == true) sc.Execute(null);
                                     return;
                                 }
+                                // Tuning on the line (AutoSteer page): AutoSteer engaged on a line,
+                                // the run moves it and tries values; gated like every command.
+                                case "linetune.start": case "linetune.stop":
+                                case "linetune.accept": case "linetune.discard":
+                                {
+                                    var lt = lineTune.Value;
+                                    System.Windows.Input.ICommand lc = cmd switch
+                                    {
+                                        "linetune.start" => lt.StartCommand,
+                                        "linetune.stop" => lt.StopCommand,
+                                        "linetune.accept" => lt.AcceptCommand,
+                                        _ => lt.DiscardCommand,
+                                    };
+                                    if (lc.CanExecute(null)) lc.Execute(null);
+                                    return;
+                                }
                                 // --- Steer Wizard (host-driven). The real SteerWizardViewModel
                                 // runs here; the browser forwards nav + edits + actions. Only
                                 // wizard.action (calibration/actuation) is Tier-2 gated. ---
@@ -928,6 +945,7 @@ public static partial class RemoteServerWiring
                         controlLostReason = null;
                         dispatcher.Post(() =>
                         {
+                            if (lineTune.IsValueCreated) lineTune.Value.OnControlEnded(); // at once, grace or not: nobody sees the line move
                             grace.Ended(offReason, involuntary, Environment.TickCount64);
                             // The seat is kept for the lost screen while the work it left on goes on; nothing on,
                             // any screen may take it at once.
@@ -1102,6 +1120,14 @@ public static partial class RemoteServerWiring
                             ? new AgOpenWeb.RemoteServer.IsobusDto(st.SectionControlEnabled, st.SectionCount, st.ClientCount, st.ReportedSections)
                             : null;
                     };
+
+                    // Tuning on the line (AutoSteer page): the run's state for its panel, read off
+                    // the broadcaster thread (strings and an enum: tolerates the same transient
+                    // races as the other projectors).
+                    server.LineTuneProvider = () => lineTune.IsValueCreated && lineTune.Value is { } lt
+                        ? new AgOpenWeb.RemoteServer.LineTuneDto((int)lt.Stage, lt.Stanley, lt.LevelsTried,
+                            lt.Description, lt.ResultText, lt.Measurements)
+                        : null;
 
                     // GPS source (#157): the incoming sentence for the GPS detail card, and
                     // "Dual GPS on but no dual heading" while real GPS is live ($PANDA with

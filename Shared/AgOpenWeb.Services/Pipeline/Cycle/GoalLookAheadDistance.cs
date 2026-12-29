@@ -14,10 +14,10 @@ namespace AgOpenWeb.Services.Pipeline;
 /// </summary>
 internal static class GoalLookAheadDistance
 {
-    public static double For(ConfigurationStore configStore, double speedKmh, double lastXte)
+    public static double For(ConfigurationStore configStore, double speedKmh, double lastXte, double? tunedHold = null)
     {
         var g = configStore.Guidance;
-        double hold = g.GoalPointLookAheadHold;
+        double hold = tunedHold ?? g.GoalPointLookAheadHold;
         double acquire = hold * g.GoalPointAcquireFactor;
         double xte = Math.Abs(lastXte);
         double h = xte <= 0.1 ? hold

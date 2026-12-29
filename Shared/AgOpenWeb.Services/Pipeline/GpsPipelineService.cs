@@ -401,6 +401,9 @@ public sealed class GpsPipelineService : IGpsPipelineService
         lock (_stateLock) _headlandOn = on;
     }
 
+    /// <inheritdoc />
+    public void SetGuidanceGainsOverride(Models.Pipeline.GuidanceGainsOverride? gains) => _guidance.GainsOverride = gains;
+
     // ══════════════════════════════════════════════════════════════════════
     // Read-back properties
     // ══════════════════════════════════════════════════════════════════════

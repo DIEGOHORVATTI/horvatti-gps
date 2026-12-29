@@ -286,6 +286,12 @@ window.RemoteTransport = {
           const controlLoopStalled = !!u8();
           // The device's own GPS (append-only): the host has one, it is the source.
           const deviceLocationAvailable = !!u8(), deviceLocationOn = !!u8();
+          // Tuning on the line (append-only): null until the panel is first used.
+          // stage: 0 idle, 1 waiting, 2 measuring, 3 result, 4 accepted, 5 stopped, 6 failed.
+          let lineTune = null;
+          if (o < dv.byteLength && u8()) {
+            lineTune = { stage: u8(), stanley: !!u8(), tried: u8(), description: str(), result: str(), measurements: str() };
+          }
           handlers.onStatusBar && handlers.onStatusBar({
             fixQuality, fixText, age, sats, isMetric,
             gpsOk, imuOk, autoSteerOk, machineOk, imuIp, autoSteerIp, machineIp,
@@ -300,6 +306,7 @@ window.RemoteTransport = {
             gpsLost, isobus, fieldData, sendCorrectedPosition, scanReplySubnet, ntripSession, dataQuality,
             controlLoopHz, controlLoopTargetHz, controlLoopWorstMs, controlLoopStalled,
             deviceLocationAvailable, deviceLocationOn,
+            lineTune,
           });
           break;
         }

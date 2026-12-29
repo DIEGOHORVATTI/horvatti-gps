@@ -352,7 +352,9 @@ public record StatusDto(
     bool ControlLoopStalled = false,
     // The device's own GPS as the source: this head has one, and it is on (no steering, no sections).
     bool DeviceLocationAvailable = false,
-    bool DeviceLocationOn = false);
+    bool DeviceLocationOn = false,
+    // Tuning on the line (AutoSteer page); null until the panel is first used.
+    LineTuneDto? LineTune = null);
 
 /// <summary>One data quality sensor's judgement (<c>DataReading</c>, <c>DataQualityMonitor</c>).</summary>
 /// <param name="Name">"GPS positions", "GPS position times", "Steer module data (PGN 253)", ...</param>
@@ -364,6 +366,12 @@ public record StatusDto(
 /// <param name="Amount">How much is wrong, in the sensor's measure: per cent missing (gaps), the number in the
 /// last minute (out of order).</param>
 public record DataStreamDto(string Name, int Finding, bool Faulty, double RateHz, double NominalHz, double Amount);
+
+/// <summary>Tuning on the line: <c>LineTuneStage</c> (0 Idle, 1 Waiting, 2 Measuring, 3 Result,
+/// 4 Accepted, 5 Stopped, 6 Failed), whether it tunes the Stanley gains (else Steer Response),
+/// how many values were tried, what is happening now, the outcome and every value tried (one
+/// per line).</summary>
+public record LineTuneDto(int Stage, bool Stanley, int Tried, string Description, string Result, string Measurements);
 
 /// <summary>What the field data card shows beyond the worked area the status frame already
 /// carries: the boundary area less inner boundaries (0 = no boundary), the ground covered

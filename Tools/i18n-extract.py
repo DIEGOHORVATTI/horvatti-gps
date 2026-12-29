@@ -126,13 +126,14 @@ HOST_FILES = ("AgOpenWeb.ViewModels/Wizards/**/*.cs", "AgOpenWeb.Services/DataQu
               "AgOpenWeb.Services/Ntrip/NtripConnection.cs", "AgOpenWeb.Services/Ntrip/NtripSourcetable.cs",
               "AgOpenWeb.Services/Ntrip/ConnectionErrors.cs", "AgOpenWeb.Services/NtripConnectionTester.cs",
               "AgOpenWeb.Services/YouTurn/YouTurnStateMachine.cs", "AgOpenWeb.Services/YouTurn/PlannedDrive.cs",
-              "AgOpenWeb.Services/YouTurn/YouTurnPathingService.cs", "AgOpenWeb.Services/YouTurn/TurnSpeed.cs")
+              "AgOpenWeb.Services/YouTurn/YouTurnPathingService.cs", "AgOpenWeb.Services/YouTurn/TurnSpeed.cs",
+              "AgOpenWeb.ViewModels/LineTune/*.cs")
 # ... and in any file what is given to these, or is why AutoSteer went off.
 HOST_CALL = re.compile(r"(?:\b(?:ReportFailure|ShowToast|ShowToastOrHold|TellOperator|StopAutoSteerForPlayback|StopGuidance\w*"
                        r"|ExistsMessage|Kickout|ShowConfirmationDialog|ShowErrorDialog|new DataQuality\.\w+)|(?:FailureReported|SensorKickout|NtripNoticeReported)\?\.Invoke"
                        r"|DataQuality\.\w+ \w+ (?:\{ get; \} )?= new|ToggleAutoSteerCommand\??\.Execute)\(|\b(?:disengageReason|jumpNotice|const string \w*(?:Reason|Message)) = "
                        r"|\bBugReportStatus = |\breturn (?:name \+ |(?=\"[A-Z][a-z]* [^\"]+\";))|\bstring (?:why|setNote|profileNote|text|at) = |\bDualHeadingOffTravelText\(double \w+\) =>")
-NOT_SAID = re.compile(r"_?log(?:ger)?\b[?.(]|_log\(|Exception\(|Debug\.Write|^\s*//|\[Obsolete|^\s*StatusMessage = ", re.I)
+NOT_SAID = re.compile(r"\bNote\(|_?log(?:ger)?\b[?.(]|_log\(|Exception\(|Debug\.Write|^\s*//|\[Obsolete|^\s*StatusMessage = ", re.I)
 
 
 def cs_literal(src, i, inner):
