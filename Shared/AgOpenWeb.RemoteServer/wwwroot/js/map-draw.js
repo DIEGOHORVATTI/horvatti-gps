@@ -458,13 +458,11 @@ function niceStep125(x) {
 function drawGridSk(canvas) {
   const disp = config && config.display;
   if (!disp || !disp.gridVisible) return; // honour Display.GridVisible
-  const G = 2000;
   let halfW = (vw / 2) / pxPerM, halfH = (vh / 2) / pxPerM;
   halfW = Math.max(halfW, 180); halfH = Math.max(halfH, 180); // see far enough under tilt
   if (mapRotation !== 0) { const d = Math.hypot(halfW, halfH); halfW = d; halfH = d; } // cover rotated corners
-  const minE = Math.max(camE - halfW, -G), maxE = Math.min(camE + halfW, G);
-  const minN = Math.max(camN - halfH, -G), maxN = Math.min(camN + halfH, G);
-  if (minE >= maxE || minN >= maxN) return;
+  const minE = camE - halfW, maxE = camE + halfW;
+  const minN = camN - halfH, maxN = camN + halfH;
   const toolW = toolWidthM() || 1; // no tool width: plain metres
   // Spacing = tool-width × niceStep125(viewSpan / (toolW·30)).
   const spacing = toolW * niceStep125(Math.max(vw, vh) / pxPerM / (toolW * 30));
@@ -474,6 +472,7 @@ function drawGridSk(canvas) {
   // camera.) Every line is 1 CSS px wide at any zoom, as AgOpenGPS's 1 px grid: the width is one
   // pixel in world metres (1 / pxPerM), with no metre floor, so zooming in doesn't thicken it (#496).
   SKP.gridMinor.setStrokeWidth(1 / pxPerM);
+  SKP.gridMinor.setColor(ckColor(reliefShown() ? GRID_ON_RELIEF : GRID_MINOR[mapIsDay ? 'day' : 'night']));
   canvas.save();
   canvas.concat(perspM);
   const line = (e1, n1, e2, n2) => {

@@ -16,6 +16,7 @@ function ckColor(s) {
 // recoloured here. Grid greys read on dark; dark-blue greys read on the light day field. One grid
 // colour: every line looks the same, as in AgOpenGPS (#496).
 const MAP_CLEAR = { night: '#0d0d0f', day: '#e3e3dc' };
+const GRID_ON_RELIEF = 'rgba(255,255,255,0.5)'; // the relief's colours hide the grey one
 const GRID_MINOR = { night: 'rgba(180,180,180,0.314)', day: 'rgba(80,92,110,0.33)' };
 function applyMapTheme() {
   if (!CK || !SKP) return; // paints not built yet — buildSkPaints() re-applies on init

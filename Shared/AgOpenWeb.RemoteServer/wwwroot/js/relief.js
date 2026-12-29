@@ -101,8 +101,10 @@ function showReliefLegend(shown) {
   box.classList.toggle('none', !im);
   box.lastElementChild.textContent = said;
 }
+const reliefAsked = () => reliefOn && !!(scene && scene.hasField) && !!(originLat || originLon);
+const reliefShown = () => !!relief.img && reliefAsked();
 function drawReliefSk(canvas) {
-  const shown = reliefOn && !!(scene && scene.hasField) && !!(originLat || originLon);
+  const shown = reliefAsked();
   if (shown) {
     if (relief.field !== scene.fieldName) clearRelief(scene.fieldName);
     if (!relief.busy && performance.now() >= relief.askAt) askRelief();
