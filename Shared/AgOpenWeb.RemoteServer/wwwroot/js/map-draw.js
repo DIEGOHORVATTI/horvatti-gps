@@ -611,7 +611,7 @@ function vehicleBodySk(canvas, p, veh, type) {
   if (type === 1) {
     const body = skSprite(harvesterSpr);
     if (!body) return false;
-    beginVehicleFrame(canvas, p);
+    beginVehicleFrame(canvas, p, true);
     const wheel = frontWheelReady && (skFrontWheel || (skFrontWheel = CK.MakeImageFromCanvasImageSource(frontWheelImg)));
     if (wheel) {
       if (!SKP.harvesterWheel) {
@@ -624,18 +624,22 @@ function vehicleBodySk(canvas, p, veh, type) {
   } else {
     const front = skSprite(artFrontSpr), rear = skSprite(artRearSpr);
     if (!front || !rear) return false;
-    beginVehicleFrame(canvas, p);
+    beginVehicleFrame(canvas, p, true);
     drawVehSprite(canvas, rear, 0, -wb / 2, tw, 0.65 * wb, steer / 2);
     drawVehSprite(canvas, front, 0, wb / 2, tw, 0.65 * wb, -steer / 2);
   }
   canvas.restore();
   return true;
 }
-function beginVehicleFrame(canvas, p) {
+// marker: from far off the vehicle is drawn larger than it is, or it would be lost on the map.
+const VEHICLE_MIN_PX = 36; // about its length on screen; its true size from 9 px/m in
+function beginVehicleFrame(canvas, p, marker) {
   canvas.save();
   canvas.concat(perspM);
   canvas.translate(p.e - camE, p.n - camN); // camera-relative (f64) — see buildScreenMatrix
   canvas.rotate(-p.heading * 180 / Math.PI, 0, 0); // vehicle frame: +Y forward, +X right
+  const up = marker ? VEHICLE_MIN_PX / (4 * pxPerM) : 1;
+  if (up > 1) canvas.scale(up, up);
 }
 // Svenn arrow (AgOpenGPS CVehicle): a yellow chevron ahead of the front axle that keeps
 // its size on screen, so the heading reads at any zoom (#110).
@@ -668,7 +672,7 @@ function vehicleSk(canvas, p) {
       const bW = veh.trackWidth / (2 * SPR_HALFX);
       const bH = veh.wheelbase / (SPR_FRONT - SPR_REAR);
       const half = bW / 2, top = (1 - SPR_REAR) * bH, bot = -SPR_REAR * bH;
-      beginVehicleFrame(canvas, p);
+      beginVehicleFrame(canvas, p, true);
       // Body sprite (scale 1,-1 = bitmap rows top-down → world N up).
       canvas.save();
       canvas.scale(1, -1);
@@ -727,24 +731,28 @@ function drawGroundTextureSk(canvas) {
     if (mapIsDay) skGroundDay = skGround; else skGroundNight = skGround;
     if (!SKP.ground) { SKP.ground = new CK.Paint(); SKP.ground.setAntiAlias(false); }
   }
-  const W = skGround.width(), H = skGround.height();
+  fillGroundSk(canvas, skGround, SKP.ground, 'groundShader');
+}
+// A square of ground repeated every 50 m, with the given paint (its shader kept in SKP[shaderKey]).
+function fillGroundSk(canvas, img, paint, shaderKey) {
+  const W = img.width(), H = img.height();
   // We render camera-relative, but the tiles must stay anchored to WORLD. The pattern
   // repeats every 50 m, so only camE,camN MOD 50 affects alignment — using the remainder
   // keeps the shader's local-matrix translation small (f32-safe → no shimmer). texel =
   // (W/50)(P + off) ⇒ texel→local matrix is scale(50/W) then translate(-off).
   // Texture Moves off: the tiles stay fixed to the camera instead of the world (#110).
-  const moves = disp.fieldTextureMoveable !== false;
+  const moves = config.display.fieldTextureMoveable !== false;
   const offE = moves ? camE - Math.floor(camE / 50) * 50 : 0;
   const offN = moves ? camN - Math.floor(camN / 50) * 50 : 0;
   const lm = [50 / W, 0, -offE, 0, 50 / H, -offN, 0, 0, 1];
-  if (SKP.groundShader) SKP.groundShader.delete(); // free last frame's shader (already flushed)
-  SKP.groundShader = skGround.makeShaderOptions(
+  if (SKP[shaderKey]) SKP[shaderKey].delete(); // free last frame's shader (already flushed)
+  SKP[shaderKey] = img.makeShaderOptions(
     CK.TileMode.Repeat, CK.TileMode.Repeat, CK.FilterMode.Linear, CK.MipmapMode.Linear, lm);
-  SKP.ground.setShader(SKP.groundShader);
+  paint.setShader(SKP[shaderKey]);
   const half = Math.max(Math.max(vw, vh) / pxPerM, 300); // cover the view; see far under tilt
   canvas.save();
   canvas.concat(perspM);
-  canvas.drawRect(CK.LTRBRect(-half, -half, half, half), SKP.ground); // camera-relative
+  canvas.drawRect(CK.LTRBRect(-half, -half, half, half), paint); // camera-relative
   canvas.restore();
 }
 let skImagery = null, skImageryVer = null, skImageryMult = -1;

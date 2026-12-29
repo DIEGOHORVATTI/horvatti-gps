@@ -38,12 +38,17 @@ let mapL = 0, mapR = 0;
 // recreateSkSurface) to avoid a temporal-dead-zone ReferenceError.
 let CK = null, skSurface = null, skTri = null, SKP = null;
 let grCtx = null; // WebGL GrDirectContext — hoisted so the coverage render target shares it
+let pitch = 0; // the map's tilt, radians (below, with the camera)
 let cpuMap = false; // no WebGL here: the map is drawn by the processor (recreateSkSurface)
-const CPU_MAP_PIXELS = 1e6; // what a processor draws in time; the map gets softer, not later
+// What a processor draws in time (the map gets softer, not later): flat 20 ms; tilted, the satellite
+// tiles are its work too (map-layers.js, underlay).
+const CPU_MAP_PIXELS = 2.5e6, CPU_TILTED_PIXELS = 1e6;
+let sizedTilted = false; // what resize() last sized for
 function resize() {
   vw = Math.max(1, innerWidth - mapL - mapR); vh = innerHeight;
   dpr = Math.min(window.devicePixelRatio || 1, 2); // cap: 3× phones don't need 9× fill
-  if (cpuMap) dpr = Math.min(dpr, Math.sqrt(CPU_MAP_PIXELS / (vw * vh)));
+  sizedTilted = pitch > 0;
+  if (cpuMap) dpr = Math.min(dpr, Math.sqrt((sizedTilted ? CPU_TILTED_PIXELS : CPU_MAP_PIXELS) / (vw * vh)));
   ckcv.width = Math.round(vw * dpr);
   ckcv.height = Math.round(vh * dpr);
   ckcv.style.left = mapL + 'px';
@@ -305,7 +310,8 @@ let originLat = 0, originLon = 0;
 let satEnabled = false;  // true while drawing a boundary on satellite imagery
 
 // ---- client-owned camera (never crosses the wire) ----
-let pxPerM = 4.0;
+const START_ZOOM = 20; // the tractor plain to see, and a 36 m boom still on a tablet
+let pxPerM = START_ZOOM;
 let camE = 0, camN = 0;
 // Camera follow mode: 0 NorthUp (lock to vehicle),
 // 1 HeadingUp (lock + rotate map to heading), 2 Free (manual pan holds), 3 Map
@@ -326,7 +332,6 @@ const ROT_SMOOTH_FULL = 0.12; // rad (~7°) error at which we're fully responsiv
 function isFollowMode() { return cameraMode !== 2; }
 // 3D perspective tilt. pitch 0 = top-down (the same scale as a flat map); up to MAX_PITCH tilts toward the horizon.
 // perspM is the world→CSS-px matrix for the current frame (null when top-down).
-let pitch = 0;          // radians
 let perspM = null;      // 16-elem M44 (world→CSS px) or null
 let perspMInv = null;   // cached 4×4 inverse of perspM (CSS px→world ray); null until built
 const DEFAULT_PITCH = Math.PI / 3;        // 60° — the one-key tilt
@@ -340,10 +345,15 @@ const PITCH_STEP = 5 * Math.PI / 180;
 // The follow mode (N/H/M) rides the same path (#176); Free (2) is a temporary "I panned"
 // state and is never saved — the last followed mode stays saved.
 let _savedPitch = pitch, _savedZoom = pxPerM, _savedMode = cameraMode, _viewSaveT = 0;
+let _viewOpened = false;
 function applyViewPrefs(p, z, m) {
   if (typeof p === 'number' && isFinite(p)) pitch = Math.max(0, Math.min(MAX_PITCH, p));
   if (typeof z === 'number' && isFinite(z)) pxPerM = Math.min(200, Math.max(0.2, z));
   if (m === 0 || m === 1 || m === 3) cameraMode = m;
+  // The page opens on the tractor however far out it was left; a link that comes back mid-work
+  // keeps the operator's zoom.
+  if (!_viewOpened) pxPerM = Math.max(START_ZOOM, pxPerM);
+  _viewOpened = true;
   _savedPitch = pitch; _savedZoom = pxPerM; _savedMode = cameraMode; // hydrated == saved: no echo-back
 }
 function maybeSaveView() {

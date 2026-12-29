@@ -74,7 +74,9 @@ function renderSkia(canvas, rp) {
 // speeds, so the map is drawn at 30 fps; drawing at the display's rate (60-120 Hz) only heats
 // the tablet. While the operator handles it (a press, a drag or pinch, the wheel, a key) and
 // shortly after, every frame is drawn, so panning and zooming stay smooth.
-const FRAME_CAP_FPS = 30, CPU_FRAME_CAP_FPS = 10, FULL_RATE_AFTER_INPUT_MS = 300;
+const FRAME_CAP_FPS = 30, CPU_FRAME_CAP_FPS = 10, CPU_PARKED_FPS = 2, FULL_RATE_AFTER_INPUT_MS = 300;
+// On a processor the parked picture, drawn over and over, is what heats the machine.
+const cpuFps = ts => ts < _fullRateUntil + 1500 || !tick || Math.abs(tick.pose.speed) > 0.05 ? CPU_FRAME_CAP_FPS : CPU_PARKED_FPS;
 let _frameLast = 0, _fullRateUntil = 0;
 function noteInput(e) {
   if (e.type === 'pointermove' && !e.buttons) return; // a hover is not handling the map
@@ -91,7 +93,7 @@ function skFrame(ts) {
   if (typeof ts === 'number') {
     if (ts < _fullRateUntil && !cpuMap) _frameLast = ts;
     else {
-      const interval = 1000 / (cpuMap ? CPU_FRAME_CAP_FPS : FRAME_CAP_FPS), since = ts - _frameLast;
+      const interval = 1000 / (cpuMap ? cpuFps(ts) : FRAME_CAP_FPS), since = ts - _frameLast;
       if (since < interval - 2) { requestAnimationFrame(skFrame); return; }
       _frameLast = since > interval * 2 ? ts : _frameLast + interval;
     }
@@ -101,6 +103,7 @@ function skFrame(ts) {
   if (_fpsT0 === 0) _fpsT0 = _now;
   else { _fpsFrames++; const dt = _now - _fpsT0; if (dt >= 500) { fps = _fpsFrames * 1000 / dt; _fpsFrames = 0; _fpsT0 = _now; } }
   noteFrameStart(_now);      // where the frame's time goes, for the bug report dump (alerts.js)
+  if (cpuMap && (pitch > 0) !== sizedTilted) resize();
   const rp = updateCamera(); // follow mode + rotation + perspM, once per frame
   maybeSaveView();           // persist tilt/zoom changes (debounced) — issue #35
   sampleCurveMark();         // drop record-curve path dots as the vehicle drives

@@ -135,6 +135,42 @@ function underlay() {
   g.fillRect(0, 0, underCanvas.width, underCanvas.height);
   return g;
 }
+// Close up, 10 m a pixel is a flat wash of colour: the ground texture (its light one, a neutral
+// grey) goes over it as grain. The colour is the place's own, the grain is only drawn.
+let grain = null, skGrain = null;
+function drawGrain(canvas) {
+  const alpha = Math.min(1, (pxPerM - 1) / 4);
+  if (alpha <= 0 || !groundReadyDay || !config || !config.display || !config.display.fieldTextureVisible) return;
+  if (cpuMap && !under) return; // tilted without WebGL: too slow
+  if (!grain) {
+    grain = document.createElement('canvas');
+    grain.width = groundImgDay.naturalWidth; grain.height = groundImgDay.naturalHeight;
+    const g = grain.getContext('2d');
+    g.filter = 'contrast(1.6)'; // a browser without canvas filters draws it fainter
+    g.drawImage(groundImgDay, 0, 0);
+  }
+  if (!under) {
+    if (!skGrain) {
+      skGrain = CK.MakeImageFromCanvasImageSource(grain);
+      SKP.grain = new CK.Paint();
+      SKP.grain.setBlendMode(CK.BlendMode.Overlay);
+    }
+    SKP.grain.setAlphaf(alpha);
+    fillGroundSk(canvas, skGrain, SKP.grain, 'grainShader');
+    return;
+  }
+  const moves = config.display.fieldTextureMoveable !== false;
+  const e = moves ? Math.floor(camE / 50) * 50 : camE, n = moves ? Math.floor(camN / 50) * 50 : camN;
+  const a = w2s(e, n), b = w2s(e + 50, n), c = w2s(e, n - 50), k = dpr / grain.width;
+  const reach = (Math.hypot(vw, vh) / pxPerM + 50) / 50 * grain.width;
+  under.save();
+  under.setTransform((b[0] - a[0]) * k, (b[1] - a[1]) * k, (c[0] - a[0]) * k, (c[1] - a[1]) * k, a[0] * dpr, a[1] * dpr);
+  under.globalCompositeOperation = 'overlay';
+  under.globalAlpha = alpha;
+  under.fillStyle = under.createPattern(grain, 'repeat');
+  under.fillRect(-reach, -reach, 2 * reach, 2 * reach);
+  under.restore();
+}
 function drawSatTile(canvas, t, tx, ty, z) {
   if (!under || !t.bmp) { drawSatTileSk(canvas, t.skImg, tx, ty, z); return; }
   const eW = lonToE(tileXToLon(tx, z)), eE = lonToE(tileXToLon(tx + 1, z));
@@ -165,7 +201,7 @@ function drawSatelliteSk(canvas) {
   under = cpuMap && (regionOn || satEnabled) && pitch === 0 ? underlay() : null;
   if (underCanvas) underCanvas.style.display = under ? '' : 'none';
   if (under) canvas.clear(CK.TRANSPARENT);
-  if (regionOn) drawTilesSk(canvas, REGION);
+  if (regionOn) { drawTilesSk(canvas, REGION); drawGrain(canvas); }
   if (satEnabled) drawTilesSk(canvas, BING);
 }
 function drawTilesSk(canvas, src) {
