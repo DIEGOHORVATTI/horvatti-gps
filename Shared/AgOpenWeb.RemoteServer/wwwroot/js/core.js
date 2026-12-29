@@ -38,9 +38,12 @@ let mapL = 0, mapR = 0;
 // recreateSkSurface) to avoid a temporal-dead-zone ReferenceError.
 let CK = null, skSurface = null, skTri = null, SKP = null;
 let grCtx = null; // WebGL GrDirectContext — hoisted so the coverage render target shares it
+let cpuMap = false; // no WebGL here: the map is drawn by the processor (recreateSkSurface)
+const CPU_MAP_PIXELS = 1e6; // what a processor draws in time; the map gets softer, not later
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2); // cap: 3× phones don't need 9× fill
   vw = Math.max(1, innerWidth - mapL - mapR); vh = innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2); // cap: 3× phones don't need 9× fill
+  if (cpuMap) dpr = Math.min(dpr, Math.sqrt(CPU_MAP_PIXELS / (vw * vh)));
   ckcv.width = Math.round(vw * dpr);
   ckcv.height = Math.round(vh * dpr);
   ckcv.style.left = mapL + 'px';
@@ -563,7 +566,17 @@ function recreateSkSurface() {
     }
   }
   if (grCtx) skSurface = CK.MakeOnScreenGLSurface(grCtx, ckcv.width, ckcv.height, null);
-  if (!skSurface) skSurface = CK.MakeWebGLCanvasSurface(ckcv);
+  if (!skSurface && !cpuMap) {
+    try { skSurface = CK.MakeWebGLCanvasSurface(ckcv); } catch { /* throws where there is no WebGL */ }
+    // A browser without WebGL (an old graphics chip, a blocked driver) left the map black and said nothing.
+    if (!skSurface) {
+      cpuMap = true;
+      showToast(tr('No graphics acceleration here: the map may be slow'), 8000);
+      resize(); // fewer pixels, then back here for the surface
+      return;
+    }
+  }
+  if (cpuMap) skSurface = CK.MakeSWCanvasSurface(ckcv);
 }
 // The tool's width (m) from its sections, else the host's tool width.
 function toolWidthM() {

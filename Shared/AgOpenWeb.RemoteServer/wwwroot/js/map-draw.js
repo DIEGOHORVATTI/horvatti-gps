@@ -718,6 +718,7 @@ function vehicleSk(canvas, p) {
 function drawGroundTextureSk(canvas) {
   const disp = config && config.display;
   if (!disp || !disp.fieldTextureVisible) return;
+  if (cpuMap) return; // 0.4 s a frame on a processor, against 10 ms for all the rest
   if (mapIsDay ? !groundReadyDay : !groundReadyNight) return;
   let skGround = mapIsDay ? skGroundDay : skGroundNight;
   if (!skGround) {

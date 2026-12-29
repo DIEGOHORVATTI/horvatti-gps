@@ -58,13 +58,19 @@
 
 #boot {
   position: fixed; inset: 0; z-index: 2147483647;
-  display: grid; place-items: center;
+  display: grid; place-content: center; justify-items: center; gap: 34px;
   background: var(--ink); color: #fff;
   transition: opacity 0.25s, visibility 0s 0.25s;
   animation: boot-giveup 0s 8s forwards; /* never keeps the map from the operator, whatever fails */
 }
 #boot.done { opacity: 0; visibility: hidden; }
-#boot svg { width: min(440px, 62%); }
+#boot > svg { width: min(440px, 62vw); }
+/* The loading bar: a row in the field, and the tractor leaves it done (green) behind. */
+#boot .row { width: min(320px, 56vw); overflow: hidden; background: linear-gradient(#3a3a40, #3a3a40) bottom / 100% 3px no-repeat; }
+#boot .rig { border-bottom: 3px solid #35c94a;
+  transform: translateX(calc((var(--p, 0.1) - 1) * 100%)); transition: transform 0.45s ease-out; }
+#boot .rig svg { display: block; width: 48px; margin-left: auto; }
+#boot .wheel { transform-box: fill-box; transform-origin: center; animation: boot-wheel 0.9s linear infinite; }
 #boot .s { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: boot-draw 0.55s calc(var(--i) * 0.1s) cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 /* The dot of the i, a position on the map: it pulses while the app looks for its host. */
 #boot .fix { opacity: 0; animation: boot-dot 0.25s 0.95s forwards; }
@@ -72,11 +78,13 @@
 @keyframes boot-draw { 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes boot-dot { to { opacity: 1; } }
 @keyframes boot-ping { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+@keyframes boot-wheel { to { transform: rotate(1turn); } }
 @keyframes boot-giveup { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
   #boot .s { animation: none; stroke-dashoffset: 0; opacity: 1; }
   #boot .fix { animation: none; opacity: 1; }
-  #boot .ping { animation: none; }
+  #boot :is(.ping, .wheel) { animation: none; }
+  #boot .rig { transition: none; }
 }
 
 /* Folga menor e a largura que "Off" já tinha: "Não" cabe sem tirar espaço do rótulo ao lado */

@@ -646,6 +646,7 @@
   "No gateway": "No gateway",
   "No gateway found on this network. Type its address (port 2323), or Refresh.": "No gateway found on this network. Type its address (port 2323), or Refresh.",
   "No GPS fix — a default origin will be used.": "No GPS fix — a default origin will be used.",
+  "No graphics acceleration here: the map may be slow": "No graphics acceleration here: the map may be slow",
   "No headland yet. Add a line along each edge (or Whole Boundary). Where the lines cross they enclose the headland.": "No headland yet. Add a line along each edge (or Whole Boundary). Where the lines cross they enclose the headland.",
   "No implement": "No implement",
   "No jobs yet.": "No jobs yet.",
