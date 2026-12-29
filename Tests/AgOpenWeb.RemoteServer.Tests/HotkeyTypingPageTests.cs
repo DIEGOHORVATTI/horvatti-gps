@@ -53,6 +53,14 @@ public class HotkeyTypingPageTests
             """), Is.EqualTo("sent=[sim.stop,sim.steerLeft,sim.steerLeft,sim.steerLeft,sim.steerLeft,sim.speedUp] screens=[]"));
     }
 
+    // Up, right, up, left in half a second read as a typed word: none of them reached the simulator.
+    [Test]
+    public void Arrows_pressed_quickly_one_after_the_other_all_drive_the_simulator() =>
+        Assert.That(Run(Parked + """
+            key('ArrowUp', 1000); key('ArrowRight', 80); key('ArrowUp', 80); key('ArrowLeft', 80);
+            report();
+            """), Is.EqualTo("sent=[sim.speedUp,sim.steerRight,sim.speedUp,sim.steerLeft] screens=[]"));
+
     [Test]
     public void The_view_keys_on_their_own_still_work()
     {

@@ -234,7 +234,7 @@ addEventListener('keydown', e => {
   // Not in typed text: a space is sim.stop, and every space in a sentence typed by mistake stopped the
   // simulator and took AutoSteer off with it (#1246). A held arrow keeps steering: its repeats act at once.
   if (HotkeyGate.typing(e)) return;
-  if (e.repeat) { transport.send(cmd); return; }
+  if (e.repeat || e.key !== ' ') { transport.send(cmd); return; } // an arrow acts at once
   HotkeyGate.act(e.key, () => transport.send(cmd), false);
 });
 // ---- configured hotkeys (#98) ----
@@ -293,7 +293,9 @@ const HotkeyGate = (() => {
   // The verdict for one key event, the same for every handler that asks; every key is counted, a letter
   // bound to nothing too (it is what makes the space after it typing).
   const verdicts = new WeakMap();
+  // An arrow is no letter of a text: up then left, quickly, is driving the simulator, not typing.
   function verdict(e) {
+    if (e.key.startsWith('Arrow')) return false;
     if (!verdicts.has(e)) verdicts.set(e, press(e.key, performance.now()));
     return verdicts.get(e);
   }
