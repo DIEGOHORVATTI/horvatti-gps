@@ -233,6 +233,7 @@ body:has(#bottomnav.open) :is(#map-credit, #map-loading, #relief-legend) { margi
 .ln-panel:not(.ln-moved) { left: calc(var(--rail) + 1px + var(--sal)); top: var(--bar-bottom); border-width: 0 1px 1px 0; border-radius: 0; }
 body:has(#bottomnav.open) .ln-panel { max-height: calc(100 * var(--vh) - var(--bar-bottom) - var(--sab) - var(--cell) - 30px); }
 .fo-grid { gap: 0 18px; }
+.fo-wide { grid-template-columns: 1fr; } /* long names beside a drawing, in every language */
 .fo-btn { height: 48px; padding-left: 4px; border: 0; border-bottom: 1px solid var(--border-2); border-radius: 0; background: transparent; }
 #help > .fo-btn ~ .fo-btn { margin-top: 0; }
 .fo-btn svg.fo-ic { flex: none; }
