@@ -228,28 +228,8 @@ function drawInpeBlock(canvas, block, a, b, c, size) {
     return;
   }
   if (!block.skImg) block.skImg = CK.MakeImageFromCanvasImageSource(block.bmp);
-  canvas.save();
-  canvas.concat(perspM);
-  const m = [(b[0] - a[0]) / size, (c[0] - a[0]) / size, a[0] - camE, (b[1] - a[1]) / size, (c[1] - a[1]) / size, a[1] - camN, 0, 0, 1];
-  canvas.concat(m);
-  // Tilted, a block can reach behind the camera, and Skia then loses most of it: such a block is
-  // drawn in pieces, without those that are behind.
-  const depth = (x, y) => perspM[12] * (m[0] * x + m[1] * y + m[2]) + perspM[13] * (m[3] * x + m[4] * y + m[5]) + perspM[15];
-  const least = vh / pxPerM * 0.1;
-  const piece = (x, y, s) => {
-    const front = [depth(x, y), depth(x + s, y), depth(x, y + s), depth(x + s, y + s)].filter(d => d > least).length;
-    if (!front) return;
-    if (front < 4 && s > size / 64) {
-      const h = s / 2;
-      piece(x, y, h); piece(x + h, y, h); piece(x, y + h, h); piece(x + h, y + h, h);
-      return;
-    }
-    if (front < 4) return;
-    const box = CK.LTRBRect(x, y, x + s, y + s);
-    canvas.drawImageRectOptions(block.skImg, box, box, CK.FilterMode.Linear, cpuMap ? CK.MipmapMode.None : CK.MipmapMode.Linear, null);
-  };
-  piece(0, 0, size);
-  canvas.restore();
+  drawGroundPhotoSk(canvas, block.skImg, size,
+    [(b[0] - a[0]) / size, (c[0] - a[0]) / size, a[0] - camE, (b[1] - a[1]) / size, (c[1] - a[1]) / size, a[1] - camN, 0, 0, 1]);
 }
 // What Save Map Offline adds for the photo shown.
 const inpeSaveUrls = () => inpe

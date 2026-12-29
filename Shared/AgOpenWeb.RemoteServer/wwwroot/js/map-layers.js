@@ -76,9 +76,11 @@ async function saveRegion(onProgress) {
   }));
   return failed;
 }
+let satLoading = 0; // tiles asked for and not here yet
 function loadSatTile(src, t, x, y, z) {
   const retry = () => { t.retryAt = performance.now() + SAT_RETRY_MS; };
   t.retryAt = 0;
+  satLoading++;
   fetch(src.url(x, y, z))
     .then(r => {
       if (r.status === 404) { t.none = true; return null; }
@@ -92,7 +94,8 @@ function loadSatTile(src, t, x, y, z) {
       im.onerror = () => { URL.revokeObjectURL(im.src); retry(); };
       im.src = t.url = URL.createObjectURL(b);
     })
-    .catch(retry);
+    .catch(retry)
+    .finally(() => { satLoading--; });
 }
 function getSatTile(src, x, y, z) {
   const satTiles = src.tiles;
@@ -184,7 +187,32 @@ function drawSatTile(canvas, t, tx, ty, z) {
 function drawSatTileSk(canvas, img, tx, ty, z) {
   const eW = lonToE(tileXToLon(tx, z)), eE = lonToE(tileXToLon(tx + 1, z));
   const nN = latToN(tileYToLat(ty, z)), nS = latToN(tileYToLat(ty + 1, z));
-  drawImageWorldSk(canvas, img, eW, nS, eE, nN, CK.FilterMode.Linear);
+  const size = img.width();
+  drawGroundPhotoSk(canvas, img, size, [(eE - eW) / size, 0, eW - camE, 0, (nS - nN) / size, nN - camN, 0, 0, 1]);
+}
+// A square photo of the ground, size px a side; m: its pixels to metres from the camera's place.
+// Tilted, it can reach behind the camera, and Skia then loses most of it or smears it: such a photo is
+// drawn in pieces, without those that are behind.
+function drawGroundPhotoSk(canvas, img, size, m) {
+  canvas.save();
+  canvas.concat(perspM);
+  canvas.concat(m);
+  const depth = (x, y) => perspM[12] * (m[0] * x + m[1] * y + m[2]) + perspM[13] * (m[3] * x + m[4] * y + m[5]) + perspM[15];
+  const least = vh / pxPerM * 0.1;
+  const piece = (x, y, s) => {
+    const front = [depth(x, y), depth(x + s, y), depth(x, y + s), depth(x + s, y + s)].filter(d => d > least).length;
+    if (!front) return;
+    if (front < 4 && s > size / 64) {
+      const h = s / 2;
+      piece(x, y, h); piece(x + h, y, h); piece(x, y + h, h); piece(x + h, y + h, h);
+      return;
+    }
+    if (front < 4) return;
+    const box = CK.LTRBRect(x, y, x + s, y + s);
+    canvas.drawImageRectOptions(img, box, box, CK.FilterMode.Linear, cpuMap ? CK.MipmapMode.None : CK.MipmapMode.Linear, null);
+  };
+  piece(0, 0, size);
+  canvas.restore();
 }
 // With no field open the scene has no origin: take it from where the vehicle is, in degrees and on
 // the map. The two come in different frames, so it is kept until it is well off (a new place).
@@ -194,6 +222,13 @@ function originFromVehicle() {
   if ((originLat || originLon) && Math.hypot(lonToE(b.lon) - v.e, latToN(b.lat) - v.n) < 100) return;
   originLat = b.lat - v.n / MPD_LAT;
   originLon = b.lon - v.e / mpdLon();
+}
+// Said on the map while its photos come, once they take a moment: near ground still empty is not a fault.
+let mapWaitSince = 0;
+function showMapLoading() {
+  const busy = regionOn && (inpeBusy || inpeLoading > 0) || satLoading > 0, now = performance.now();
+  if (!busy) mapWaitSince = 0; else if (!mapWaitSince) mapWaitSince = now;
+  document.getElementById('map-loading').classList.toggle('show', busy && now - mapWaitSince > 400);
 }
 let creditShown = '';
 function drawSatelliteSk(canvas) {
@@ -213,6 +248,7 @@ function drawSatelliteSk(canvas) {
   const credit = 'Sentinel-2 cloudless by EOX (Copernicus 2016)' + (photo ? '\nCBERS-4A, INPE ' + inpe.path.split('_')[4].slice(0, 4) : '');
   if (credit !== creditShown) document.getElementById('map-credit').textContent = creditShown = credit;
   if (satEnabled) drawTilesSk(canvas, BING);
+  showMapLoading();
 }
 function drawTilesSk(canvas, src) {
   const z = satZoom(src.maxZ);

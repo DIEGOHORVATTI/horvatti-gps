@@ -140,3 +140,13 @@
 #upready button + button { margin-left: -6px; background: transparent; color: #fff; }
 .ab-update { margin: 0 0 12px; text-align: center; color: var(--text); font: 600 14px/1.35 system-ui, sans-serif; }
 #up-btn { margin-top: 8px; }
+
+/* The ground photos are on their way (above the credit). */
+#map-loading { display: none; position: fixed; left: calc(var(--sal, 0px) + 6px); bottom: calc(var(--sab, 0px) + 34px); z-index: 3;
+  align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff;
+  font: 600 13px system-ui, sans-serif; pointer-events: none; }
+#map-loading.show { display: flex; }
+#map-loading i { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #3ecf5a; border-radius: 50%;
+  animation: map-loading 0.9s linear infinite; }
+@keyframes map-loading { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #map-loading i { animation: none; } }
