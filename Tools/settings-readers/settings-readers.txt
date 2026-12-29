@@ -1219,7 +1219,7 @@ tool.length
   app      YouTurnCreationService.CreateTurnPath
   page     SceneProjector.BuildConfig -> Length
   page     SceneProjector.ConfigFingerprint
-  js       length: app-menu.js, boot.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, inpe.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, skia-setup.js, tracks.js, vt.js, web-cards.js; shown in cfg-controls.js, index.html
+  js       length: app-menu.js, boot.js, card-pane.js, core.js, field-builder.js, fields.js, frame.js, hud-tools.js, inpe.js, map-draw.js, map-input.js, map-layers.js, network.js, operator-text.js, osk.js, overlays.js, relief.js, skia-setup.js, tracks.js, vt.js, web-cards.js; shown in cfg-controls.js, index.html
   save     ToolProfileJsonService, ToolProfileService
 
 tool.lookAheadOff
@@ -1764,7 +1764,7 @@ tram.width
   app      TramLineService.GenerateParallelTramLines
   page     SceneProjector.BuildConfig -> Width
   page     SceneProjector.ConfigFingerprint
-  js       width: alerts.js, app-menu.js, card-pane.js, core.js, field-builder.js, hud-tools.js, inpe.js, map-draw.js, map-layers.js, overlays.js, skia-setup.js, vt.js, wizards.js; shown in index.html
+  js       width: alerts.js, app-menu.js, card-pane.js, core.js, field-builder.js, hud-tools.js, inpe.js, map-draw.js, map-layers.js, overlays.js, relief.js, skia-setup.js, vt.js, wizards.js; shown in index.html
   save     AgOpenGpsSettings, ToolProfileJsonService, ToolProfileService
 
 units
