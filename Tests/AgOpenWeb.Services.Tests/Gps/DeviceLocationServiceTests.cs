@@ -57,7 +57,7 @@ public class DeviceLocationServiceTests
     [Test]
     public void Nothing_works_from_the_devices_own_position()
     {
-        var state = new VehicleState
+        var state = new AgOpenWeb.Models.VehicleState
         {
             IsAutoSteerEngaged = true, GpsValid = true, GuidanceValid = true, SectionStates = ulong.MaxValue,
             DeviceLocationHoldsWork = true,
